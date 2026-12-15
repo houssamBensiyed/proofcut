@@ -16,6 +16,8 @@ description: Direct, compose, animate and review documentary 2D graphics in Code
 | A mechanism has a sequence | Show inputs and output once. Move one causal link at a time and preserve earlier states as context. | Simultaneous arrows, decorative loops, unexplained icons |
 | The answer depends on an obstruction | Hand the director a proposed [Three.js reconstruction](../documentary-three/SKILL.md) with the sightline and limits. | Fake depth created by stretching a still |
 
+For measured diagrams, counters, routes, orbital traces or editorial type, prefer the [cinema layout](../../../docs/cinema.md). Mark renderer cinema on the approved row. Give the frame artist anchors, palette, glyph sizes, focal contrast and an exact before and after state. Give the animator local cue frames, quantities, easing and hold. Use the same parameter for the mark and its number. Use the shared image halftone for interpretive plates only. Inspect the densest frame at small size with python -m studio render PROJECT ID --proof. Legacy layer and route work can use renderer standard.
+
 ## Build from the spoken cue
 
 Read your approved brief and [file format](../../../docs/motion.md). The brief gives local cue frames in the same order as choices. Work in the shot’s frame coordinates. Keep one shared style file per film.

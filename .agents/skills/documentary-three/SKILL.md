@@ -9,6 +9,8 @@ description: Plan, stage, light, animate and check original Fern-inspired docume
 
 Start with the last informative frame. Work backwards to the vantage point that conceals the relationship. Plan a foreground edge, subject, and distant landmark with different parallax. Set a clear visual axis. Give the artist the evidence locator, known dimensions, approximations, scale anchors, silhouette and material cues. Give the lens and light specialists positions relative to those anchors. Put these instructions in `spatial` and an observable test in `acceptance` using [the plan format](../../../docs/direction.md). State what must stay unknown. Keep illustrative reconstruction visible throughout.
 
+For new rigid, technical or macro shots prefer [cinema](../../../docs/cinema.md). Mark renderer cinema on the approved row. Specify dimensions, local joints, angle at each cue, direction of the key, falloff of the fill, contact shadow bounds, lens, roll, and the closest proof frame. Read the vinyl and Cassini assemblies for construction techniques. Author geometry for the actual subject. For the cinema path use its light and camera formats and run python -m studio render PROJECT ID --proof before encoding. For skinned GLB animation, mapped textures, focus pulls and complex lights, use the standard path below.
+
 ## Production passes after clearance
 
 Use only assigned [dispatch briefs](../../../docs/production.md) and [the shot contracts](../../../docs/motion.md). Reuse the same named set, props, roughness values, wardrobe and world axes across angles. Fix continuity in one place. Keep the camera on the established side unless the move visibly crosses the axis.

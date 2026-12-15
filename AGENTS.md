@@ -17,6 +17,10 @@ Use `python -m studio routes` once and compare the pinned profiles with the mode
 - Have finishing_editor run local setup and status checks. After clearance use `python -m studio dispatch PROJECT`. Send the printed brief paths in dependency order. Omit empty branches. For a local repair use `--shot ID` and send only the relevant owner's task, then integrate and recheck affected work. Respect all mandatory screenings and independent playback. Before repeating a failed job, identify and change its cause. Preserve cached takes, artwork, searches and renders.
 - Follow [2D motion design](.agents/skills/documentary-motion/SKILL.md) for explanatory graphics and [Three.js reconstruction](.agents/skills/documentary-three/SKILL.md) for spatial scenes. Read each relevant skill once per batch. Both music and SFX selections come exclusively from OpenGameArt.org. No track selection before the corresponding screening.
 
+### Design and render new animation
+
+Use [the cinema guide](docs/cinema.md) for new editorial diagrams, material close-ups and rigid reconstructions. In techniques.json the director marks each animation with renderer cinema or standard, states the reason and gives a specific geometry or layer plan. The director stays on planning and revision. Workers adapt the shared techniques to the subject and render via the project CLI. Keep archival records, source footage and uncertainty legible. Use standard for GLB animation, depth of field, multiple scene lights and existing map or image tracks. Check the 3D contact frame, 2D reading hold, outgoing cut and disclosure before committing to a full encode. A bundled reel is a development example only.
+
 ## Production order
 
 Use the distinct roles in `.codex/agents/` for full productions. Give each the project path, allowed files, assignment IDs and acceptance checks. Wait for dependencies. Independent judgment requires a separate reviewer.

@@ -7,16 +7,16 @@ name = "codex-documentary-studio"
 version = "0.1.0"
 description = "Documentary workflow, cue validation and media tools for Codex"
 requires-python = ">=3.11"
-dependencies = ["numpy>=1.26,<3", "scipy>=1.11,<2", "Pillow>=10.3,<14"]
+dependencies = ["numpy>=1.26,<3", "scipy>=1.11,<2", "Pillow>=10.3,<14", "skia-python>=138,<145", "moderngl>=5.10,<6", "fonttools[woff]>=4.55,<5"]
 
 [project.scripts]
 documentary = "studio.__main__:main"
 
 [tool.setuptools]
-packages = ["studio"]
+packages = ["studio", "studio.cinema"]
 
 [tool.ruff]
 line-length = 100
 
 [tool.setuptools.package-data]
-studio = ["pyramid.json"]
+studio = ["pyramid.json", "cinema/shaders/*"]

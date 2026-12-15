@@ -31,3 +31,4 @@ node_modules/
 *.gltf
 *.exr
 *.hdr
+/examples/*/build/

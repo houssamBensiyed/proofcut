@@ -36,6 +36,12 @@ function tick(seconds) {
 const frames = tick(shot.end)-tick(shot.start);
 const base = 'shots/'+id;
 const scenePlan = await json(base+'.scene');
+if (scenePlan.renderer === 'cinema') {
+  execFileSync(process.env.STUDIO_PYTHON || 'python3',
+    ['-m','studio','render',root,id,...(mode ? [mode] : [])],
+    {cwd:resolve(tools,'..'),stdio:'inherit'});
+  process.exit(0);
+}
 const lighting = await json(base+'.lights');
 const cameraPlan = await json(base+'.camera');
 const apply = cameraTrack(cameraPlan.keys);

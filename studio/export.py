@@ -153,8 +153,21 @@ def picture(root):
     )
     for scene, shot in zip(scenes, shots):
         check_asset(root, shot, True)
+        if scene["mode"] in ("2d", "3d") and scene.get("renderer") == "cinema":
+            from .cinema.engine import configuration
+
+            spec = configuration(root, scene)["spec"]
+            if spec.get("images"):
+                require(spec.get("art_scene") == scene["id"], "Bind images to their own scene")
+                from .cinema.layout import validated_images
+
+                validated_images(root, spec)
         if scene["mode"] == "3d":
             verify_three(root, scene, shot)
+        elif scene["mode"] == "2d":
+            from .cinema.engine import verify_motion
+
+            verify_motion(root, scene, shot)
     narration = capture(root, f)
     wav(
         root / "out/picture-voice.wav",

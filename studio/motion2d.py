@@ -43,6 +43,10 @@ def render(root, scene_id):
     require(scene, "Choose a 2d shot from the approved timeline")
     recipe = read(root, "shots/" + scene_id + ".motion")
     frames = round(scene["end"] * 24) - round(scene["start"] * 24)
+    if recipe.get("renderer") == "cinema":
+        from .cinema.engine import render as cinema_render
+
+        return cinema_render(root, scene)
     if "tracks" in recipe:
         from .layers import render_layers
 

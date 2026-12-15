@@ -81,6 +81,11 @@ def visual(key):
 
 def validate_scene(row, section):
     sid = row["id"]
+    if "renderer" in row:
+        require(
+            row["mode"] in ("2d", "3d") and row["renderer"] in ("cinema", "standard"),
+            f"{sid} choose cinema or standard for animated shots",
+        )
     details(
         row,
         sid,

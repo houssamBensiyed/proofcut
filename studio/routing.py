@@ -79,6 +79,14 @@ def dispatch(root, only=None):
             ],
             "deliver": f"shots/{sid}.mp4",
         }
+        if scene.get("renderer") == "cinema":
+            brief["render"] = {
+                "guide": "docs/cinema.md",
+                "recipe": f"shots/{sid}."
+                + ("motion.json" if scene["mode"] == "2d" else "scene.json"),
+                "proof": ["python", "-m", "studio", "render", str(root), sid, "--proof"],
+                "encode": ["python", "-m", "studio", "render", str(root), sid],
+            }
         path = folder / f"{sid}.json"
         if not path.exists() or read(folder, sid) != brief:
             save(path, brief)

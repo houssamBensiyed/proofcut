@@ -13,6 +13,15 @@ def inputs(root, scene):
     sid = scene["id"]
     base = "shots/" + sid
     spec = read(root, base + ".scene")
+    if scene.get("renderer"):
+        require(
+            scene["renderer"] == spec.get("renderer", "standard"),
+            "Renderer differs from approved direction",
+        )
+    if spec.get("renderer") == "cinema":
+        from .cinema.engine import signature as cinema_signature
+
+        return cinema_signature(root, scene), {}
     files = {base + suffix for suffix in (".camera.json", ".lights.json", ".scene.json")}
     if spec.get("file"):
         files.add(spec["file"])

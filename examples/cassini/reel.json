@@ -1,0 +1,14 @@
+{
+  "shots": [
+    {
+      "id": "Saturn",
+      "mode": "3d",
+      "frames": 720
+    },
+    {
+      "id": "Rings",
+      "mode": "2d",
+      "frames": 720
+    }
+  ]
+}

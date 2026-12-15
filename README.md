@@ -6,6 +6,19 @@ A production workflow for researched YouTube documentaries made for TV viewing. 
 
 After approval, the visual team builds the shots. The music specialist watches the narrated picture cut. The effects specialist then watches the same cut with its score. Each records what happens on screen and why their choice belongs there.
 
+## Render the demo from this checkout
+
+The [cinema renderer](docs/cinema.md) turns Three.js assemblies and animated vector diagrams into 1080p shots. Start with [The Sound of Vinyl](examples/groove) for the full sequence, or [Cassini](examples/cassini) for the two visual references. The editable models, graphics and shaders live in [tools/designs](tools/designs) and [studio/cinema](studio/cinema). The commands use the same rendering functions as approved production shots.
+
+After setup on Linux with EGL, run the following from the repository root.
+
+```sh
+python -m studio reel examples/groove --proof
+python -m studio reel examples/groove
+```
+
+The result is `examples/groove/build/reel/reel.mp4`. The [rendering guide](docs/cinema.md) includes soundtrack instructions and examples for original subjects. The film examples run without provider keys. They demonstrate rendering and skip documentary research, voice generation, approvals and final production review.
+
 ## Model routing and design
 
 Run `python -m studio routes` to inspect the 20 Codex profiles. **Astra 6.3** writes and revises the full documentary script as `story_editor`. Separate Astra 6.3 roles plan and independently review the shots. **Terra 6.1** handles research, visual construction, sound selection and final playback reviews. **Luna 6** handles camera, lighting, narration operations and finishing. The [coordinator](AGENTS.md#assign-models-before-production) passes one batch per relevant role. `python -m studio dispatch PROJECT` writes compact shot briefs after approval. Codex launches the agents. Availability and usage limits depend on your host.
@@ -24,7 +37,7 @@ For a planning pass, add “Stop at the timed draft. Make no media provider call
 
 ## Installation
 
-Use Python 3.11+, FFmpeg with libx264 and AAC, and ffprobe. Projects with spatial scenes use the Three.js renderer with Node.js 20+, npm and a local Chromium browser. Run these commands from the repository root on macOS or Linux.
+Use Python 3.11+, FFmpeg with libx264 and AAC, and ffprobe. The cinema path uses Node.js 20+, npm, fontconfig and Linux EGL with OpenGL 3.3. The standard Three.js path needs a local Chromium browser. Run npm ci for the fonts even for 2D cinema work. Run these commands from the repository root on macOS or Linux.
 
 ```sh
 python3 -m venv .venv

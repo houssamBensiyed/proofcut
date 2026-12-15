@@ -9,8 +9,29 @@ function triple(values, label) {
 }
 
 function solid(spec) {
+  const positive = n => Number.isFinite(n) && n>0;
+  if (spec.shape==='lathe') {
+    if (!Array.isArray(spec.profile) || spec.profile.length < 2 ||
+        !spec.profile.every(pair=>Array.isArray(pair) && pair.length===2 &&
+           pair.every(Number.isFinite) && pair[0]>=0)) throw Error('Use a radius and height profile');
+    return new THREE.LatheGeometry(spec.profile.map(p=>new THREE.Vector2(...p)),96);
+  }
+  if (spec.shape==='tube') {
+    if (!positive(spec.radius) || !Array.isArray(spec.path) || spec.path.length<2)
+      throw Error('A tube needs a radius and at least two points');
+    const points=spec.path.map(pt=>triple(pt,spec.name));
+    if (points.some((p,i)=>i && p.equals(points[i-1]))) throw Error('Repeated tube point');
+    const curve=points.length===2 ? new THREE.LineCurve3(...points) : new THREE.CatmullRomCurve3(points);
+    return new THREE.TubeGeometry(curve,points.length===2?1:96,spec.radius,16);
+  }
+  if (spec.shape==='ring') {
+    if (!positive(spec.radius) || !positive(spec.thickness) || spec.thickness>=spec.radius)
+      throw Error('A ring needs a major radius and smaller tube radius');
+    return new THREE.TorusGeometry(spec.radius,spec.thickness,12,128);
+  }
   const [x,y,z] = triple(spec.size, spec.name).toArray();
   if (Math.min(x,y,z) <= 0) throw new Error('Positive dimensions required for '+spec.name);
+  if (spec.shape === 'ellipsoid') return new THREE.SphereGeometry(1,64,32).scale(x/2,y/2,z/2);
   if (spec.shape === 'cylinder') return new THREE.CylinderGeometry(x, z, y, 48);
   if (spec.shape !== 'box') throw new Error('Unsupported solid '+spec.shape);
   const r = spec.bevel ?? 0;
@@ -81,6 +102,14 @@ export function buildSet(plan, frames) {
     else {
       if (!materials.has(spec.material)) throw new Error('Missing material on '+spec.name);
       node = new THREE.Mesh(solid(spec), materials.get(spec.material));
+      const finish=plan.materials[spec.material].finish;
+      if(finish!==undefined){
+        const finishes = new Map([['black',0],['gold',1],['silver',2],['dish',3],['iron',4],
+          ['foil',5],['lens',6],['copper',7],['ivory',8],['wood',10],['chrome',11],
+          ['brass',12],['lacquer',13],['vinyl',15],['lamp',17]]);
+        if(plan.renderer!=='cinema'||!finishes.has(finish)) throw Error('Use a supported cinema finish');
+        node.userData.mat=finishes.get(finish);
+      }
       meshes++;
     }
     node.name = spec.name;

@@ -41,6 +41,8 @@ def main():
     )
     sub.add_parser("routes", help="Validate and list the model and effort for each Codex role")
     for cmd, helptext in {
+        "reel": "Render a bundled visual study through the production cinema renderer",
+        "render": "Render one approved cinema shot",
         "dispatch": "Batch approved scene briefs by worker, optionally for specific shots",
         "scene-review": "Submit a complete scene plan for independent preproduction review",
         "clearance": "Check current scene approval before producing picture",
@@ -64,6 +66,16 @@ def main():
     }.items():
         p = sub.add_parser(cmd, help=helptext)
         p.add_argument("project", type=Path)
+        if cmd in ("render", "reel"):
+            if cmd == "render":
+                p.add_argument("shot")
+            else:
+                p.add_argument("--shot")
+                p.add_argument("--music", type=Path)
+            g = p.add_mutually_exclusive_group()
+            g.add_argument("--proof", dest="mode", action="store_const", const="proof")
+            g.add_argument("--check", dest="mode", action="store_const", const="check")
+            p.set_defaults(mode="render")
         if cmd == "dispatch":
             p.add_argument(
                 "--shot", action="append", help="Limit a repair to this shot (repeatable)"
@@ -125,6 +137,13 @@ def main():
             return
         root = args.project.resolve()
         match args.cmd:
+            case "render" | "reel":
+                from .cinema.engine import production, reel
+
+                if args.cmd == "render":
+                    production(root, args.shot, args.mode)
+                else:
+                    reel(root, args.mode, args.shot, args.music)
             case "dispatch":
                 print(json.dumps(routing.dispatch(root, args.shot), indent=2))
             case "scene-review":

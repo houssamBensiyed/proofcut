@@ -1,0 +1,84 @@
+{
+  "cuts": [
+    {
+      "frame": 0,
+      "keys": [
+        {
+          "frame": 0,
+          "position": [
+            -19,
+            30,
+            42
+          ],
+          "look": [
+            -6,
+            1,
+            2
+          ],
+          "fov": 33,
+          "linear": true
+        },
+        {
+          "frame": 131,
+          "position": [
+            -1,
+            24,
+            39
+          ],
+          "look": [
+            -5,
+            1,
+            1
+          ],
+          "fov": 33,
+          "linear": true
+        }
+      ],
+      "glide": true,
+      "roll": [
+        -16,
+        -6
+      ]
+    },
+    {
+      "frame": 132,
+      "keys": [
+        {
+          "frame": 0,
+          "position": [
+            2.8,
+            4.6,
+            19
+          ],
+          "look": [
+            8.4,
+            1.54,
+            9.56
+          ],
+          "fov": 27,
+          "linear": true
+        },
+        {
+          "frame": 107,
+          "position": [
+            10.6,
+            2.47,
+            16
+          ],
+          "look": [
+            8.58,
+            1.22,
+            9.68
+          ],
+          "fov": 25,
+          "linear": true
+        }
+      ],
+      "glide": true,
+      "roll": [
+        -6,
+        2
+      ]
+    }
+  ]
+}

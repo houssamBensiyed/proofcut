@@ -2,6 +2,10 @@
 
 Run `python -m studio clearance "$P"` before production. Use the [independently approved plan](direction.md), [visual guide](visuals.md), timed narration and research. Finish the motion and footage before music selection. The examples below describe a possible production under `$P`. Run render commands on a real production that has its own assets. Setup and plan checks generate no pictures.
 
+## Cinema shots
+
+Use the [cinema renderer](cinema.md) for custom graphic layers, procedural materials, rigid moving assemblies and editorial titles. Its shot recipe and lens and light formats are documented there. Use the standard formats below for GLB and legacy shots. Coordinate one renderer across the shot. Analytic geometry and procedural textures are appropriate for measured diagrams and illustrations of mechanisms. Preserve registered artwork and original evidence.
+
 ## Who owns each file
 
 | Owner | Inputs | Files in the production |
