@@ -12,7 +12,7 @@ Accept ordinary language such as “The Berlin Airlift, 12 minutes” or separat
 
 Default to English, 1920 × 1080, 16:9, 24 fps, for adults aged 35 and older watching on television or desktop. Prioritize older viewers' comfort, legibility and speech clarity. Respect explicit changes and stopping points.
 
-Follow [model assignment](AGENTS.md#assign-models-before-production) and [production](docs/production.md). Run `python -m studio routes` once. The coordinator plans the story arc, explains what each specialist must build and how, checks evidence and results, and requests corrections. Use gpt-6.3-astra for scriptwriting, scene direction and independent scene plan review. Use the efficient profiles for research and media production. Assign routine CLI and packaging steps below to finishing_editor or the owning worker. Load the pyramid once per director or reviewer and send each artist only their briefs and relevant guides. Keep approvals independent.
+Follow [model assignment](AGENTS.md#assign-models-before-production) and the [production queue](docs/workflow.md) in every phase. Verify `python -m studio routes` once. Terra coordinates and runs the returned tasks. Astra supplies every creative decision and implementation plan, writes the entire script and independently reviews actual outputs. Terra executes exactly, with no substitutions. Pass role-specific briefs and media. Record failures and escalate blocked decisions to Astra.
 
 Choose a filesystem-safe slug. Set P to the project path under projects/, TOPIC to the user's subject and MINUTES to the converted running time. Treat the topic as data. For a new production run
 
@@ -22,9 +22,11 @@ python -m studio init "$P" --topic "$TOPIC" --minutes "$MINUTES"
 
 Check film.json for the correct title and target_seconds. For a matching continuation run `python -m studio status "$P"` and resume the first incomplete or stale stage. Preserve prior work. Never overwrite another production.
 
+Run `python -m studio next "$P"` before each assignment. Enable reviewed production on older projects. Submit each returned task hash with complete. For direct commands and existing review forms follow the printed instruction. Never advance past a pending or rejected result.
+
 ## 1. Research
 
-Have researcher cross-check claims against reliable sources, preferably primary records. Find surprising details, personal stories, contradictions and unresolved questions. Record sources, passages, rights and uncertainty in research.md. Distinguish facts from interpretations. Never fabricate events, quotations or evidence.
+Have production_director plan the questions, sources and evidence tests. Have researcher cross-check claims against reliable sources, preferably primary records. Find surprising details, personal stories, contradictions and unresolved questions. Record sources, passages, rights and uncertainty in research.md. Distinguish facts from interpretations. Never fabricate events, quotations or evidence. Require independent editorial_reviewer approval.
 
 ## 2. Write for retention
 
@@ -32,15 +34,19 @@ Assign the outline, full spoken script and all revisions to story_editor on Astr
 
 Use clear conversational English, explain technical terms and write numbers for speech. Scale the script to the requested duration, allowing time for pauses and reading. Divide it into individually speakable sections in film.json. Map questions, payoffs, likely drop-off points and planned improvements in retention.md.
 
+Require editorial_reviewer approval of the writing and delivery instructions.
+
 ## 3. Direct the voice
 
-Have narrator use only Gemini 3.8 Flash TTS with the male Charon voice. Generate each section separately. Keep a consistent mature, warm, authoritative voice with clear articulation, natural pacing and restrained emotion. Use the writer’s section directions for emphasis, tone and pauses. Listen to every take and send timing issues or requested wording changes to story_editor by section ID. Have the writer reconcile the script with measured speech before regenerating affected takes. Preserve the requested runtime without cutting words. Keep API credentials in environment secrets.
+Have narrator use only Gemini 3.8 Flash TTS with the male Charon voice. Generate each section separately. Keep a consistent mature, warm, authoritative voice with clear articulation, natural pacing and restrained emotion. Use the writer’s section directions for emphasis, tone and pauses. Have editorial_reviewer listen to every take and send timing issues or requested wording changes to story_editor by section ID. Have the writer reconcile the script with measured speech before regenerating affected takes. Preserve the requested runtime without cutting words. Keep API credentials in environment secrets.
 
 ## 4. Direct every scene
 
 Have scene_director follow [scene direction](docs/direction.md) and [visual direction](docs/visuals.md). Read all 12 categories and 276 entries with `python -m studio pyramid`. Consider visual assets, cinematography, visual animation, motion graphics, evidence presentation, documentary scenes, storytelling and narrative, typography and text, editing and composition, transitions, visual styling, and audio and sound design.
 
 For every beat in techniques.json, state the narrative, informational and emotional objectives. Choose compatible individual techniques, cite exact spoken cues and times, and explain what appears, what moves and why. Specify camera, evidence, disclosure, readable holds, continuity, transitions and an alternative. Use only choices that clarify the beat. Avoid filler, repetitive footage, static slides and decorative zooms. A visual primary, visual alternative and a specific `acceptance` test are required. Choose 3D for a meaningful change in viewpoint, depth or contact. Specify the full `spatial` brief with set dimensions, materials, blocking, light sources, lens and focus coordinates. Give 2D workers a settled layout, visual hierarchy, cue-aligned moves and reading hold. Reserve final sound choices for the screenings.
+
+Run `python -m studio dependencies "$P"`. Have scene_director specify the exact implementation for every active field, including artwork direction, source windows and tests.
 
 ## 5. Require independent approval
 
@@ -50,10 +56,12 @@ Run `python -m studio scene-review "$P"`. Give scene_director_reviewer the submi
 
 Have finishing_editor run `python -m studio dispatch "$P"` after clearance. Use its batches in dependency order with [motion and artwork](docs/motion.md). Skip unassigned branches. Load [documentary-motion](.agents/skills/documentary-motion/SKILL.md) for 2D and [documentary-three](.agents/skills/documentary-three/SKILL.md) for spatial shots. Check proof frames before a full 3D render.
 
-- **2D** — style_2d defines an original Vox-inspired system of typography, colors, spacing, textures and TV contrast. frame_2d composes the hierarchy and editable layers. motion_2d animates the information and relationships on spoken cues with smooth motion and readable holds.
-- **3D** — motion_3d stages original fern-inspired reconstructions in Three.js with coherent geometry and scale. lighting_3d directs exposure, shadows, separation and atmosphere. camera_3d directs framing, paths, lens and depth of field. motion_3d integrates and renders the result.
+- **2D** — style_2d implements Astra’s design for an original Vox-inspired system of typography, colors, spacing, textures and TV contrast. frame_2d composes the hierarchy and editable layers. motion_2d animates the information and relationships on spoken cues with smooth motion and readable holds.
+- **3D** — motion_3d stages original fern-inspired reconstructions in Three.js with coherent geometry and scale. lighting_3d implements exposure, shadows, separation and atmosphere. camera_3d implements framing, paths, lens and depth of field. motion_3d integrates and renders the result.
 - **Artwork** — Artists use GPT Image on demand for props, textures and illustrations. Avoid preset image packs and hand-coded SVG pictograms. For moving pieces generate the whole object, request reference edits for separate transparent parts, preserve perspective and scale, then check registration, pivots, seams and movement.
 - **Archive** — footage_assignator finds varied, licensed footage and records. Match the actual subject, date and location to each claim. Log provenance and rights, check for repeated excerpts and distinguish authentic material from illustration.
+
+Require individual Astra playback reviews. For corrections, rerun the affected dependency and render the shot again.
 
 ## 7. Assemble the narrated picture
 
@@ -61,13 +69,13 @@ Have finishing_editor check shot order, continuity, genuine motion, disclosures 
 
 ## 8. Score the picture
 
-Have music_marker watch every scene with narration. Follow [sound](docs/sound.md). Identify each emotional change, including mystery, investigation, curiosity, suspense, tension, fear, unease, sadness, tragedy, historical atmosphere, discovery, urgency, drama, relief and resolution where relevant.
+Have music_director watch every scene with narration. Follow [sound](docs/sound.md). Identify each emotional change, including mystery, investigation, curiosity, suspense, tension, fear, unease, sadness, tragedy, historical atmosphere, discovery, urgency, drama, relief and resolution where relevant.
 
-Audition OpenGameArt.org tracks using find-audio and audition against the picture. Prefer subtle documentary underscores, ambient textures and restrained instrumentation. Reserve prominent guitars, orchestras, percussion and dramatic arrangements for justified action or climaxes. Maintain audible music beneath clear speech, smooth transitions and deliberate short rests. Check coverage, masking, abrupt cuts and endings. If sourcing is blocked, supply timecoded requirements with tone, duration, description and search terms. Seal music and preview Scored.mp4.
+Have music_marker collect and prepare comparison movies. Have music_director select the exact OpenGameArt.org tracks using find-audio and audition against the picture. Prefer subtle documentary underscores, ambient textures and restrained instrumentation. Reserve prominent guitars, orchestras, percussion and dramatic arrangements for justified action or climaxes. Maintain audible music beneath clear speech, smooth transitions and deliberate short rests. Check coverage, masking, abrupt cuts and endings. If sourcing is blocked, supply timecoded requirements with tone, duration, description and search terms. Have music_marker implement the selection, seal music and preview Scored.mp4. Require music_reviewer to watch and hear every scene before effects work.
 
 ## 9. Spot effects
 
-Have sfx_marker watch the complete scored cut with narration. Source appropriate OpenGameArt.org ambience, Foley, object sounds and motivated transitions. Compare alternatives with find-audio and audition --sfx. Sync to visible events and musical space. Avoid arbitrary impacts, whooshes and competing sounds. Explain intentional omissions. If sourcing fails, provide the equivalent timed effects table. Seal SFX and test the mix.
+Have sfx_director watch the complete scored cut with narration. Direct sfx_marker to retrieve specified OpenGameArt.org ambience, Foley, object sounds and motivated transitions. Compare alternatives with find-audio and audition --sfx. Sync to visible events and musical space. Avoid arbitrary impacts, whooshes and competing sounds. Explain intentional omissions. If sourcing fails, provide the equivalent timed effects table. Astra selects the exact excerpts. Have sfx_marker seal SFX and run effects. Require sfx_reviewer to watch and listen to Effects.mp4 with picture, narration, music and effects. Return any defects to the relevant stage and repeat playback.
 
 ## 10. Verify the finished movie
 

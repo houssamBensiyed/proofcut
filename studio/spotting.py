@@ -1,6 +1,7 @@
 """Bind music and sound decisions to the exact moving pictures each specialist saw."""
 
 import hashlib
+from functools import lru_cache
 
 from .plan import digest, fields, intersects, local, number, read, require, save
 
@@ -9,6 +10,13 @@ CUTS = {"music": "Picture.mp4", "sfx": "Scored.mp4"}
 
 def checksum(path):
     require(path.is_file(), f"Missing {path.name}. Rebuild the screening cut.")
+    s = path.stat()
+    return _hash(path.resolve(), s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+
+
+@lru_cache(maxsize=8192)
+def _hash(path, *identity):
+    """Reuse a digest within this process while the exact file identity is unchanged."""
     with path.open("rb") as fp:
         return hashlib.file_digest(fp, "sha256").hexdigest()
 
@@ -65,14 +73,24 @@ def issue(root, role):
     return path
 
 
-def viewing(root, role, complete=True):
+def viewing_inputs(root, role):
     pointer = root / "viewing" / (role + ".json")
     require(pointer.is_file(), f"Build and watch {CUTS[role]} before {role}")
     receipt = read(root, "viewing/" + role)
     cut = inputs(root, role)
     require(
-        receipt["cut"] == cut, f"Stale {role} viewing. Rebuild {CUTS[role]} and watch it again."
+        receipt["cut"] == cut and receipt["form"] == f"viewing/{role}/{cut}.json",
+        f"Stale {role} viewing. Rebuild {CUTS[role]} and watch it again.",
     )
+    return cut
+
+
+def viewing(root, role, complete=True):
+    from .workflow import gate
+
+    if role == "sfx":
+        gate(root, "music")
+    cut = viewing_inputs(root, role)
     data = read(root, "viewing/" + role + "/" + cut)
     require(
         data["cut"] == cut and data["role"] == role and data["movie"] == CUTS[role],
@@ -80,6 +98,10 @@ def viewing(root, role, complete=True):
     )
     scenes = read(root, "techniques")
     cues = read(root, role)
+    return validate_viewing(scenes, cues, data, cut, role, complete)
+
+
+def validate_viewing(scenes, cues, data, cut, role, complete):
     require(set(data["scenes"]) == {s["id"] for s in scenes}, "Cover every scene exactly once")
     observations = set()
     for scene in scenes:

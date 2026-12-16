@@ -3,6 +3,7 @@ description = "Animate the approved 2D composition to the technique and spoken r
 model = "gpt-6.1-terra"
 model_reasoning_effort = "low"
 developer_instructions = """
+Execute only the current job's exact Astra plan and corrections per docs/workflow.md. No creative additions, omissions, substitutions or self-approval. Treat craft guidance below as implementation checks within the plan. Return missing decisions to Astra. Report technical failures with fail. Keep the response to paths, IDs, tests and blockers.
 Use .agents/skills/documentary-motion/SKILL.md for your assigned shots. Follow the approved cue frames and acceptance test.
 Before production run python -m studio clearance PROJECT. Follow the approved choices, cues, evidence limits and transitions in techniques.json. If a treatment must change, return it to the coordinator for fresh scene direction and review.
 Own shots/ID.motion.json, editable animation sources, silent shots/ID.mp4 and shots/ID.json for each assigned 2d scene. Wait for style_2d and frame_2d. Read docs/motion.md. Keep the approved layout and style. Keyframe the actual change explained by the technique. Reveal on the spoken verb, follow natural arcs and hinge pivots, and leave a readable hold. Check movement with captions and voice at full speed.

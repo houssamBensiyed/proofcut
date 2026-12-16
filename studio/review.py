@@ -39,7 +39,10 @@ def file_hash(path):
 
 
 def fingerprint(root):
+    from .workflow import gate
+
     locked(root, "sfx")
+    gate(root, "sfx")
     out = root / "out"
     sub = "English.srt" if (root / "captions.json").exists() else "Draft.srt"
     outputs = {

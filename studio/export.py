@@ -142,7 +142,10 @@ def conform(root, scene, shot, out):
 
 
 def picture(root):
+    from .workflow import enabled, gate
+
     locked(root, "techniques")
+    gate(root, "visuals")
     require(not artwork(root), "Unresolved scene artwork. Run the artwork command.")
     f = film(root)
     scenes = read(root, "techniques")
@@ -153,6 +156,11 @@ def picture(root):
     )
     for scene, shot in zip(scenes, shots):
         check_asset(root, shot, True)
+        if enabled(root):
+            require(
+                shot["file"] == f"shots/{scene['id']}.mp4" and shot["offset"] == 0,
+                "Use the exact reviewed clip",
+            )
         if scene["mode"] in ("2d", "3d") and scene.get("renderer") == "cinema":
             from .cinema.engine import configuration
 
@@ -300,15 +308,36 @@ def mux(root, name, stem, concat=False):
 def preview(root):
     mix(root, True)
     mux(root, "Scored", "score-preview")
+    from .workflow import cut_record
+
+    save(root / "out/music-screening.json", cut_record(root, "music"))
     issue(root, "sfx")
+
+
+def effects(root):
+    from .workflow import cut_record, gate
+
+    gate(root, "music")
+    mix(root)
+    mux(root, "Effects", "mix")
+    save(root / "out/sfx-screening.json", cut_record(root, "sfx"))
 
 
 def export(root):
     locked(root, "sfx")
+    from .workflow import check_cut, enabled, gate
+
+    gate(root, "sfx")
     save(root / "out/review-status.json", {"status": "export in progress or incomplete"})
-    mix(root)
+    if enabled(root):
+        import shutil
+
+        check_cut(root, "sfx")
+        shutil.copyfile(root / "out/Effects.mp4", root / "out/Film.mp4")
+    else:
+        mix(root)
+        mux(root, "Film", "mix")
     briefs(root)
     captions(root, film(root))
-    for name, stem in [("Film", "mix"), ("Voice-only", "narration")]:
-        mux(root, name, stem)
+    mux(root, "Voice-only", "narration")
     prepare(root)

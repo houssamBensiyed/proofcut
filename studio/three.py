@@ -73,6 +73,9 @@ def verify(root, scene, shot):
 
 def preflight(root, sid):
     locked(root, "techniques")
+    from .workflow import render_ready
+
+    render_ready(root, sid)
     scene = next(
         (s for s in read(root, "techniques") if s["id"] == sid and s["mode"] == "3d"), None
     )

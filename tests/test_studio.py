@@ -97,6 +97,10 @@ class Project(unittest.TestCase):
 class Planning(Project):
     def test_role_files(self):
         expected = {
+            "production_director",
+            "editorial_reviewer",
+            "music_director",
+            "sfx_director",
             "researcher",
             "story_editor",
             "narrator",
@@ -434,7 +438,9 @@ class Audio(Project):
         with mock.patch("studio.sound.subprocess.run", wraps=__import__("subprocess").run) as run:
             real = run._mock_wraps
             run.side_effect = lambda cmd, **kwargs: (
-                None if "libx264" in cmd else real(cmd, **kwargs)
+                Path(cmd[-1]).write_bytes(b"test audition")
+                if "libx264" in cmd
+                else real(cmd, **kwargs)
             )
             report = sound.audition(self.root, "M02", "audio/question.wav", 1)
             self.assertTrue(any("libx264" in c.args[0] for c in run.call_args_list))
@@ -451,7 +457,9 @@ class Audio(Project):
         before = self.get("sfx")
         with mock.patch("studio.sound.subprocess.run", wraps=__import__("subprocess").run) as run:
             real = run._mock_wraps
-            run.side_effect = lambda cmd, **kw: None if "libx264" in cmd else real(cmd, **kw)
+            run.side_effect = lambda cmd, **kw: (
+                Path(cmd[-1]).write_bytes(b"test audition") if "libx264" in cmd else real(cmd, **kw)
+            )
             report = sound.audition(self.root, "F01", "audio/ticket.wav", 0, sfx=True)
         cmd = run.call_args.args[0]
         self.assertIn(str(self.root / "out/Scored.mp4"), cmd)

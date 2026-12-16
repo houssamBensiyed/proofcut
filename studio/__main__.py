@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import assets, direction, opengameart, plan, routing
+from . import assets, dependencies, direction, opengameart, plan, routing, workflow
 
 
 def init(root, args):
@@ -30,17 +30,29 @@ def init(root, args):
     )
     for k in (*plan.STAGES, "shots"):
         plan.save(root / (k + ".json"), [])
-    print("Write timed sections to", root / "film.json")
+    workflow.enable(root)
+    print("Run python -m studio next", root)
 
 
 def main():
     parser = argparse.ArgumentParser(prog="python -m studio")
     sub = parser.add_subparsers(dest="cmd", required=True)
-    sub.add_parser(
+    pyramid = sub.add_parser(
         "pyramid", help="List all categories, groups and individual production techniques"
     )
+    pyramid.add_argument(
+        "--mode", choices=dependencies.BASE, help="Show the implementation tree for one mode"
+    )
+    pyramid.add_argument("--choice", action="append", nargs=2, metavar=("CODE", "TECHNIQUE"))
     sub.add_parser("routes", help="Validate and list the model and effort for each Codex role")
     for cmd, helptext in {
+        "enable": "Start reviewed production in an existing project",
+        "dependencies": "Prepare the director's implementation forms for selected scenes",
+        "next": "Print ready assignments in dependency order",
+        "complete": "Validate a ready assignment and record its outputs",
+        "fail": "Report a technical failure and request retry or recovery",
+        "return-task": "Reopen a job for a specific final review correction",
+        "effects": "Render the full scored picture with effects for Astra playback",
         "reel": "Render a bundled visual study through the production cinema renderer",
         "render": "Render one approved cinema shot",
         "dispatch": "Batch approved scene briefs by worker, optionally for specific shots",
@@ -76,7 +88,15 @@ def main():
             g.add_argument("--proof", dest="mode", action="store_const", const="proof")
             g.add_argument("--check", dest="mode", action="store_const", const="check")
             p.set_defaults(mode="render")
-        if cmd == "dispatch":
+        if cmd == "complete":
+            p.add_argument("task", nargs="+")
+        if cmd in ("fail", "return-task"):
+            p.add_argument("task")
+        if cmd == "fail":
+            p.add_argument("reason")
+        if cmd == "return-task":
+            p.add_argument("request_id")
+        if cmd in ("dispatch", "dependencies"):
             p.add_argument(
                 "--shot", action="append", help="Limit a repair to this shot (repeatable)"
             )
@@ -120,7 +140,25 @@ def main():
             print(json.dumps(routing.profiles(), indent=2))
             return
         if args.cmd == "pyramid":
-            direction.describe()
+            if args.mode:
+                selected = [
+                    {"category": code, "technique": technique}
+                    for code, technique in (args.choice or [])
+                ]
+                print(
+                    json.dumps(
+                        {
+                            "required": dependencies.resolve(
+                                {"mode": args.mode, "choices": selected}
+                            ),
+                            "optional": dependencies.OPTIONS[args.mode],
+                        },
+                        indent=2,
+                    )
+                )
+            else:
+                plan.require(not args.choice, "Choose --mode to inspect dependencies")
+                direction.describe()
             return
         if args.cmd in ("audition", "inspect", "mix"):
             from . import sound
@@ -144,6 +182,25 @@ def main():
                     production(root, args.shot, args.mode)
                 else:
                     reel(root, args.mode, args.shot, args.music)
+            case "enable":
+                workflow.enable(root)
+                print("Run python -m studio next", root)
+            case "dependencies":
+                print(json.dumps(dependencies.forms(root, create=True, only=args.shot), indent=2))
+            case "next":
+                jobs = workflow.ready(root)
+                print(json.dumps({"ready": jobs, "finished": not jobs}, indent=2))
+            case "complete":
+                for task in args.task:
+                    workflow.complete(root, task)
+            case "return-task":
+                workflow.return_task(root, args.task, args.request_id)
+            case "fail":
+                workflow.fail(root, args.task, args.reason)
+            case "effects":
+                from .export import effects
+
+                effects(root)
             case "dispatch":
                 print(json.dumps(routing.dispatch(root, args.shot), indent=2))
             case "scene-review":
@@ -189,6 +246,9 @@ def main():
                 (root / "out").mkdir(exist_ok=True)
                 captions(root, plan.film(root))
             case "status":
+                if workflow.enabled(root):
+                    for job in workflow.ready(root):
+                        print("Ready", job["role"], job.get("name", job["action"]))
                 if (root / "direction/current.json").is_file():
                     folder, _ = direction.current(root)
                     print("Scene review folder", folder)
@@ -206,7 +266,7 @@ def main():
                     except (ValueError, KeyError, FileNotFoundError):
                         print(stage, "pending or changed")
                     else:
-                        print(stage, "reviewed")
+                        print(stage, "sealed")
                 if (root / "reviews/current.json").exists():
                     try:
                         verdict, directory = review.status(root)

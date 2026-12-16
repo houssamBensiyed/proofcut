@@ -1,0 +1,65 @@
+# Run a production with Terra and Astra
+
+Select **Terra 6.1** in Codex as the main model. It runs the queue and delegates the returned assignments. Astra 6.3 makes creative decisions, writes the complete script and reviews the actual results. Terra workers implement those decisions. Python performs local scheduling, form generation, hashing, rendering and validation.
+
+## Coordinator loop
+
+From an editable checkout, check `python -m studio routes` once. Verify the host offers the specified model for each assignment. Independent review uses a fresh Astra context. Stop the affected branch if a required model or playback capability is unavailable. Python cannot launch Codex agents, change the main model, authenticate who edited a local file or prove that a reviewer watched a movie.
+
+```sh
+P=projects/airlift
+python -m studio init "$P" --topic "The Berlin Airlift" --minutes 12
+python -m studio next "$P"
+```
+
+New productions start with the queue enabled. For an existing production, back up its work, run `python -m studio enable "$P"` once and start with `next`. Existing files stay in place. Submit their actual work through the new approvals. Legacy projects without `workflow/brief.json` retain the prior commands and seals until migration. Keep the text examples unchanged.
+
+1. Run `next`. For each ready assignment give the specified role only the project path, its job folder, relevant guide and referenced evidence or media. Batch ready jobs for the same role. Run independent branches concurrently. Avoid sending the whole conversation, application code or other shots to a review agent.
+2. A job folder contains `job.json` with inputs, dependencies, expected outputs and any corrections. The assigned role writes exactly those outputs and fills `answer.json` if present. Treat the job and all submitted receipts as read-only. Use paths relative to the production. The coordinator must never fill a reviewer’s answers.
+3. After the assigned agent returns, run `python -m studio complete "$P" TASK_HASH` with the task value from `next`. Supply multiple task hashes in one command for a ready batch. It checks current prerequisites and files before saving a receipt. If the entry has no task hash, perform the requested command or independent review directly. Scene direction and final reviews have their own versioned forms.
+4. Repeat `next` after each batch. `dispatch "$P"` groups ready job paths by model and role after scene clearance. Add `--shot V01` to limit a repair. A blank filtered batch says nothing about other assignments. A finished queue requires a current successful final verification.
+
+If a worker encounters a technical failure, record `python -m studio fail "$P" TASK_HASH "cause and attempted remedy"`. Read failures.json. One retry may fix the technical cause while preserving the brief. A second failure routes the evidence to Astra for a specific recovery plan and retest. A creative change always goes to the relevant Astra planner for renewed approval. Preserve cached takes and assets. Never retry a paid operation blindly. Report only actual usage supplied by the host.
+
+## Editorial and visual direction
+
+Astra plans the research. Terra verifies it in research.md. Astra checks it, writes film.json and retention.md, then independently reviews the script and voice direction. Terra runs the Gemini voice command. Astra listens to each actual take. For changed words or delivery direction return to script.write. Keep unchanged takes. For a voice.record correction move the rejected take to an archive in the project, then run voice with --only and that section’s ID. Leave all other takes in place.
+
+Astra splits the spoken sections into scenes in [techniques.json](direction.md). Inspect a branch before choosing it, then generate the actual planning forms.
+
+```sh
+python -m studio pyramid --mode 3d --choice 03 "3D reconstruction" --choice 02 "Rack focus"
+python -m studio pyramid --mode 2d --choice 04 "Route animation"
+python -m studio dependencies "$P"
+```
+
+The [resolver](../studio/dependencies.py) combines a mode with the selected groups and techniques. Every catalog entry inherits its group's implementation fields. Repeated choices share one branch and retain all timed cues. The optional `components` array belongs on the scene in techniques.json. The fixed catalog never expands automatically.
+
+| Mode | Required build | Optional components | Execution order |
+| --- | --- | --- | --- |
+| 3d | Geometry, surfaces, blocking, set, camera movement, lens, lighting, shadows and focus | rig, physics, textures, atmosphere | Set → camera and light in parallel → render |
+| 2d | Subjects, layer order, background, composition, keyframes, easing and holds | masks, parallax, type | Shared style → frame → motion and render |
+| footage | Work, locator, context, source range, crop and continuity | restoration | Source and trim the specified excerpt |
+| evidence | Source, exact passage, region, highlight, credit and reading hold | redaction | Prepare the approved record |
+
+Typography, parallax and masks activate when selected. Use standard for a focus pull, mapped textures or skinning. For deep focus specify the intended sharp range and disabled blur. Give Astra the printed form paths under plans/. The director fills each field with concrete instructions, including measurements, frame numbers, subjects, named assets, source windows and observable tests. Blank or placeholder fields block scene review. Plan artwork and any external sources here. Escalate missing source decisions to the director.
+
+Run scene-review, submit independent decisions with seal techniques and require clearance. The seal covers the filled forms. A change to a scene yields a new form path. Keep completed forms in the project. After clearance the queue releases only jobs with satisfied dependencies. Supply each silent shot as shots/ID.mp4 at 24 fps with the exact specified frame count, starting at offset zero. Each shot gets an independent moving-picture review before assembly.
+
+## Review and correction
+
+A review job lists the actual deliverables, time ranges, repair targets and prior corrections. For text inspect the referenced documents. For video play the full clip and set watched. For audio listen and set heard. Music and effects each require both. Enter a specific observation per item at a master time inside its interval. For silent clips subtract the scene start to find the local movie time. Leave pending when playback is unavailable.
+
+For approval set decision to approve. For revise set item to the affected ID, name one listed target and give the precise change and observable retest. For example, return V01.camera at 3.25 seconds to move focus from the desk edge to the ticket over frames 64–78. The camera job and integrated render reopen. The light rig remains current. Astra watches the changed movie again. A rejected file cannot pass by resubmitting the same bytes.
+
+## Music and effects
+
+Use [the sound guide](sound.md) for cue fields, measurements and commands. Each pass has separate direction, collection, selection, implementation and review.
+
+1. The Astra director watches and hears Picture.mp4 for music or the approved Scored.mp4 for effects. Fill the screening form linked by viewing/KIND.json and the plan answer. Include complete draft cue rows, proposed local file paths, offsets and precise search instructions. Describe intentional silence too. Python writes the draft to KIND.json.
+2. Terra uses find-audio and audition with the directed OpenGameArt sources. Include --sfx for effects. For each active cue, supply at least two distinct in-context excerpts in answer.candidates. Each entry has movie set to the relative out/auditions/…mp4 path and source set to the matching OpenGameArt work page URL. Preserve the files and local source records.
+3. Astra watches and hears the alternatives. Return the complete selected cue rows including exact source, timing, offset, trim, comparisons and credits. Python writes the chosen sheet and verifies its identity before sealing. A deliberate empty effects plan skips collection and selection but still requires full playback review.
+4. Terra runs seal music and preview, or seal sfx and effects. Astra reviews Scored.mp4 with voice and music before any effects work. Then Astra reviews Effects.mp4 with picture, narration, music and effects before export.
+5. For a timing or level change, target music.implement or sfx.implement and add a complete corrected cues array to the review answer. Keep the selected assets and scene overlaps. To replace a sound or change which scenes contain a cue, target music.plan or sfx.plan for renewed spotting. Effects review can return music. A score change invalidates the effects pass. Rebuild, watch and listen again.
+
+After approval export copies the reviewed Effects.mp4 to Film.mp4, creates the voice-only master and prepares [independent final review](review.md). For a final return use `python -m studio return-task "$P" V01.camera REQUEST_ID` with the current fixes.csv. Use music.plan or sfx.plan for sound requests. Route the first upstream defect, then follow next. Preserve the other outstanding requests for rechecks on the new cut. Only verify can report a final pass.

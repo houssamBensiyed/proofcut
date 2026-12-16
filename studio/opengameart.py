@@ -56,6 +56,9 @@ def find(root, kind, cue_id, refresh=False):
     from .spotting import viewing
 
     locked(root, "techniques" if kind == "music" else "music")
+    from .workflow import collecting
+
+    collecting(root, kind)
     viewing(root, kind, complete=False)
     cue = next((q for q in read(root, kind) if q["id"] == cue_id), None)
     require(cue and cue["category"] != "rest", "Choose an active cue")

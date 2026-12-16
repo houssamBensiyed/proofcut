@@ -171,9 +171,16 @@ def validate_scene(row, section):
 
 
 def snapshot(root):
+    from . import dependencies, workflow
     from .assets import voice_file
     from .spotting import checksum
 
+    extra = {}
+    if workflow.enabled(root):
+        extra = {
+            "voice_approval": workflow.gate(root, "voice"),
+            "implementation": dependencies.forms(root),
+        }
     story = film(root)
     takes = {}
     for section in story["sections"]:
@@ -184,6 +191,7 @@ def snapshot(root):
         )
         takes[section["id"]] = checksum(path)
     return {
+        **extra,
         "director": DIRECTOR,
         "catalog": digest(CATALOG),
         "film": story,
@@ -210,11 +218,16 @@ def current(root):
     return folder, packet
 
 
-def treatment(scene):
-    return digest({k: scene.get(k) for k in ROUTING})
+def treatment(scene, implementation=None):
+    selected = {k: scene.get(k) for k in ROUTING}
+    if implementation:
+        selected.update(renderer=scene.get("renderer"), build=implementation["shot/" + scene["id"]])
+        if scene["mode"] == "2d":
+            selected["style"] = implementation["style"]
+    return digest(selected)
 
 
-def require_corrections(scenes, requests):
+def require_corrections(scenes, requests, implementation=None):
     """Renaming an unchanged scene or just editing its reply cannot close a defect."""
     rechecks = {s["id"]: [] for s in scenes}
     for issue in requests:
@@ -225,7 +238,8 @@ def require_corrections(scenes, requests):
         for scene in targets:
             sid = scene["id"]
             require(
-                treatment(scene) != issue["treatment"], f"{sid} must change the rejected treatment"
+                treatment(scene, implementation) != issue["treatment"],
+                f"{sid} must change the rejected treatment",
             )
             require(
                 specific(scene.get("responses", {}).get(issue["id"])),
@@ -251,7 +265,7 @@ def prepare(root):
         if state["status"] != "approved":
             # A second return of the same scene must not discard an earlier unresolved test.
             requests = [*packet["requests"], *state["requests"]]
-    rechecks = require_corrections(inputs["scenes"], requests)
+    rechecks = require_corrections(inputs["scenes"], requests, inputs.get("implementation"))
     packet = {"inputs": inputs, "parent": parent, "requests": requests, "rechecks": rechecks}
     version = digest(packet)
     directory = root / "direction" / version
@@ -306,7 +320,7 @@ def evaluate(directory, packet):
                 "problem": row["fit"],
                 "fix": row["fix"],
                 "retest": row["retest"],
-                "treatment": treatment(scene),
+                "treatment": treatment(scene, packet["inputs"].get("implementation")),
             }
             continue
         if decision != "approve":

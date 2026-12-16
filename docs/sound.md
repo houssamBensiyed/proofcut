@@ -1,6 +1,8 @@
 # Scoring the narrated cut and adding effects
 
-The music marker answers one question for every passage. What changed for the viewer, and how should it feel? A soft sustained line can keep a question open while leaving room for names and dates. A change of instrumentation should signal a change of meaning.
+Follow the [production queue](workflow.md). Astra directors fill the screening and cue forms and select exact excerpts. Terra markers collect alternatives and implement the approved choices. Separate Astra reviewers watch and hear Scored.mp4 and Effects.mp4 in full.
+
+The music director answers one question for every passage. What changed for the viewer, and how should it feel? A soft sustained line can keep a question open while leaving room for names and dates. A change of instrumentation should signal a change of meaning.
 
 ## Watch the complete picture
 

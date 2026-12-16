@@ -65,7 +65,7 @@ The project keeps the original, layer files and provenance under `art/`. Changin
 
 ## 2D design, composition and motion
 
-**Style.** The style specialist selects licensed fonts and checks contrast and readability for TV. Set palette names, sizes and weights once. Document grid, safe areas, source labels and timing in the style notes. A minimal `style.json` looks like this.
+**Style.** The style specialist implements Astra's specified fonts and checks contrast and readability for TV. Set palette names, sizes and weights once. Document grid, safe areas, source labels and timing in the style notes. A minimal `style.json` looks like this.
 
 ```json
 {

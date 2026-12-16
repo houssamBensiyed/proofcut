@@ -2,6 +2,8 @@
 
 The script determines what to communicate. The director chooses how to show it. An independent reviewer can return any scene to the director before the visual team starts work.
 
+Before submitting any new production for review, run `python -m studio dependencies PROJECT` and have Astra complete the generated implementation forms. See [the workflow](workflow.md) for branch options, required fields and revision handling.
+
 ## Read the complete pyramid
 
 Run `python -m studio pyramid` or read [the master catalog](../studio/pyramid.json). It preserves all 12 categories, 63 groups and 276 technique entries from the Documentary Production Techniques Pyramid. Both the director and reviewer use the same catalog. These questions guide the choice in each category.

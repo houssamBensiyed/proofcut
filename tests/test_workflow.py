@@ -14,13 +14,13 @@ from studio import direction, layers, opengameart, plan, routing, spotting, thre
 class Workflow(Project):
     def test_models_and_design_skills(self):
         profiles = routing.profiles()
-        self.assertEqual(len(profiles), 20)
+        self.assertEqual(len(profiles), 24)
         for role, profile in profiles.items():
             model = profile["model"]
-            if role in ("story_editor", "scene_director", "scene_director_reviewer"):
+            if role.endswith(("_reviewer", "_director")) or role == "story_editor":
                 self.assertEqual(model, "gpt-6.3-astra")
             else:
-                self.assertIn(model, ("gpt-6.1-terra", "gpt-6-luna"))
+                self.assertEqual(model, "gpt-6.1-terra")
             config = tomllib.loads((REPO / ".codex/agents" / (role + ".toml")).read_text())
             for mode, skill in [("2d", "documentary-motion"), ("3d", "documentary-three")]:
                 if (

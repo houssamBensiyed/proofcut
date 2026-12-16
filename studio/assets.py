@@ -85,6 +85,9 @@ def voice_pcm(part):
 
 
 def narrate(root, only=None):
+    from .workflow import gate
+
+    gate(root, "script")
     sections = film(root)["sections"]
     require(only is None or any(s["id"] == only for s in sections), "Unknown section")
     for section in sections:

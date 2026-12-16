@@ -8,14 +8,12 @@ Work as the coordinating editor. Read the user's brief and the relevant guides. 
 
 ## Assign models before production
 
-Use `python -m studio routes` once and compare the pinned profiles with the models the host offers. Match each assignment to its named Codex role and explicit model and effort. When launching manually, use a fresh specialist context and pass file paths, IDs, decisions and checks. Never inherit a frontier parent for execution.
+Select Terra 6.1 as the coordinator and follow the [Python production queue](docs/workflow.md) throughout. Run `python -m studio routes` once and compare the profiles with host capabilities. Use fresh contexts and explicit models. Keep unavailable assignments pending. No model substitution or simulated viewing.
 
-- Assign the full script to **story_editor on Astra 6.3**. This includes the outline, hook, narration, transitions, ending and every rewrite. Return timing and factual corrections to the same writer by section ID. If Astra 6.3 is unavailable, keep scriptwriting pending and report the missing model. Never substitute a worker for the writer.
-- Astra 6.3 plans the detailed visual treatments through scene_director. A separate Astra 6.3 scene_director_reviewer checks the plan and requests precise revisions. If the coordinator runs on Astra or Sol, restrict it to orchestration, planning, assessment and change requests. Delegate media work, command runs, file collection, tests, retries and delivery packaging to workers.
-- Terra 6.1 handles research, design, animation, both sound markers and final playback reviews. Luna 6 handles narration operations, camera, lighting and finishing. For an unavailable Terra or Luna worker use another available efficient model with the required capabilities, disclose the substitution and preserve the independent roles. Never silently promote routine work to Astra or Sol. If delegation, a suitable model or playback is unavailable, report the affected assignments and leave those steps pending.
-- Give each worker a concrete brief. Specify the claim, evidence limits, output path, object or layer positions, timing, motion, technique, exact build steps and observable acceptance test. Request a short return with paths, changed IDs, checks and blockers. Batch related scenes by role and reuse the same worker for revisions. Load only the assigned guide and files. Keep review independent.
-- Have finishing_editor run local setup and status checks. After clearance use `python -m studio dispatch PROJECT`. Send the printed brief paths in dependency order. Omit empty branches. For a local repair use `--shot ID` and send only the relevant owner's task, then integrate and recheck affected work. Respect all mandatory screenings and independent playback. Before repeating a failed job, identify and change its cause. Preserve cached takes, artwork, searches and renders.
-- Follow [2D motion design](.agents/skills/documentary-motion/SKILL.md) for explanatory graphics and [Three.js reconstruction](.agents/skills/documentary-three/SKILL.md) for spatial scenes. Read each relevant skill once per batch. Both music and SFX selections come exclusively from OpenGameArt.org. No track selection before the corresponding screening.
+- Astra 6.3 owns all plans, creative decisions, the entire script and every rewrite. Independent Astra reviewers judge the evidence, script, takes, plans, rendered scenes, score, effects and actual master. Give the reviewer the relevant acceptance criteria and media. Never substitute code inspection, meters or worker claims for playback.
+- Terra 6.1 executes exact briefs, gathers directed sources, renders, runs checks and packages the result. It has no authority to make creative changes or approve work. Route missing instructions back to Astra. Only use OpenGameArt.org for music and effects.
+- Use `python -m studio next PROJECT` to determine what is ready. Assign only those jobs. Batch related IDs per role, send only the relevant paths and reuse cached artifacts. On technical failures use the fail command. Never let the coordinator fill a review form.
+- Use [2D motion design](.agents/skills/documentary-motion/SKILL.md) for explanatory graphics and [Three.js reconstruction](.agents/skills/documentary-three/SKILL.md) for spatial scenes. Load each relevant guide once per batch.
 
 ### Design and render new animation
 
@@ -23,26 +21,14 @@ Use [the cinema guide](docs/cinema.md) for new editorial diagrams, material clos
 
 ## Production order
 
-Use the distinct roles in `.codex/agents/` for full productions. Give each the project path, allowed files, assignment IDs and acceptance checks. Wait for dependencies. Independent judgment requires a separate reviewer.
+Follow [workflow.md](docs/workflow.md) for the commands, generated forms and repair protocol. New projects use the queue automatically. Run `python -m studio enable PROJECT` once before resuming a legacy production.
 
-1. **researcher → story_editor → narrator**. Establish evidence, write and time the script, and generate one Gemini 3.8 Charon take per section. Reconcile timings with actual speech. Follow [production](docs/production.md).
-2. **scene_director → scene_director_reviewer**. Follow [scene direction and review](docs/direction.md) before any visual production.
-   - Give the director the timed narration, evidence and [full pyramid](studio/pyramid.json). Consider all 12 categories and select individual techniques for each beat. The director owns `techniques.json`.
-   - Run `python -m studio scene-review PROJECT`. Give a separate reviewer the printed folder, research, pyramid and voice takes. Only the reviewer writes its `review.json`. The coordinator must never fill in approvals. If independent review is unavailable, leave the plan pending.
-   - Run `python -m studio seal PROJECT techniques` to process the decisions, including partial reviews. On a return, send the complete timecoded `corrections.csv` to scene_director as a follow-up. Require each corrected treatment and a reply keyed by request ID. Submit a fresh scene review. The reviewer checks the changes, neighboring cuts and every scene again. Repeat until the seal succeeds.
-   - Require `python -m studio clearance PROJECT` before assigning artwork, scene construction, footage or rendering. Keep sound ideas provisional until the two screenings.
-3. Produce picture using [visual direction](docs/visuals.md) and [motion workflows](docs/motion.md). The branches can run in parallel. Never start music spotting during visual production.
-   - **style_2d → frame_2d → motion_2d**. Define the style suite once. Compose each frame to its technique, then animate the approved layers.
-   - **motion_3d → lighting_3d and camera_3d → motion_3d**. Block a Three.js set first. Pass its scale, timing and geometry to the two specialists. Integrate their lighting and camera plans and render the scene with its disclosure.
-   - **footage_assignator** sources, verifies and cuts relevant footage and evidence.
-   - Use existing licensed sources, geometry and registered art first. The visual artists can use GPT Image for missing illustrations or textures. Use reference edits for matching moving parts and check registration. Keep artwork instructions in a shot-level file. No dedicated image agent, fixed asset pack or hand-coded pictograms. Assign a single writer to each art file.
-4. **finishing_editor** gathers silent clips and records, writes `shots.json` in timeline order and runs `python -m studio picture PROJECT`. Supply the exact `out/Picture.mp4` with narration to the music specialist.
-5. **music_marker** watches every scene with voice before choosing tracks. Record scene-specific observations and cue IDs in the versioned form linked by `viewing/music.json`. Follow [sound](docs/sound.md). Audition options with picture. Seal music, run preview and watch the completed score against the cut.
-6. **sfx_marker** watches the complete `out/Scored.mp4` with voice and music before spotting effects. Record each scene in the form linked by `viewing/sfx.json`. Include the reason for leaving scenes without added sounds. Seal SFX and test the mix.
-7. **finishing_editor** aligns subtitles, exports both versions and returns the final candidate to the coordinator.
-8. **music_reviewer**, **sfx_reviewer**, **motion_2d_reviewer**, **motion_3d_reviewer** and **cinematography_reviewer** independently inspect the same encoded master following [the review protocol](docs/review.md). Skip only unassigned visual reviews. Never assume that rendering, hashing or measuring a file proves anyone watched or heard it.
-9. Run `python -m studio verify PROJECT`. Send each timecoded fix to the worker named in `fixes.csv`. Require the request ID, exact change and test result. Fix picture first. Have the artists re-render after style, frame, light or camera changes. Rebuild affected screenings, export again and repeat independent verification on the new master.
-10. Report the latest actual verdict, sources, captions, rights and any unresolved checks. Leave unavailable playback pending. Keep delivery local unless publication was requested.
+1. production_director plans the research, researcher collects it and editorial_reviewer checks it. story_editor writes all narration and voice directions. editorial_reviewer independently checks the text. narrator records only Gemini Charon takes. editorial_reviewer listens to them.
+2. scene_director selects treatments from the [pyramid](studio/pyramid.json), then fills the generated dependency forms. Require separate scene_director_reviewer approval, the techniques seal and clearance before visual production.
+3. Terra implements the directed scene dependencies in the order given by Python. Review each actual moving shot with Astra. On rejection reopen the affected branch, render again and require fresh playback.
+4. finishing_editor builds Picture.mp4. music_director watches it, plans and selects auditioned tracks. music_marker collects the alternatives and implements the selections. music_reviewer watches and listens to Scored.mp4 before effects work starts.
+5. sfx_director plans against the approved scored cut and selects the exact effects. sfx_marker collects and implements. sfx_reviewer watches and listens to Effects.mp4 with all three audio layers. Return timing and balance issues for precise worker repairs and repeat playback.
+6. Export both masters and follow [final review](docs/review.md). Run verify. Reopen failed tasks by ID. Report only current results. Keep delivery local unless publication was requested.
 
 ## When work changes
 

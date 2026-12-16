@@ -4,7 +4,7 @@ Read [AGENTS.md](../AGENTS.md) for ownership. Commands below assume a project pa
 
 ## Delegate economically
 
-Use the [role policy](../AGENTS.md#assign-models-before-production). `python -m studio routes` reads the local profiles and checks that scriptwriting, scene direction and independent scene plan review use Astra 6.3 and the other roles use efficient models. Codex performs delegation. The CLI builds and checks work orders offline. It has no account quota meter and cannot switch the model of an already running chat.
+Use the [production queue](workflow.md) for all assignments and approvals. Select Terra 6.1 in Codex and run routes once. Astra 6.3 owns all plans, writing, selections and independent playback reviews. Terra implements only the approved instructions. The commands below describe individual production operations. Follow next for their order.
 
 ## 1. Create a production
 
@@ -52,6 +52,8 @@ The scene director works from the actual narration and evidence before either so
 ```sh
 python -m studio pyramid
 python -m studio check "$P" --through techniques
+python -m studio dependencies "$P"
+# Astra completes all generated implementation forms before submission.
 python -m studio scene-review "$P"
 ```
 
@@ -65,7 +67,7 @@ python -m studio dispatch "$P"
 
 If the seal fails, stop visual production. Send `corrections.csv` to `scene_director`, submit the corrected plan with `scene-review` and have the reviewer check all fixes and scene decisions. Resolve pending checks in the current form. Repeat until clearance succeeds.
 
-Dispatch prints one batch per applicable visual role. Send the paths in `briefs` to the indicated model at the stated effort. Each `out/dispatch/<approval>/ID.json` includes only that scene, its spoken section, the exact frame count and local cue frames in choice order. The director owns the build instructions. The execution agent owns the files. In 3D, stage the set first, then have camera and lighting work from it, then return to the same motion_3d worker. For a repair, `python -m studio dispatch "$P" --shot V01` narrows the batch. Send only the affected tasks, then repeat the necessary downstream checks.
+Dispatch prints one batch per applicable visual role. Send the paths in `briefs` to the indicated model at the stated effort. Each scene job at `workflow/tasks/<task>/job.json` includes only that scene, its spoken section, the exact frame count and local cue frames in choice order. The director owns the build instructions. The execution agent owns the files. In 3D, stage the set first, then have camera and lighting work from it, then return to the same motion_3d worker. For a repair, `python -m studio dispatch "$P" --shot V01` narrows the batch. Send only the affected tasks, then repeat the necessary downstream checks.
 
 Follow [the motion guide](motion.md). Use separate people or agents for 2D style, composition and animation. The Three.js scene artist hands off to lighting and camera specialists and integrates their work. The footage specialist prepares sourced footage and evidence. Artists request their own artwork during this stage. The editor gathers `shots/ID.json` into `shots.json` in technique order.
 
@@ -79,7 +81,7 @@ The command verifies required artwork, clip order and media length, then assembl
 
 ## 5. Screen the film twice for sound
 
-Follow [the sound guide](sound.md). The music marker watches `Picture.mp4` before selecting tracks. Prepare `music.json`, audition against picture, complete the music viewing form and record sources.
+Follow [the sound guide](sound.md). The music director watches `Picture.mp4` before selecting tracks. Prepare `music.json`, audition against picture, complete the music viewing form and record sources.
 
 ```sh
 python -m studio check "$P" --through music
@@ -88,18 +90,22 @@ python -m studio seal "$P" music
 python -m studio preview "$P"
 ```
 
-Review `out/Scored.mp4` with all music and narration. Only then can the effects marker watch every scene, choose effects against the actual score, write `sfx.json` and complete the separate SFX viewing form.
+Review `out/Scored.mp4` with all music and narration. Only then can the effects director watch every scene, choose effects against the actual score, write `sfx.json` and complete the separate SFX viewing form.
 
 ```sh
 python -m studio check "$P" --through sfx
 python -m studio briefs "$P"
 python -m studio seal "$P" sfx
-python -m studio mix "$P"
+python -m studio effects "$P"
 ```
 
 `check` validates plans. `seal` records media and decision hashes. The viewing records establish which cut the observations refer to. Actual viewing remains a responsibility of the specialist.
 
+Have Astra watch and listen to Effects.mp4 and submit independent approval before export.
+
 ### Existing productions
+
+Run `python -m studio enable "$P"` once for legacy projects. Follow next from the start and reuse verified files.
 
 For projects created with the earlier sound-first workflow, retain the script, voice takes, licensed sources and usable finished shots. For each old treatment, replace free-form technique names with exact catalog entries, add objectives, source and continuity notes, timed choices, a visual alternative, an acceptance test and a spatial brief for each 3D shot as shown in the [example](../examples/harbour/techniques.json). Submit the migrated plan for independent scene review and a fresh seal before rebuilding picture. Reassess the existing music against the narrated movie, seal it and run preview. Reassess effects against the scored movie. Re-render 3D shots with the current runner for a render record. Reuse only OpenGameArt cues with current source records and an audition comparison. Replace other cues before sealing. Old approvals cannot substitute for the two new screenings. The earlier `icons` command and technique-level `icons` list remain supported for compatibility. Use shot-level artwork for new props and parts.
 

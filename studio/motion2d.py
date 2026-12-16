@@ -37,6 +37,9 @@ def trace(points, progress):
 
 def render(root, scene_id):
     locked(root, "techniques")
+    from .workflow import render_ready
+
+    render_ready(root, scene_id)
     scene = next(
         (s for s in read(root, "techniques") if s["id"] == scene_id and s["mode"] == "2d"), None
     )

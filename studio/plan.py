@@ -237,7 +237,13 @@ def signature(root, stage, *, submit=False):
             fields(cue, "file", "license_file")
             names.update((cue["file"], cue["license_file"]))
     sources = {name: checksum(local(root, name)) for name in names}
-    return digest(["opengameart-v1", docs, sources, viewing(root, stage)])
+    from .workflow import gate
+
+    selection = gate(root, stage + ".selection")
+    parts = ["opengameart-v1", docs, sources, viewing(root, stage)]
+    if selection:
+        parts.append(selection)
+    return digest(parts)
 
 
 def locked(root, through):

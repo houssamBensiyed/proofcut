@@ -203,6 +203,9 @@ def render(root, scene, mode="render", *, example=False):
 def production(root, sid, mode="render"):
     if mode != "check":
         locked(root, "techniques")
+        from ..workflow import render_ready
+
+        render_ready(root, sid)
     scene = next((s for s in read(root, "techniques") if s["id"] == sid), None)
     require(scene, "Unknown shot ID")
     return render(root, scene, mode)

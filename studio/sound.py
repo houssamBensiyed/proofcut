@@ -233,6 +233,9 @@ def audition(root, cue, filename, offset, *, sfx=False):
 
     kind = "sfx" if sfx else "music"
     locked(root, "music" if sfx else "techniques")
+    from .workflow import collecting
+
+    collecting(root, kind)
     cut = viewing(root, kind, complete=False)
     f = film(root)
     cues = read(root, kind)
@@ -271,7 +274,6 @@ def audition(root, cue, filename, offset, *, sfx=False):
     key = cue + "-" + digest([kind, cut, proposal, checksum(local(root, filename))])[:12]
     wav(out / (key + ".wav"), master * scale)
     wav(out / (key + "-mono.wav"), master.mean(axis=1) * scale)
-    save(out / (key + ".json"), dict(cut=cut, kind=kind, file=filename, offset=offset, **report))
     subprocess.run(
         [
             "ffmpeg",
@@ -306,6 +308,19 @@ def audition(root, cue, filename, offset, *, sfx=False):
             str(out / (key + ".mp4")),
         ],
         check=True,
+    )
+    save(
+        out / (key + ".json"),
+        dict(
+            cut=cut,
+            kind=kind,
+            cue=cue,
+            file=filename,
+            offset=offset,
+            audio_hash=checksum(local(root, filename)),
+            movie_hash=checksum(out / (key + ".mp4")),
+            **report,
+        ),
     )
     print(out / (key + ".mp4"), report)
     return report

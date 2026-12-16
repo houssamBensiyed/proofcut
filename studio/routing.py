@@ -6,8 +6,19 @@ from pathlib import Path
 from .plan import film, locked, read, require, save
 
 PLANNERS = {"scene_director", "scene_director_reviewer"}
-ASTRA_ROLES = PLANNERS | {"story_editor"}
-WORKERS = {"gpt-6-luna", "gpt-6.1-terra"}
+ASTRA_ROLES = PLANNERS | {
+    "production_director",
+    "editorial_reviewer",
+    "story_editor",
+    "music_director",
+    "sfx_director",
+    "music_reviewer",
+    "sfx_reviewer",
+    "motion_2d_reviewer",
+    "motion_3d_reviewer",
+    "cinematography_reviewer",
+}
+WORKERS = {"gpt-6.1-terra"}
 BRANCHES = {
     "2d": ("style_2d", "frame_2d", "motion_2d"),
     "3d": ("motion_3d", "lighting_3d", "camera_3d"),
@@ -53,7 +64,18 @@ def profiles(directory=None):
 
 def dispatch(root, only=None):
     """One file per scene and one assignment per role, even for a long film."""
+    from . import workflow
+
     locked(root, "techniques")
+    if workflow.enabled(root):
+        batches = {}
+        for item in workflow.ready(root, only):
+            if "folder" in item:
+                role = item["role"]
+                batches.setdefault(
+                    role, {"model": item["model"], "effort": item["effort"], "briefs": []}
+                )["briefs"].append(item["folder"] + "/job.json")
+        return batches
     routes = profiles()
     sections = {s["id"]: s for s in film(root)["sections"]}
     scenes = read(root, "techniques")
