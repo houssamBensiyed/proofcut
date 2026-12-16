@@ -1,5 +1,9 @@
 # Codex Documentary Studio
 
+**[The Sound of Vinyl · 30-second demo with sound](demo/vinyl/vinyl.mp4?raw=true)** · [Production notes and credits](demo/vinyl/)
+
+[![Silent preview of a record player and an animated signal path](demo/vinyl/preview.gif)](demo/vinyl/vinyl.mp4?raw=true)
+
 A production workflow for researched YouTube documentaries made for TV viewing. The default brief is a 20-minute English-language film for adults 35 and older.
 
 **Select Terra 6.1 as the main model in Codex.** Astra 6.3 writes the script, plans how to build each scene and sound cue, and independently reviews the actual results. Terra implements the instructions. The [Python queue](docs/workflow.md) releases ready assignments, preserves completed work and routes corrections.
