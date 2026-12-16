@@ -18,7 +18,7 @@ The [twelve recipe files](../studio/recipes) cover the 276 category and techniqu
 
 ## Choose a method for each part
 
-The director inventories each visible subject, prop, background, texture, record, overlay and editable mark. Include `id`, `subject`, `purpose`, `kind`, `method` and `why` in each decision. Use stable, unique IDs. Compare available references before requesting new pixels.
+The [implementation planner](specialists.md#deciding-how-to-make-a-component) confirms each assigned method or submits an `art_request` for renewed direction and review. The director inventories each visible subject, prop, background, texture, record, overlay and editable mark. Include `id`, `subject`, `purpose`, `kind`, `method` and `why` in each decision. Use stable, unique IDs. Compare available references before requesting new pixels.
 
 | Kind | Method | Direction |
 | --- | --- | --- |
@@ -79,13 +79,13 @@ The queue supplies the reviewed PNG and its checksum. A piece repair leaves its 
 
 ## Combine techniques and screen the result
 
-The primary treatment uses the scene's mode tree. Other independent visual techniques each receive a mode-specific `insert_builds` tree and an `assembly` placement. Camera, grading, type, cut, story and sound instructions stay with the jobs that apply them. An image asset can belong directly to a layer. No separate shot is required for the AI-generated images choice.
+Follow the [specialist protocol](specialists.md) for each active branch. The primary treatment uses the scene's mode tree. Other independent visual techniques each receive a mode-specific `insert_builds` tree and an `assembly` placement. Camera, grading, type, cut, story and sound instructions stay with the jobs that apply them. An image asset can belong directly to a layer. No separate shot is required for the AI-generated images choice.
 
 ```json
 {"first_frame":24,"end_frame":96,"box":[1120,160,640,360],"z":1,"opacity":1}
 ```
 
-Count from frame zero at 24 fps. End is exclusive. Use x, y, width and height on a 1920 × 1080 canvas and a unique positive z order. The compositor preserves aspect ratio. A complex base or insert in a combined shot needs individual playback approval. Simple elements are assessed in the composite. Every finished shot gets a full playback review, including a single technique used alone.
+Count from frame zero at 24 fps. End is exclusive. Use x, y, width and height on a 1920 × 1080 canvas and a unique positive z order. The compositor preserves aspect ratio. All components require independent proof approval. Check isolated techniques again in the composite. Complex inserts also receive a department screening. Every finished shot gets a full playback review, including a single technique used alone.
 
 - Use the exact insert ID in the job. For an animated insert build the [cinema](cinema.md) files and run `python -m studio render "$P" LAYER_ID`. A spatial insert has its own lens, lighting and focus instructions. Use a standard 3D primary for GLB, mapped textures or a focus pull.
 - For an archive or interview insert prepare the exact frame count and source record. Retain original interview audio for listening. Only after the required approvals run `python -m studio assemble "$P" V02`. The queue checks the input files and assembled movie. Use the reviewed paths in the picture job with offset zero.

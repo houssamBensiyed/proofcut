@@ -6,7 +6,16 @@ A production workflow for researched YouTube documentaries made for TV viewing. 
 
 The [pyramid](studio/pyramid.json) covers 276 techniques across 63 groups. A 3D branch includes subjects, environment, lens, camera movement, lighting and focus. A 2D branch includes editable layers, background and animation timing. Every scene requires playback review. Separate music and effects reviews require watching and listening to the scored and fully mixed movies.
 
-Each technique has an [individual dependency tree and workflow](docs/pyramid.md). Astra decides which parts need image generation, a reference edit, reuse, authentic source material or a native renderer. A repair can edit just one moving part. The queue screens complex components before assembly and every completed scene afterward.
+Each technique has an [individual dependency tree and workflow](docs/pyramid.md). Astra decides which parts need image generation, a reference edit, reuse, authentic source material or a native renderer. A repair can edit just one moving part. The queue screens individual components before assembly and every completed scene afterward.
+
+## Inspect the 276 specialist teams
+
+Each technique has [three named profiles](docs/technique-coverage.md). The [queue](docs/specialists.md) activates only the selected teams. Every dependency has a planning decision, implementation evidence and an independent test. For example, see the [rack focus planner](.codex/agents/techniques/02/t02_rack_focus_planner.toml), [worker](.codex/agents/techniques/02/t02_rack_focus_worker.toml) and [reviewer](.codex/agents/techniques/02/t02_rack_focus_reviewer.toml).
+
+```sh
+python -m studio routes --choice 02 "Rack focus"
+python -m studio.specialists --check
+```
 
 ## Render the demo from this checkout
 
@@ -23,7 +32,7 @@ The result is `examples/groove/build/reel/reel.mp4`. The [rendering guide](docs/
 
 ## Model routing and design
 
-Run `python -m studio routes` to inspect the 24 pinned profiles. Codex launches the agents. The [coordinator](AGENTS.md#assign-models-before-production) follows `python -m studio next PROJECT` and batches ready tasks by role. Availability, playback access and actual usage depend on your host. New projects use reviewed production by default. Run `python -m studio enable PROJECT` once to migrate an older project.
+Run `python -m studio routes` to inspect the 45 department profiles. Add `--all` for the 828 technique profiles as well. Codex launches the agents. The [coordinator](AGENTS.md#assign-models-before-production) follows `python -m studio next PROJECT` and batches ready tasks by role. Availability, playback access and actual usage depend on your host. New projects use reviewed production by default. Run `python -m studio enable PROJECT` once to migrate an older project.
 
 The [2D motion skill](.agents/skills/documentary-motion/SKILL.md) covers editorial layout, routes, quantitative graphics and reveal timing. The [Three.js skill](.agents/skills/documentary-three/SKILL.md) covers Fern-inspired reconstructions, real occlusion, staged geometry, lighting and camera motion. [Design sources](docs/design-sources.md) records the adaptations. Both skills are project-local. Music and effects come from OpenGameArt.org with separate search filters, audition tools and credit records.
 
@@ -33,7 +42,7 @@ Open the repository root in Codex and send just the topic and duration.
 
 > The Berlin Airlift, 12 minutes
 
-The [repository instructions](AGENTS.md) direct Codex to run the [master prompt](MASTER_PROMPT.md) with the specialist agents through final delivery. You can also use separate Topic and Duration lines. No skill tag is required. The requested duration overrides the 20-minute default. Production requires the tools, provider access and independent playback described below.
+The [repository instructions](AGENTS.md) and [Codex agent instructions](.codex/AGENTS.md) direct Codex to run the [master prompt](MASTER_PROMPT.md) with the specialist agents through final delivery. You can also use separate Topic and Duration lines. No skill tag is required. The requested duration overrides the 20-minute default. Production requires the tools, provider access and independent playback described below.
 
 For a planning pass, add “Stop at the timed draft. Make no media provider calls.” For a continuation, give the production folder and the stage you want to revisit.
 

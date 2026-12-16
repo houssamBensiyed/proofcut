@@ -6,18 +6,37 @@ from pathlib import Path
 from .plan import film, locked, read, require, save
 
 PLANNERS = {"scene_director", "scene_director_reviewer"}
-ASTRA_ROLES = PLANNERS | {
-    "production_director",
-    "editorial_reviewer",
-    "story_editor",
-    "music_director",
-    "sfx_director",
-    "music_reviewer",
-    "sfx_reviewer",
-    "motion_2d_reviewer",
-    "motion_3d_reviewer",
-    "cinematography_reviewer",
+DEPARTMENTS = {
+    "style_2d",
+    "frame_2d",
+    "lighting_3d",
+    "camera_3d",
+    "motion_2d",
+    "motion_3d",
+    "artwork",
+    "footage",
+    "assembly",
+    "picture",
 }
+ASTRA_ROLES = (
+    PLANNERS
+    | {f"{department}_{phase}" for department in DEPARTMENTS for phase in ("planner", "reviewer")}
+    | {
+        "export_planner",
+        "music_selection_reviewer",
+        "sfx_selection_reviewer",
+        "production_director",
+        "editorial_reviewer",
+        "story_editor",
+        "music_director",
+        "sfx_director",
+        "music_reviewer",
+        "sfx_reviewer",
+        "motion_2d_reviewer",
+        "motion_3d_reviewer",
+        "cinematography_reviewer",
+    }
+)
 WORKERS = {"gpt-6.1-terra"}
 BRANCHES = {
     "2d": ("style_2d", "frame_2d", "motion_2d"),
@@ -70,10 +89,16 @@ def dispatch(root, only=None):
     if workflow.enabled(root):
         batches = {}
         for item in workflow.ready(root, only):
-            if "folder" in item:
+            if "task" in item:
                 role = item["role"]
                 batches.setdefault(
-                    role, {"model": item["model"], "effort": item["effort"], "briefs": []}
+                    role,
+                    {
+                        "model": item["model"],
+                        "effort": item["effort"],
+                        "profile": item["profile"],
+                        "briefs": [],
+                    },
                 )["briefs"].append(item["folder"] + "/job.json")
         return batches
     routes = profiles()

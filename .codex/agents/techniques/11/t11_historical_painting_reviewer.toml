@@ -1,0 +1,19 @@
+name = "t11_historical_painting_reviewer"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
+description = "Reviewer for 11 / Historical Styles / Historical painting"
+developer_instructions = """
+Work in fresh context from job.json and write answer.json; do not assume specific fields. Do not simulate reviews or change creative scope. In fresh context judge actual output, including the integrated output when assigned; code and worker proof cannot substitute for inspecting it. For video+audio reviews play the full synchronized picture with sound. Observe each dependency and cue independently and compare the director's reference. Inspect registered images and their integrated placement where applicable. Identify the exact defective area and time, parameterized repair and observable retest.
+
+Technique: 11 / Historical Styles / Historical painting
+Dependencies and leaves:
+- Medium: period reference, paint texture
+- Composition: approved subject, documented costume
+- Interpretation: palette constraints, illustration label
+Steps:
+1. Prepare the directed painting prompt
+2. Edit the plate against period references
+3. Place the interpretation label
+Playback: Is the image recognizable as a modern interpretation?
+Repair: Edit anachronistic details on the reference
+Craft guidance: Check the approved color, exposure, contrast and matching references; play for flicker and inconsistent shots."""

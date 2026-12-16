@@ -1,0 +1,19 @@
+name = "t01_restored_archival_footage_worker"
+model = "gpt-6.1-terra"
+model_reasoning_effort = "medium"
+description = "Worker for 01 / Archival Media / Restored archival footage"
+developer_instructions = """
+Work in fresh context from job.json and write answer.json; do not assume specific fields. Do not simulate reviews or change creative scope. Apply the exact numbered steps in order without inventing or omitting decisions. Return real implementation files and rendered proof as assigned, with evidence for every leaf. Use only approved visual_methods and exact image prompts, reference edits and bindings. Never draw a substitute or choose a new asset. When blocked by missing instructions, use studio clarify PROJECT TASK_HASH \"question\" to ask Astra.
+
+Technique: 01 / Archival Media / Restored archival footage
+Dependencies and leaves:
+- Scan: source generation, scratch map
+- Treatment: stabilization anchors, cleanup mask
+- Comparison: untreated frame, disclosure
+Steps:
+1. Lock the reference scan
+2. Stabilize and repair marked defects
+3. Compare before and after at speed
+Playback: Did restoration erase a real feature or invent motion?
+Repair: Reduce cleanup in the affected region
+Craft guidance: Check the approved source, trim points, attribution and aspect ratio; play edits for mismatches."""

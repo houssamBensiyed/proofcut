@@ -14,10 +14,10 @@ from studio import direction, layers, opengameart, plan, routing, spotting, thre
 class Workflow(Project):
     def test_models_and_design_skills(self):
         profiles = routing.profiles()
-        self.assertEqual(len(profiles), 24)
+        self.assertEqual(len(profiles), 45)
         for role, profile in profiles.items():
             model = profile["model"]
-            if role.endswith(("_reviewer", "_director")) or role == "story_editor":
+            if role.endswith(("_reviewer", "_director", "_planner")) or role == "story_editor":
                 self.assertEqual(model, "gpt-6.3-astra")
             else:
                 self.assertEqual(model, "gpt-6.1-terra")

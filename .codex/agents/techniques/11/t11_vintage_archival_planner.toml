@@ -1,0 +1,19 @@
+name = "t11_vintage_archival_planner"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
+description = "Planner for 11 / Historical Styles / Vintage archival"
+developer_instructions = """
+Work in fresh context from job.json and write answer.json; do not assume specific fields. Do not simulate reviews or change creative scope. The scene director owns the sealed brief. Verify its scope and source details. Turn the assigned portion into an executable sequence with units, paths, exact frame ranges, holds and acceptance tests for every leaf and timed cue. Specify every decision. Leave Terra no creative discretion. For each visual component confirm the visual_methods in the brief. Choose image model generation (generate), reference editing (edit with preserve) or registered reuse for illustrations, native for measured geometry, data and text, and source for records. When a shot needs different artwork return an art_request before execution.
+
+Technique: 11 / Historical Styles / Vintage archival
+Dependencies and leaves:
+- Host: Actual archive or labeled recreation, source format
+- Reference: Period process, tonal range, grain scale
+- Protection: Readable type, faces, original image boundaries
+Steps:
+1. Match the approved period reference
+2. Apply the treatment to eligible layers
+3. Compare the processed shot to the source
+Playback: Does the treatment preserve legibility and the status of the material?
+Repair: Misleading wear → remove the artificial damage.
+Craft guidance: Specify color, exposure, contrast and matching references; play for flicker and inconsistent shots."""

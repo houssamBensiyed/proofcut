@@ -85,9 +85,11 @@ def voice_pcm(part):
 
 
 def narrate(root, only=None):
-    from .workflow import gate
+    from .spotting import checksum
+    from .workflow import edits, enabled, gate
 
     gate(root, "script")
+    repairs = edits(root, "voice.record") if enabled(root) else []
     sections = film(root)["sections"]
     require(only is None or any(s["id"] == only for s in sections), "Unknown section")
     for section in sections:
@@ -95,7 +97,20 @@ def narrate(root, only=None):
             continue
         out = voice_file(root, section)
         if out.is_file():
-            continue
+            repair = next(
+                (r for r in reversed(repairs) if r.get("item") == section["id"] and "retake" in r),
+                None,
+            )
+            if not repair or checksum(out) != repair["retake"]:
+                continue
+            # Keep the rejected original, even if the provider fails during a retake.
+            archive = out.parent / "rejected" / (repair["request"] + ".wav")
+            require(
+                not archive.exists(),
+                "This retake was already attempted. Inspect the returned audio before retrying.",
+            )
+            archive.parent.mkdir(exist_ok=True)
+            out.replace(archive)
         require(len(sections) > 1, "Divide the script into at least two spoken sections before TTS")
         reply = post(
             "https://generativelanguage.googleapis.com/v1beta/interactions",
@@ -409,6 +424,11 @@ def layer_index(root, scene):
 
 def artwork(root, generate=False, imported=None, model=None, shot=None):
     locked(root, "techniques")
+    from .workflow import enabled, require_work
+
+    if (imported or generate) and enabled(root):
+        require(shot, "Run artwork --shot for the assigned artwork job")
+        require_work(root, shot + ".art", "visuals")
     if imported:
         key, path = imported
         job = next((q for q in jobs(root, shot) if q["key"] == key), None)

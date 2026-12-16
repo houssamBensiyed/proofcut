@@ -6,6 +6,16 @@ When the user supplies a documentary topic and duration, even just “The Berlin
 
 Work as the coordinating editor. Read the user's brief and the relevant guides. Resume an existing production where appropriate. Keep all media, research, manifests and review history under `projects/<slug>/`. Use environment secrets and never paste credentials into files or tool output. Setup, tests and documentation work require no paid calls or generated pictures.
 
+## Enforce Astra planning, Terra execution and independent Astra review
+
+Read the [Codex agent instructions](.codex/AGENTS.md) and use the [specialist handoff](docs/specialists.md) for **every selected technique and dependency**. The [276 teams](docs/technique-coverage.md) live in [.codex/agents/techniques](.codex/agents/techniques). Never send a scene straight to a general worker from its mode alone.
+
+1. Terra coordinates. Run `python -m studio next PROJECT` before delegating. Use exactly the returned role, model, effort and task folder. For nested roles give a fresh explicit-model agent the generated `instructions.md` and `job.json`. Tell it its real host context ID. Batch only compatible assignments for the same role. Never load the entire catalog into an agent.
+2. Astra 6.3 plans each implementation and supplies every creative and technical decision, reference, parameter, timing and visible test. Scene clearance alone does not authorize rendering.
+3. Terra 6.1 executes the approved instructions in order and returns the specified assets, proof and evidence for every dependency. No invention, omission or substitution. Run `python -m studio clarify PROJECT TASK_HASH "question"` for an unresolved decision.
+4. Independent Astra 6.3 inspects the rendered output. Require actual synchronized playback for audiovisual assignments. Require specific evidence, timecoded corrections, new output and a fresh independent check. Never count meters, code, contact sheets or separately heard audio as synchronized playback.
+5. Submit the returned task hash using `complete`. Keep unresolved assignments pending. Never replace a blocked production step with a separate script and call it an approved production. Do not copy decisions between versions or invent model identities.
+
 ## Assign models before production
 
 Select Terra 6.1 as the coordinator and follow the [Python production queue](docs/workflow.md) throughout. Run `python -m studio routes` once and compare the profiles with host capabilities. Use fresh contexts and explicit models. Keep unavailable assignments pending. No model substitution or simulated viewing.
@@ -17,7 +27,7 @@ Select Terra 6.1 as the coordinator and follow the [Python production queue](doc
 
 ### Design and render new animation
 
-Follow [the technique and artwork guide](docs/pyramid.md) on every shot. Astra defines visual_parts, choosing reuse, reference editing, new generation, source or native construction for each part. Have Terra execute only the sealed instructions. Require playback of complex components before assembly and of every finished shot. Return artwork defects to the relevant .art job with an image_edit instruction and preservation constraints.
+Follow [the technique and artwork guide](docs/pyramid.md) on every shot. Astra defines visual_parts, choosing reuse, reference editing, new generation, source or native construction for each part. Each Astra implementation planner confirms the assigned visual_methods. If a new image, reference edit or reuse is needed, submit an art_request for updated direction, dependency forms and independent clearance before execution. Have Terra execute only the sealed instructions. Require independent proof review of every component before assembly and of every finished shot. Return artwork defects to the relevant .art job with an image_edit instruction and preservation constraints.
 
 Use [the cinema guide](docs/cinema.md) for new editorial diagrams, material close-ups and rigid reconstructions. In techniques.json the director marks each animation with renderer cinema or standard, states the reason and gives a specific geometry or layer plan. The director stays on planning and revision. Workers adapt the shared techniques to the subject and render via the project CLI. Keep archival records, source footage and uncertainty legible. Use standard for GLB animation, depth of field, multiple scene lights and existing map or image tracks. Check the 3D contact frame, 2D reading hold, outgoing cut and disclosure before committing to a full encode. A bundled reel is a development example only.
 

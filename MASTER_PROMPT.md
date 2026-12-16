@@ -24,6 +24,8 @@ Check film.json for the correct title and target_seconds. For a matching continu
 
 Run `python -m studio next "$P"` before each assignment. Enable reviewed production on older projects. Submit each returned task hash with complete. For direct commands and existing review forms follow the printed instruction. Never advance past a pending or rejected result.
 
+Read [.codex/AGENTS.md](.codex/AGENTS.md). Follow [the specialist handoff](docs/specialists.md) for all selected techniques and dependencies. Give each returned role its own context, actual host ID and generated instructions. Run every implementation plan, execute exactly on Terra, and submit its rendered proof for independent Astra inspection. Use clarify for unresolved decisions. Keep an unavailable screening pending, including for demos.
+
 ## 1. Research
 
 Have production_director plan the questions, sources and evidence tests. Have researcher cross-check claims against reliable sources, preferably primary records. Find surprising details, personal stories, contradictions and unresolved questions. Record sources, passages, rights and uncertainty in research.md. Distinguish facts from interpretations. Never fabricate events, quotations or evidence. Require independent editorial_reviewer approval.
@@ -54,32 +56,32 @@ Run `python -m studio scene-review "$P"`. Give scene_director_reviewer the submi
 
 ## 6. Produce visuals
 
-Have finishing_editor run `python -m studio dispatch "$P"` after clearance. Use its batches in dependency order with [motion and artwork](docs/motion.md). Skip unassigned branches. Load [documentary-motion](.agents/skills/documentary-motion/SKILL.md) for 2D and [documentary-three](.agents/skills/documentary-three/SKILL.md) for spatial shots. Check proof frames before a full 3D render.
+Have finishing_editor run `python -m studio dispatch "$P"` after clearance. Use its batches in dependency order with [motion and artwork](docs/motion.md). Use the exact technique role returned by next. The department names below describe responsibilities. Dispatch a department profile only when the queue names that profile. Skip unassigned branches. Load [documentary-motion](.agents/skills/documentary-motion/SKILL.md) for 2D and [documentary-three](.agents/skills/documentary-three/SKILL.md) for spatial shots. Check proof frames before a full 3D render.
 
 - **2D** — style_2d implements Astra’s design for an original Vox-inspired system of typography, colors, spacing, textures and TV contrast. frame_2d composes the hierarchy and editable layers. motion_2d animates the information and relationships on spoken cues with smooth motion and readable holds.
 - **3D** — motion_3d stages original fern-inspired reconstructions in Three.js with coherent geometry and scale. lighting_3d implements exposure, shadows, separation and atmosphere. camera_3d implements framing, paths, lens and depth of field. motion_3d integrates and renders the result.
-- **Artwork** — Astra specifies the exact method, prompt, reference, preservation constraints, split layers and pivots. Terra runs only the assigned artwork jobs. Reuse matching approved art, edit existing images when continuity or a correction matters and generate new illustrations only when needed. Keep real records, measured geometry, labels and data accurate.
-- **Archive** — footage_assignator finds varied, licensed footage and records. Match the actual subject, date and location to each claim. Log provenance and rights, check for repeated excerpts and distinguish authentic material from illustration.
+- **Artwork** — Astra specifies the exact method, prompt, reference, preservation constraints, split layers and pivots. An Astra shot planner can return art_request to update the draft and obtain renewed clearance. Terra runs only the assigned artwork jobs. Reuse matching approved art, edit existing images when continuity or a correction matters and generate new illustrations only when needed. Keep real records, measured geometry, labels and data accurate.
+- **Archive** — footage_assignator retrieves the specific excerpts and records named in Astra’s plan. Match the actual subject, date and location to each claim. Log provenance and rights, check for repeated excerpts and distinguish authentic material from illustration.
 
-Require the complex component reviews in next before assembly. Have finishing_editor run assemble on assigned shots. Require Astra playback of every finished shot. For a pixel repair supply image_edit with the master or piece ID, prompt and preserve instructions. Rerun affected dependencies and review the new movie.
+Require all component proof reviews in next before assembly. Have finishing_editor run assemble on assigned shots. Require Astra playback of every finished shot. For a pixel repair supply image_edit with the master or piece ID, prompt and preserve instructions. Rerun affected dependencies and review the new movie.
 
 ## 7. Assemble the narrated picture
 
-Have finishing_editor check shot order, continuity, genuine motion, disclosures and reading time. Run `python -m studio picture "$P"` to assemble the complete narrated Picture.mp4. Resolve visual issues before spotting music.
+Have finishing_editor check shot order, continuity, genuine motion, disclosures and reading time. Run `python -m studio picture "$P"` to assemble the complete narrated Picture.mp4. Require independent picture approval and all continuity reviews before spotting music.
 
 ## 8. Score the picture
 
 Have music_director watch every scene with narration. Follow [sound](docs/sound.md). Identify each emotional change, including mystery, investigation, curiosity, suspense, tension, fear, unease, sadness, tragedy, historical atmosphere, discovery, urgency, drama, relief and resolution where relevant.
 
-Have music_marker collect and prepare comparison movies. Have music_director select the exact OpenGameArt.org tracks using find-audio and audition against the picture. Prefer subtle documentary underscores, ambient textures and restrained instrumentation. Reserve prominent guitars, orchestras, percussion and dramatic arrangements for justified action or climaxes. Maintain audible music beneath clear speech, smooth transitions and deliberate short rests. Check coverage, masking, abrupt cuts and endings. If sourcing is blocked, supply timecoded requirements with tone, duration, description and search terms. Have music_marker implement the selection, seal music and preview Scored.mp4. Require music_reviewer to watch and hear every scene before effects work.
+Have music_marker collect and prepare comparison movies. Have music_director select the exact OpenGameArt.org tracks using find-audio and audition against the picture. Prefer subtle documentary underscores, ambient textures and restrained instrumentation. Reserve prominent guitars, orchestras, percussion and dramatic arrangements for justified action or climaxes. Maintain audible music beneath clear speech, smooth transitions and deliberate short rests. Check coverage, masking, abrupt cuts and endings. If sourcing is blocked, supply timecoded requirements with tone, duration, description and search terms. Require independent music_selection_reviewer approval and the Astra implementation plan. Have music_marker implement the selection, seal music and preview Scored.mp4. Require music_reviewer to watch and hear every scene before effects work.
 
 ## 9. Spot effects
 
-Have sfx_director watch the complete scored cut with narration. Direct sfx_marker to retrieve specified OpenGameArt.org ambience, Foley, object sounds and motivated transitions. Compare alternatives with find-audio and audition --sfx. Sync to visible events and musical space. Avoid arbitrary impacts, whooshes and competing sounds. Explain intentional omissions. If sourcing fails, provide the equivalent timed effects table. Astra selects the exact excerpts. Have sfx_marker seal SFX and run effects. Require sfx_reviewer to watch and listen to Effects.mp4 with picture, narration, music and effects. Return any defects to the relevant stage and repeat playback.
+Have sfx_director watch the complete scored cut with narration. Direct sfx_marker to retrieve specified OpenGameArt.org ambience, Foley, object sounds and motivated transitions. Compare alternatives with find-audio and audition --sfx. Sync to visible events and musical space. Avoid arbitrary impacts, whooshes and competing sounds. Explain intentional omissions. If sourcing fails, provide the equivalent timed effects table. Astra selects the exact excerpts. Require independent sfx_selection_reviewer approval of selected excerpts and the Astra implementation plan. Have sfx_marker seal SFX and run effects. Require sfx_reviewer to watch and listen to Effects.mp4 with picture, narration, music and effects. Return any defects to the relevant stage and repeat playback.
 
 ## 10. Verify the finished movie
 
-Have finishing_editor align subtitles and export the candidate. Follow [final review](docs/review.md). Assign music_reviewer, sfx_reviewer, motion_2d_reviewer, motion_3d_reviewer and cinematography_reviewer to inspect the actual master for their assigned work.
+Follow export_planner’s instructions. Have finishing_editor align subtitles and export the candidate. Follow [final review](docs/review.md). Assign music_reviewer, sfx_reviewer, motion_2d_reviewer, motion_3d_reviewer and cinematography_reviewer to inspect the actual master for their assigned work.
 
 Check emotional fit, audible balance, gaps, synchronization, malformed imagery, typography, clipping, readability, animation, geometry, light, focus, camera movement, repetition and factual accuracy. Run `python -m studio verify "$P"`. Route each timecoded correction and acceptance test to its owner. Rebuild affected stages and repeat independent playback and verification on the new export. Never simulate listening, viewing or approval.
 

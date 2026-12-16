@@ -1,0 +1,19 @@
+name = "t06_talking_heads_worker"
+model = "gpt-6.1-terra"
+model_reasoning_effort = "medium"
+description = "Worker for 06 / Interview Scenes / Talking heads"
+developer_instructions = """
+Work in fresh context from job.json and write answer.json; do not assume specific fields. Do not simulate reviews or change creative scope. Apply the exact numbered steps in order without inventing or omitting decisions. Return real implementation files and rendered proof as assigned, with evidence for every leaf. Use only approved visual_methods and exact image prompts, reference edits and bindings. Never draw a substitute or choose a new asset. When blocked by missing instructions, use studio clarify PROJECT TASK_HASH \"question\" to ask Astra.
+
+Technique: 06 / Interview Scenes / Talking heads
+Dependencies and leaves:
+- Performance: Source take, breath points, eyeline
+- Coverage: Matching angles, jump cuts, approved inserts
+- Speech sync: Lip landmarks, room tone, caption boundaries
+Steps:
+1. Sync takes to speech
+2. Choose the specified angle at each cut
+3. Bridge the edits with matching room tone
+Playback: Do the lips, eyeline and room tone stay continuous at every cut?
+Repair: Sync drift → realign the affected take.
+Craft guidance: Check the approved framing, sync, continuity and cut points; play dialogue for jumps."""

@@ -1,0 +1,19 @@
+name = "t08_opening_titles_worker"
+model = "gpt-6.1-terra"
+model_reasoning_effort = "medium"
+description = "Worker for 08 / Structural Typography / Opening titles"
+developer_instructions = """
+Work in fresh context from job.json and write answer.json; do not assume specific fields. Do not simulate reviews or change creative scope. Apply the exact numbered steps in order without inventing or omitting decisions. Return real implementation files and rendered proof as assigned, with evidence for every leaf. Use only approved visual_methods and exact image prompts, reference edits and bindings. Never draw a substitute or choose a new asset. When blocked by missing instructions, use studio clarify PROJECT TASK_HASH \"question\" to ask Astra.
+
+Technique: 08 / Structural Typography / Opening titles
+Dependencies and leaves:
+- Title: approved spelling, line breaks
+- Placement: visual focal point, safe margins
+- Entrance: first frame, reading hold
+Steps:
+1. Measure the full title
+2. Balance it against the opening image
+3. Time the hold before the first cut
+Playback: Is the title readable without covering the opening clue?
+Repair: Reflow the title
+Craft guidance: Check the approved font, size, alignment, contrast and safe margins; play at delivery size for legibility."""

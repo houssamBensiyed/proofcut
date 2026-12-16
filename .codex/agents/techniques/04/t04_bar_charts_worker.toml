@@ -1,0 +1,19 @@
+name = "t04_bar_charts_worker"
+model = "gpt-6.1-terra"
+model_reasoning_effort = "medium"
+description = "Worker for 04 / Data Visualization / Bar charts"
+developer_instructions = """
+Work in fresh context from job.json and write answer.json; do not assume specific fields. Do not simulate reviews or change creative scope. Apply the exact numbered steps in order without inventing or omitting decisions. Return real implementation files and rendered proof as assigned, with evidence for every leaf. Use only approved visual_methods and exact image prompts, reference edits and bindings. Never draw a substitute or choose a new asset. When blocked by missing instructions, use studio clarify PROJECT TASK_HASH \"question\" to ask Astra.
+
+Technique: 04 / Data Visualization / Bar charts
+Dependencies and leaves:
+- Data: Values, units, group labels, missing values
+- Axis: Zero baseline, tick spacing, scale limits
+- Motion: Shared growth origin, label timing, reading hold
+Steps:
+1. Check the values and units
+2. Compute lengths from a common zero
+3. Animate bars and reveal exact values
+Playback: Do relative lengths match the source values at the comparison frame?
+Repair: Wrong bar length → fix scaling and regenerate marks.
+Craft guidance: Check the approved timing, easing, trajectories and anchors; play through entrances and exits for jitter."""

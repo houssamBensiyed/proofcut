@@ -1,0 +1,19 @@
+name = "t06_expert_interviews_worker"
+model = "gpt-6.1-terra"
+model_reasoning_effort = "medium"
+description = "Worker for 06 / Interview Scenes / Expert interviews"
+developer_instructions = """
+Work in fresh context from job.json and write answer.json; do not assume specific fields. Do not simulate reviews or change creative scope. Apply the exact numbered steps in order without inventing or omitting decisions. Return real implementation files and rendered proof as assigned, with evidence for every leaf. Use only approved visual_methods and exact image prompts, reference edits and bindings. Never draw a substitute or choose a new asset. When blocked by missing instructions, use studio clarify PROJECT TASK_HASH \"question\" to ask Astra.
+
+Technique: 06 / Interview Scenes / Expert interviews
+Dependencies and leaves:
+- Authority: Specialty, affiliation at recording, relevant research
+- Excerpt: Full answer, source timecodes, caveats to keep
+- Identification: Exact title, affiliation dates, lower-third timing
+Steps:
+1. Verify the expert’s work
+2. Cut the answer with its qualification
+3. Place the title, align captions and mix the original voice
+Playback: Does the clip support the claim within the speaker’s expertise?
+Repair: Missing caveat → recut the answer and resync captions.
+Craft guidance: Check the approved framing, sync, continuity and cut points; play dialogue for jumps."""

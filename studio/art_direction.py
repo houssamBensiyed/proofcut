@@ -2,7 +2,7 @@
 
 from . import recipes
 from .direction import details
-from .plan import ID, digest, local, number, read, require
+from .plan import ID, digest, local, number, read, require, save
 from .spotting import checksum
 
 IMAGE_METHODS = {"generate", "edit", "reuse"}
@@ -156,6 +156,51 @@ def validate(root, scene):
     ):
         require(images(scene), f"{sid} requires a directed image job")
     return references
+
+
+def request_art(root, job, answer):
+    """Apply an Astra proposal to the draft only. A new shot plan and seal are required."""
+    from .assignments import ASTRA, expected
+
+    sid = job["inputs"].get("shot")
+    require(
+        job["kind"] == "implementation_plan" and sid and expected(job["role"]) == ASTRA,
+        "Only an Astra shot planner can submit an art_request",
+    )
+    part = answer["art_request"]
+    details(part, sid, "id", "kind", "method")
+    require(part["method"] in IMAGE_METHODS, "Request generate, edit or reuse for artwork")
+    scenes = read(root, "techniques")
+    scene = next(s for s in scenes if s["id"] == sid)
+    before = digest(scene)
+    parts = scene["visual_parts"]
+    for i, old in enumerate(parts):
+        if old["id"] == part["id"]:
+            require(
+                old["method"] in IMAGE_METHODS,
+                "Preserve native and source parts. Add a separate image",
+            )
+            require(old != part, "The artwork is already in the approved plan")
+            parts[i] = part
+            break
+    else:
+        parts.append(part)
+    references = validate(root, scene)
+    # No completion receipt is issued. Changing the scene invalidates the previous
+    # seal and maps this shot to a new dependency form, preserving the old plans.
+    save(
+        root / "workflow/art-requests" / (digest(job) + ".json"),
+        {
+            "agent": answer["agent"],
+            "shot": sid,
+            "task": job["name"],
+            "before": before,
+            "after": digest(scene),
+            "part": part,
+            "references": references,
+        },
+    )
+    save(root / "techniques.json", scenes)
 
 
 def check_bindings(root, scene, layer=None, render_id=None):

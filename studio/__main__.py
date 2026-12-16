@@ -44,13 +44,16 @@ def main():
         "--mode", choices=dependencies.BASE, help="Show the implementation tree for one mode"
     )
     pyramid.add_argument("--choice", action="append", nargs=2, metavar=("CODE", "TECHNIQUE"))
-    sub.add_parser("routes", help="Validate and list the model and effort for each Codex role")
+    routes = sub.add_parser("routes", help="Validate the department and specialist routes")
+    routes.add_argument("--all", action="store_true", help="Include the full on-demand catalog")
+    routes.add_argument("--choice", nargs=2, metavar=("CODE", "TECHNIQUE"))
     for cmd, helptext in {
         "assemble": "Composite the approved visual components of one scene",
         "enable": "Start reviewed production in an existing project",
         "dependencies": "Prepare the director's implementation forms for selected scenes",
         "next": "Print ready assignments in dependency order",
         "complete": "Validate a ready assignment and record its outputs",
+        "clarify": "Return a missing decision to the assigned Astra planner",
         "fail": "Report a technical failure and request retry or recovery",
         "return-task": "Reopen a job for a specific final review correction",
         "effects": "Render the full scored picture with effects for Astra playback",
@@ -94,9 +97,9 @@ def main():
             p.set_defaults(mode="render")
         if cmd == "complete":
             p.add_argument("task", nargs="+")
-        if cmd in ("fail", "return-task"):
+        if cmd in ("fail", "clarify", "return-task"):
             p.add_argument("task")
-        if cmd == "fail":
+        if cmd in ("fail", "clarify"):
             p.add_argument("reason")
         if cmd == "return-task":
             p.add_argument("request_id")
@@ -148,7 +151,14 @@ def main():
     args = parser.parse_args()
     try:
         if args.cmd == "routes":
-            print(json.dumps(routing.profiles(), indent=2))
+            from . import specialists
+
+            routes = {} if args.choice else routing.profiles()
+            keys = [tuple(args.choice)] if args.choice else recipes.BOOK if args.all else []
+            for k in keys:
+                for phase in specialists.PHASES:
+                    routes[specialists.role(k, phase)] = specialists.route(k, phase)
+            print(json.dumps(routes, indent=2))
             return
         if args.cmd == "pyramid":
             if args.mode:
@@ -223,6 +233,8 @@ def main():
                     workflow.complete(root, task)
             case "return-task":
                 workflow.return_task(root, args.task, args.request_id)
+            case "clarify":
+                workflow.clarify(root, args.task, args.reason)
             case "fail":
                 workflow.fail(root, args.task, args.reason)
             case "effects":

@@ -263,13 +263,17 @@ def outstanding(directory, packet):
 
 def prepare(root):
     """Called only after both masters have rendered and decoded successfully."""
+    from .assignments import actor_form
+    from .workflow import enabled
+
     snapshot = fingerprint(root)
     parent = None
     previous = []
     if (root / "reviews/current.json").is_file():
         directory, old = current(root)
         parent = old["cut"]
-        if snapshot == old["fingerprint"]:
+        # An old unqueued verdict cannot serve as the queued master screening.
+        if snapshot == old["fingerprint"] and old.get("queued", False) == enabled(root):
             save(root / "out/review-status.json", {"cut": parent, "status": "pending verification"})
             print("Identical cut. Continue existing reviews in", directory)
             return directory
@@ -297,11 +301,15 @@ def prepare(root):
         "master": "out/Film.mp4",
         "duration": total,
         "assignments": tasks,
+        "queued": enabled(root),
     }
     save(directory / "manifest.json", packet)
     for role, items in tasks.items():
         if items or role in ("music", "sfx"):
-            save(directory / (role + ".json"), template(cut, role, items))
+            report = template(cut, role, items)
+            if packet["queued"]:
+                report.update(agent=actor_form(ROLES[role][0]), synchronized=False)
+            save(directory / (role + ".json"), report)
     save(root / "reviews/current.json", {"cut": cut, "manifest": digest(packet)})
     save(root / "out/review-status.json", {"cut": cut, "status": "pending"})
     print("Review candidate only. Independent final playback required in", directory)
@@ -325,7 +333,7 @@ def meaningful(value):
     }
 
 
-def evaluate(role, report, packet):
+def evaluate(role, report, packet, contexts=None):
     """Validate coverage and turn actionable findings into assignments for workers."""
     tasks = packet["assignments"][role]
     reviewer, owner, checks = ROLES[role]
@@ -339,6 +347,12 @@ def evaluate(role, report, packet):
     )
     pending = []
     issues = []
+    if packet.get("queued"):
+        from .assignments import check_reviewer
+
+        check_reviewer(reviewer, report, pending, contexts)
+        if report.get("synchronized") is not True:
+            pending.append("synchronized master playback")
     if report.get("played_final") is not True or not meaningful(report.get("playback_method")):
         pending.append("final playback")
     for name in checks:
@@ -434,6 +448,10 @@ def status(root):
 
 
 def verify(root):
+    from .workflow import gate
+
+    contexts = {}
+    gate(root, "export", contexts=contexts)
     directory, packet = current(root)
     out = root / "out/review-status.json"
     save(out, {"status": "unverified"})
@@ -448,7 +466,7 @@ def verify(root):
             continue
         try:
             report = read(directory, role)
-            gaps, issues = evaluate(role, report, packet)
+            gaps, issues = evaluate(role, report, packet, contexts)
         except (OSError, KeyError, AttributeError, TypeError, ValueError) as exc:
             gaps, issues = [str(exc)], []
         for issue in issues:

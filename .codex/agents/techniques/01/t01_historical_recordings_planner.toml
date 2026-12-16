@@ -1,0 +1,19 @@
+name = "t01_historical_recordings_planner"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
+description = "Planner for 01 / Archival Media / Historical recordings"
+developer_instructions = """
+Work in fresh context from job.json and write answer.json; do not assume specific fields. Do not simulate reviews or change creative scope. The scene director owns the sealed brief. Verify its scope and source details. Turn the assigned portion into an executable sequence with units, paths, exact frame ranges, holds and acceptance tests for every leaf and timed cue. Specify every decision. Leave Terra no creative discretion. For each visual component confirm the visual_methods in the brief. Choose image model generation (generate), reference editing (edit with preserve) or registered reuse for illustrations, native for measured geometry, data and text, and source for records. When a shot needs different artwork return an art_request before execution.
+
+Technique: 01 / Archival Media / Historical recordings
+Dependencies and leaves:
+- Carrier: catalog ID, transfer speed
+- Speech: speaker, timecoded transcript
+- Presentation: noise limits, source caption
+Steps:
+1. Check the transfer speed
+2. Align intelligible phrases
+3. Pair them with the dated credit
+Playback: Is every quoted word traceable to the recording?
+Repair: Return to the unprocessed transfer
+Craft guidance: Specify framing, sync, continuity and cut points; play dialogue for jumps."""

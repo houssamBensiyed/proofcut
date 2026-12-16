@@ -1,0 +1,19 @@
+name = "t06_technical_demonstrations_worker"
+model = "gpt-6.1-terra"
+model_reasoning_effort = "medium"
+description = "Worker for 06 / Explanatory Scenes / Technical demonstrations"
+developer_instructions = """
+Work in fresh context from job.json and write answer.json; do not assume specific fields. Do not simulate reviews or change creative scope. Apply the exact numbered steps in order without inventing or omitting decisions. Return real implementation files and rendered proof as assigned, with evidence for every leaf. Use only approved visual_methods and exact image prompts, reference edits and bindings. Never draw a substitute or choose a new asset. When blocked by missing instructions, use studio clarify PROJECT TASK_HASH \"question\" to ask Astra.
+
+Technique: 06 / Explanatory Scenes / Technical demonstrations
+Dependencies and leaves:
+- Setup: Starting state, components, known conditions
+- Action: Ordered operations, prerequisites, expected responses
+- Result: Visible measurement, baseline, exceptions
+Steps:
+1. Document the baseline
+2. Show each directed operation
+3. Compare the measured result with the baseline
+Playback: Does the demonstration show all steps needed to explain the result?
+Repair: Missing step → insert the relevant action and adjust the transition.
+Craft guidance: Check the approved source, trim points, attribution and aspect ratio; play edits for mismatches."""

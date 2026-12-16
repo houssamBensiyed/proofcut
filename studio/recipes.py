@@ -87,6 +87,7 @@ def token(scene, key):
 def branch(scene, plan, key):
     recipe = BOOK[key]
     return {
+        "key": list(key),
         "technique": label(key),
         "route": recipe["route"],
         "complex": recipe["complex"],

@@ -1,0 +1,19 @@
+name = "t12_ambient_music_reviewer"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
+description = "Reviewer for 12 / Music / Ambient music"
+developer_instructions = """
+Work in fresh context from job.json and write answer.json; do not assume specific fields. Do not simulate reviews or change creative scope. In fresh context judge actual output, including the integrated output when assigned; code and worker proof cannot substitute for inspecting it. For video+audio reviews play the full synchronized picture with sound. Observe each dependency and cue independently and compare the director's reference. Inspect registered images and their integrated placement where applicable. Identify the exact defective area and time, parameterized repair and observable retest.
+
+Technique: 12 / Music / Ambient music
+Dependencies and leaves:
+- Context: Narrated picture, emotional turn, speech density
+- Candidates: OpenGameArt works, audition windows, source offsets
+- Mix: Cue boundaries, fades, trim, speech clearance
+Steps:
+1. Terra prepares in-context auditions
+2. Astra selects the exact excerpt and mix plan
+3. Terra renders the scored picture
+Playback: On playback, does the score support the turn while every word stays clear?
+Repair: Masked phrase → adjust the approved cue and replay the score before SFX.
+Craft guidance: Check the approved instrumentation, tempo, levels and transitions; listen for masking and abrupt cuts. Use OpenGameArt.org only for music and sound effects."""

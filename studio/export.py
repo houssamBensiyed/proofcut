@@ -149,6 +149,9 @@ def picture(root):
 
     locked(root, "techniques")
     gate(root, "visuals")
+    from .workflow import require_work
+
+    require_work(root, "picture", "picture")
     require(not artwork(root), "Unresolved scene artwork. Run the artwork command.")
     f = film(root)
     scenes = read(root, "techniques")
@@ -310,6 +313,9 @@ def mux(root, name, stem, concat=False):
 
 
 def preview(root):
+    from .workflow import require_work
+
+    require_work(root, "music.implement", "music")
     mix(root, True)
     mux(root, "Scored", "score-preview")
     from .workflow import cut_record
@@ -322,6 +328,9 @@ def effects(root):
     from .workflow import cut_record, gate
 
     gate(root, "music")
+    from .workflow import require_work
+
+    require_work(root, "sfx.implement", "sfx")
     mix(root)
     mux(root, "Effects", "mix")
     save(root / "out/sfx-screening.json", cut_record(root, "sfx"))
@@ -332,6 +341,10 @@ def export(root):
     from .workflow import check_cut, enabled, gate
 
     gate(root, "sfx")
+    from .workflow import require_work
+
+    require_work(root, "export", "export")
+    require(not enabled(root) or (root / "captions.json").is_file(), "Align captions before export")
     save(root / "out/review-status.json", {"status": "export in progress or incomplete"})
     if enabled(root):
         import shutil

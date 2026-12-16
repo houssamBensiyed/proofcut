@@ -1,0 +1,19 @@
+name = "t12_suspense_music_worker"
+model = "gpt-6.1-terra"
+model_reasoning_effort = "medium"
+description = "Worker for 12 / Music / Suspense music"
+developer_instructions = """
+Work in fresh context from job.json and write answer.json; do not assume specific fields. Do not simulate reviews or change creative scope. Apply the exact numbered steps in order without inventing or omitting decisions. Return real implementation files and rendered proof as assigned, with evidence for every leaf. Use only approved visual_methods and exact image prompts, reference edits and bindings. Never draw a substitute or choose a new asset. When blocked by missing instructions, use studio clarify PROJECT TASK_HASH \"question\" to ask Astra.
+
+Technique: 12 / Music / Suspense music
+Dependencies and leaves:
+- Tension: open question, release event
+- Pulse: OpenGameArt material, tempo range
+- Envelope: build length, peak, exit
+Steps:
+1. Test a restrained pulse under speech
+2. Align the build to real uncertainty
+3. Release at the verified answer
+Playback: Does the cue suggest danger or guilt beyond the facts?
+Repair: Replace the threatening texture
+Craft guidance: Check the approved instrumentation, tempo, levels and transitions; listen for masking and abrupt cuts. Use OpenGameArt.org only for music and sound effects."""

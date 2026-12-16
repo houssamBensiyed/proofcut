@@ -1,0 +1,19 @@
+name = "t06_presenter_led_scenes_reviewer"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
+description = "Reviewer for 06 / Presenter Scenes / Presenter-led scenes"
+developer_instructions = """
+Work in fresh context from job.json and write answer.json; do not assume specific fields. Do not simulate reviews or change creative scope. In fresh context judge actual output, including the integrated output when assigned; code and worker proof cannot substitute for inspecting it. For video+audio reviews play the full synchronized picture with sound. Observe each dependency and cue independently and compare the director's reference. Inspect registered images and their integrated placement where applicable. Identify the exact defective area and time, parameterized repair and observable retest.
+
+Technique: 06 / Presenter Scenes / Presenter-led scenes
+Dependencies and leaves:
+- Delivery: Take, words, pauses, eyeline
+- Gesture: Pointing position, demonstration beats
+- Graphics: Callout anchors, body clearance, captions
+Steps:
+1. Sync the presenter take
+2. Track gestures
+3. Reveal each graphic at the matching gesture
+Playback: Do gestures land on the correct graphics without covering the presenter?
+Repair: Missed pointer → retime or reposition the graphic.
+Craft guidance: Check the approved framing, sync, continuity and cut points; play dialogue for jumps."""

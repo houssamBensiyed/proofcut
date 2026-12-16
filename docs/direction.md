@@ -98,7 +98,7 @@ python -m studio check "$P" --through techniques
 python -m studio scene-review "$P"
 ```
 
-Give a separate `scene_director_reviewer` the printed `direction/<version>/` folder, full pyramid, research and takes. The folder contains the submitted `plan.json` and a pending `review.json`. The reviewer edits only that form. Repeating the command on the same submission resumes it. Keep previous folders for the production record.
+Give a separate `scene_director_reviewer` the printed `direction/<version>/` folder, full pyramid, research and takes. The folder contains the submitted `plan.json` and a pending `review.json`. The reviewer edits only that form. In a queued production supply the actual host ID, model and role under `agent`, listen to each reference take, then report `heard` and `playback_method`. Keep the review pending if playback is unavailable. Repeating the command on the same submission resumes it. Keep previous folders for the production record.
 
 First derive what the words establish and what remains uncertain. Then assess the proposal. Write a decision for every scene. Leave unavailable checks `pending`. Use `approve` only when all four checks pass and any previous defects have been retested.
 

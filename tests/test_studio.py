@@ -74,6 +74,16 @@ class Project(unittest.TestCase):
         """Synthetic decisions for exercising handoff rules without media playback."""
         packet = plan.read(folder, "plan")
         form = {"version": folder.name, "reviewer": direction.REVIEWER, "scenes": {}}
+        if "implementation" in packet["inputs"]:
+            form.update(
+                agent={
+                    "role": direction.REVIEWER,
+                    "model": "gpt-6.3-astra",
+                    "context": "fixture-scene-review",
+                },
+                heard=True,
+                playback_method="Fixture only",
+            )
         for sid, keys in packet["rechecks"].items():
             form["scenes"][sid] = {
                 "decision": "approve",
@@ -122,6 +132,9 @@ class Planning(Project):
             "motion_2d_reviewer",
             "motion_3d_reviewer",
         }
+        from studio import routing
+
+        expected.update(routing.ASTRA_ROLES)
         files = list((REPO / ".codex/agents").glob("*.toml"))
         self.assertEqual({p.stem for p in files}, expected)
         for p in files:

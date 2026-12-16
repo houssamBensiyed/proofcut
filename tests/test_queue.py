@@ -38,24 +38,111 @@ class Queue(Project):
 
     def task(self, name):
         tasks = {t.get("name", t["role"]): t for t in workflow.ready(self.root)}
-        self.assertIn(name, tasks)
-        return tasks[name]
+        # Exercise intermediate specialist stages with disposable test evidence.
+        # Stop as soon as the requested task is present. Never auto-complete
+        # director assignments, production outputs or their final screenings.
+        for _ in range(60):
+            if name in tasks:
+                return tasks[name]
+            for key, task in tasks.items():
+                if "task" not in task:
+                    continue
+                job = self.get(task["folder"] + "/job")
+                if job["kind"] in {"implementation_plan", "contribution"} or key.endswith(
+                    (".inspect", ".integrated", ".continuity", ".selection-review")
+                ):
+                    self.submit(task)
+                    break
+            else:
+                self.fail(f"Expected {name}, got {list(tasks)}")
+            tasks = {t.get("name", t["role"]): t for t in workflow.ready(self.root)}
+        self.fail("Specialist fixture did not converge")
 
     def finish(self, name, **fields):
-        task = self.task(name)
+        self.submit(self.task(name), **fields)
+
+    def submit(self, task, **fields):
+        name = task["name"]
         folder = self.root / task["folder"]
+        job = plan.read(folder, "job")
         if (folder / "answer.json").exists():
             answer = plan.read(folder, "answer")
+            if job["kind"] == "implementation_plan":
+                answer.update(
+                    sequence="Test step 1 before step 2",
+                    constraints="Fixture units in px",
+                    proof="Proof at frame 0",
+                )
+                if "visual_methods" in job["form"]:
+                    answer["visual_methods"] = job["inputs"]["visual_methods"]
+                for key in ["decisions", "tests"]:
+                    answer[key] = {k: f"Fixture {key} {k}" for k in answer[key]}
+            if "evidence" in answer:
+                answer["plan_receipt"] = job["upstream"][job["inputs"]["planner"]]
+                answer["evidence"] = fill(answer["evidence"])
+                if job["kind"] == "contribution":
+                    self.put(job["outputs"][0][:-5], {"fixture": "implementation"})
+                for file in job["inputs"]["proof_files"]:
+                    if not file.startswith("out/proofs/"):
+                        continue
+                    path = self.root / file
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    if file.endswith(".png"):
+                        path.write_bytes(self.fixture_png("blue"))
+                    else:
+                        frames = job["inputs"]["frames"]
+                        subprocess.run(
+                            [
+                                "ffmpeg",
+                                "-v",
+                                "error",
+                                "-y",
+                                "-f",
+                                "lavfi",
+                                "-i",
+                                "color=yellow:size=96x54:rate=24",
+                                "-f",
+                                "lavfi",
+                                "-i",
+                                "sine=frequency=330",
+                                "-frames:v",
+                                str(frames),
+                                "-t",
+                                str(frames / 24),
+                                "-c:v",
+                                "libx264",
+                                "-threads",
+                                "1",
+                                "-c:a",
+                                "aac",
+                                str(path),
+                            ],
+                            check=True,
+                        )
             if "execution" in answer:
                 answer["execution"] = fill(answer["execution"])
             if "checks" in answer:
                 answer["checks"] = fill(answer["checks"])
+            if job["kind"] in ("spot", "select"):
+                answer.update(synchronized=True, playback_method="Test fixture only")
             if "items" in answer:
-                answer.update(watched=True, heard=True, decision="approve")
+                answer.update(
+                    watched=True,
+                    heard=True,
+                    decision="approve",
+                    synchronized=True,
+                    inspected=True,
+                    playback_method="Test fixture only",
+                )
                 for k, v in answer["items"].items():
                     v["observation"] = "Test observation " + k
             if name == "research.plan":
                 answer = fill(answer)
+            answer["agent"] = {
+                "context": "fixture-" + task["role"],
+                "role": task["role"],
+                "model": task["model"],
+            }
             plan.save(folder / "answer.json", {**answer, **fields})
         workflow.complete(self.root, task["task"])
 
@@ -154,6 +241,122 @@ class Queue(Project):
             "canvas": "cutout",
         }
 
+    def test_scene_screening_requires_the_astra_reviewer_and_listening(self):
+        self.setup_plan()
+        folder, _ = direction.current(self.root)
+        report = plan.read(folder, "review")
+        for changed in (
+            dict(report, heard=False),
+            dict(report, agent=dict(report["agent"], model="gpt-6.1-terra")),
+            dict(report, agent=dict(report["agent"], context="fixture-story_editor")),
+        ):
+            plan.save(folder / "review.json", changed)
+            self.assertEqual([r["role"] for r in workflow.ready(self.root)], [direction.REVIEWER])
+        plan.save(folder / "review.json", report)
+        self.assertIn("V01.set.plan", {r["name"] for r in workflow.ready(self.root)})
+
+    def test_astra_can_request_image_before_any_worker_is_released(self):
+        old_paths = self.setup_plan()
+        planner = self.task("V01.set.plan")
+        job = self.get(planner["folder"] + "/job")
+        self.assertEqual(job["role"], "t01_3d_reconstructions_planner")
+        self.assertEqual(job["inputs"]["visual_methods"], {"main": "native"})
+        self.assertIn(".codex/AGENTS.md", (self.root / planner["instructions"]).read_text())
+        with self.assertRaisesRegex(ValueError, "approved visual_methods"):
+            self.submit(planner, visual_methods={"main": "generate"})
+        with self.assertRaisesRegex(ValueError, "Preserve native"):
+            self.submit(planner, art_request=dict(self.subject(), id="main"))
+        part = dict(self.subject(), kind="texture")
+        self.submit(planner, art_request=part)
+        self.assertFalse((self.root / planner["folder"] / "result.json").exists())
+        self.assertEqual(self.get("workflow/art-requests/" + planner["task"])["part"], part)
+        self.assertEqual(workflow.ready(self.root)[0]["role"], "scene_director")
+        with self.assertRaises(ValueError):
+            plan.locked(self.root, "techniques")
+        with self.assertRaisesRegex(ValueError, "stale"):
+            workflow.complete(self.root, planner["task"])
+        new_paths = dependencies.forms(self.root, create=True)
+        self.assertNotEqual(old_paths["shot/V01"], new_paths["shot/V01"])
+        self.assertEqual(old_paths["shot/V02"], new_paths["shot/V02"])
+        self.replan(self.get("techniques"))
+        self.assertEqual([i["name"] for i in workflow.ready(self.root, ["V01"])], ["V01.art.plan"])
+        with self.assertRaisesRegex(ValueError, "blocked"):
+            assets.artwork(self.root, shot="V01", generate=True)
+        art = self.task("V01.art")
+        self.assertEqual(art["model"], "gpt-6.1-terra")
+        self.assertEqual(
+            self.get(art["folder"] + "/job")["inputs"]["implementation_plan"]["visual_methods"],
+            {"bag": "generate"},
+        )
+        with self.assertRaisesRegex(ValueError, "Only an Astra shot planner"):
+            self.submit(art, art_request=dict(part, prompt="Change the prompt"))
+        self.post.assert_not_called()
+
+    def test_astra_reference_edit_needs_preservation_and_renewed_review(self):
+        self.setup_plan()
+        self.finish("style")
+        task = self.task("V02.frame.plan")
+        ref = "icons/bag.png"
+        (self.root / ref).write_bytes(self.fixture_png("red"))
+        part = dict(self.subject(), method="edit", reference=ref)
+        with self.assertRaisesRegex(ValueError, "preserve"):
+            self.submit(task, art_request=part)
+        self.submit(
+            task, art_request=dict(part, preserve="Keep the original silhouette and leather grain")
+        )
+        self.assertEqual(workflow.ready(self.root)[0]["role"], "scene_director")
+        self.replan(self.get("techniques"))
+        art = self.task("V02.art.plan")
+        self.assertEqual(
+            self.get(art["folder"] + "/job")["inputs"]["visual_methods"], {"bag": "edit"}
+        )
+        self.assertEqual(
+            self.get("workflow/art-requests/" + task["task"])["references"]["bag"],
+            spotting.checksum(self.root / ref),
+        )
+        self.post.assert_not_called()
+
+    def test_only_directed_worker_and_independent_reviewer_can_advance(self):
+        self.setup_plan()
+        task = self.task("V01.set.plan")
+        with self.assertRaisesRegex(ValueError, "Wrong agent"):
+            self.submit(
+                task, agent={"role": task["role"], "model": "gpt-6.1-terra", "context": "test"}
+            )
+        self.submit(task)
+        worker = self.task("V01.set")
+        self.assertTrue(worker["role"].endswith("_worker"))
+        workflow.clarify(self.root, worker["task"], "Which units define the hull dimensions?")
+        revised = self.task("V01.set.plan")
+        self.assertNotEqual(revised["task"], task["task"])
+        self.assertIn("hull", self.get(revised["folder"] + "/job")["corrections"][0]["question"])
+        self.submit(revised)
+        worker = self.task("V01.set")
+        self.put("shots/V01.scene", {"units": "meters"})
+        with self.assertRaisesRegex(ValueError, "exact Astra plan"):
+            self.submit(worker, plan_receipt="unapproved")
+        self.submit(worker)
+        self.assertEqual(
+            [i["name"] for i in workflow.ready(self.root, ["V01"])], ["V01.set.inspect"]
+        )
+        inspection = self.task("V01.set.inspect")
+        with self.assertRaisesRegex(ValueError, "separate agent contexts"):
+            self.submit(
+                inspection,
+                agent={
+                    "role": inspection["role"],
+                    "model": inspection["model"],
+                    "context": "fixture-" + task["role"],
+                },
+            )
+        with self.assertRaisesRegex(ValueError, "playback"):
+            self.submit(inspection, watched=False)
+        self.submit(inspection)
+        self.assertEqual(
+            {i["name"] for i in workflow.ready(self.root, ["V01"])},
+            {"V01.camera.plan", "V01.light.plan"},
+        )
+
     def test_review_returns_directed_edit_and_caches_unchanged_images(self):
         self.setup_plan()
         scenes = self.get("techniques")
@@ -173,6 +376,7 @@ class Queue(Project):
             {"data": [{"b64_json": base64.b64encode(raw).decode()}]} for raw in images
         ]
         with mock.patch.dict(os.environ, {"OPENAI_API_KEY": "test"}):
+            self.task("V03.art")
             assets.artwork(self.root, generate=True, shot="V03")
             original = assets.layer_index(self.root, "V03")
             self.finish("V03.art")
@@ -248,6 +452,7 @@ class Queue(Project):
         s.pop("preserve")
         s.update(method="reuse", reference=job["file"])
         self.replan(scenes)
+        self.task("V03.art")
         self.assertFalse(assets.artwork(self.root, generate=True, shot="V03"))
         self.finish("V03.art")
         self.post.assert_not_called()
@@ -298,8 +503,10 @@ class Queue(Project):
         clip("V03", "blue", 240)
         clip(complex_id, "red", 24)
         clip(simple_id, "yellow", 24)
+        clip_task = self.task("V03.clip")
+        execution = self.get(clip_task["folder"] + "/job")["form"]["execution"]
         with self.assertRaisesRegex(ValueError, "Execution evidence"):
-            workflow.complete(self.root, self.task("V03.clip")["task"])
+            self.submit(clip_task, execution=execution)
         self.finish("V03.clip")
         self.finish("V03.base-review")
         self.finish("V03." + complex_id)
@@ -307,6 +514,7 @@ class Queue(Project):
         with self.assertRaisesRegex(ValueError, "wait"):
             assembly.assemble(self.root, "V03")
         self.finish("V03." + complex_id + ".review")
+        self.task("V03.assemble")
         assembly.assemble(self.root, "V03")
         self.finish("V03.assemble")
         movie = self.root / "shots/V03.assembled.mp4"
@@ -561,10 +769,16 @@ class Queue(Project):
 
     def test_camera_repair_keeps_light_and_rejects_same_render(self):
         self.setup_plan()
-        self.assertEqual(set(routing.dispatch(self.root)), {"style_2d", "motion_3d"})
+        self.assertEqual(
+            set(routing.dispatch(self.root)), {"style_2d_planner", "t01_3d_reconstructions_planner"}
+        )
         self.put("shots/V01.scene", {"units": "meters"})
         self.finish("V01.set")
-        self.assertEqual(set(routing.dispatch(self.root, ["V01"])), {"lighting_3d", "camera_3d"})
+        self.finish("V01.set.inspect")
+        self.assertEqual(
+            set(routing.dispatch(self.root, ["V01"])),
+            {"lighting_3d_planner", "t02_rack_focus_planner"},
+        )
         self.put("shots/V01.camera", {"lens": 40})
         self.put("shots/V01.lights", {"key": 5})
         self.finish("V01.camera")
@@ -588,7 +802,7 @@ class Queue(Project):
                 fix="Change field of view at frame 70",
                 retest="Ticket holds center",
             )
-            self.assertEqual(set(routing.dispatch(self.root, ["V01"])), {"camera_3d"})
+            self.assertEqual(set(routing.dispatch(self.root, ["V01"])), {"t02_rack_focus_worker"})
             self.put("shots/V01.camera", {"lens": 45})
             self.finish("V01.camera")
             with self.assertRaisesRegex(ValueError, "stale Three"):
@@ -603,7 +817,9 @@ class Queue(Project):
             self.finish("V01.review")
             self.assertFalse(routing.dispatch(self.root, ["V01"]))
             clip.write_bytes(b"unreviewed")
-            self.assertEqual(set(routing.dispatch(self.root, ["V01"])), {"motion_3d"})
+            self.assertEqual(
+                set(routing.dispatch(self.root, ["V01"])), {"t07_unanswered_questions_worker"}
+            )
         with self.assertRaisesRegex(ValueError, "blocked"):
             export.picture(self.root)
 
@@ -669,6 +885,7 @@ class Queue(Project):
         def small_render(root, scene, shot, out):
             shutil.copy(root / shot["file"], out)
 
+        self.task("picture")
         with mock.patch("studio.export.conform", side_effect=small_render):
             export.picture(self.root)
         self.finish("picture")
@@ -697,7 +914,10 @@ class Queue(Project):
             self.finish(kind + ".collect", candidates=choices)
             with self.assertRaisesRegex(ValueError, "listening"):
                 self.finish(kind + ".select", watched=True, heard=False)
+            with self.assertRaisesRegex(ValueError, "Synchronized"):
+                self.finish(kind + ".select", watched=True, heard=True, synchronized=False)
             self.finish(kind + ".select", watched=True, heard=True)
+            self.task(kind + ".implement")
             plan.seal(self.root, kind)
             if kind == "music":
                 export.preview(self.root)
@@ -726,12 +946,27 @@ class Queue(Project):
             self.assertEqual(self.task(kind + ".review")["model"], "gpt-6.3-astra")
             with self.assertRaisesRegex(ValueError, "listening"):
                 self.finish(kind + ".review", heard=False)
+            with self.assertRaisesRegex(ValueError, "Synchronized"):
+                self.finish(kind + ".review", synchronized=False)
             self.finish(kind + ".review")
         workflow.gate(self.root, "sfx")
         from studio import review
 
+        self.task("export")
+        export.captions(self.root, self.get("film"))
+        import textwrap
+
+        cues = []
+        for section in self.get("film")["sections"]:
+            lines = textwrap.wrap(section["text"], 40)
+            for i, text in enumerate(lines):
+                cues.append(
+                    {"start": section["start"] + i, "end": section["start"] + i + 1, "text": text}
+                )
+        self.put("captions", cues)
         with mock.patch("studio.review.inspect_export", return_value=[]):
             export.export(self.root)
+        self.finish("export")
         assignments = workflow.ready(self.root)
         self.assertEqual(
             {row["role"] for row in assignments}, {v[0] for v in review.ROLES.values()}
@@ -740,7 +975,17 @@ class Queue(Project):
         folder, packet = review.current(self.root)
         for key in packet["assignments"]:
             report = plan.read(folder, key)
-            report.update(played_final=True, playback_method="Synthetic queue test")
+            report.update(
+                played_final=True, playback_method="Synthetic queue test", synchronized=True
+            )
+            report["agent"].update(context="fixture-final-" + key, model="gpt-6.3-astra")
+            if key == "music":
+                gaps, _ = review.evaluate(key, dict(report, synchronized=False), packet)
+                self.assertIn("synchronized master playback", gaps)
+                gaps, _ = review.evaluate(
+                    key, dict(report, agent=dict(report["agent"], model="gpt-6.1-terra")), packet
+                )
+                self.assertIn("Wrong agent role or model", gaps)
             report["checks"] = fill(report["checks"])
             for item_id, item in report["items"].items():
                 item.update(decision="pass", evidence="Synthetic evidence for " + item_id)

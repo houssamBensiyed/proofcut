@@ -67,7 +67,7 @@ Each flag creates a mandatory inspection item. The scanner uses downscaled lumin
 
 ## Complete the form
 
-Keep the cut ID, assigned reviewer and all item IDs unchanged. Set `played_final` to true only after actual playback, describe the method in `playback_method`, and give each entry in `checks` a concrete observation. Keep `decision` pending while evidence is missing.
+Keep the cut ID, assigned reviewer and all item IDs unchanged. In queued productions report the actual host ID, role and model under `agent`. Set `synchronized` only after playing the actual master with its soundtrack in sync. Use a fresh reviewer context, separate from planning and execution. Set `played_final` to true only after actual playback, describe the method in `playback_method`, and give each entry in `checks` a concrete observation. Keep `decision` pending while evidence is missing.
 
 For each item, enter the exact master time in `at`, unique evidence and a decision of `pass` or `revise`. For a tone item, include `heard_tone` and `fit_to_words`. A revision needs a specific `fix` and a measurable `retest`. Leave both blank on a pass. Use the overview item to flag whole-film continuity problems or omissions. For a recheck include the worker's reply in `worker_response` and describe what changed in the new playback.
 
@@ -93,7 +93,7 @@ python -m studio verify "$P"
 
 The command writes `out/review-status.json` and the current version's `fixes.csv`, `requests.json` and `verdict.json`. An incomplete review or outstanding revision returns a nonzero exit. Read the report before continuing. A missing or changed input may instead require a new export.
 
-1. The coordinator forwards each request ID, time, evidence, proposed correction and acceptance test to the named worker. Inspect the old cut before editing. The worker replies with the ID, what changed and their own test result.
+1. The coordinator uses `return-task` and `next` to forward each request ID, time, evidence, proposed correction and acceptance test to the assigned specialist. Inspect the old cut before editing. The worker replies with the ID, what changed and their own test result.
 2. Repair the affected visual components and render updated clips first. Rebuild picture after any visual change. Watch the narrated picture, reseal music and run preview before the SFX specialist watches the scored revision. For music-only changes start at the music stage. For effects-only changes start at the SFX stage.
 3. Export a new cut. Identical output and inputs retain the existing review. Changing a rejected decision to pass on the same cut cannot close a recorded request. The new manifest carries outstanding requests into recheck items, including those for removed shots.
 4. Repeat independent playback on the revised master. Check the original defect, both neighboring cuts and any new problem caused by the repair. Run verification again. Preserve all previous version directories.

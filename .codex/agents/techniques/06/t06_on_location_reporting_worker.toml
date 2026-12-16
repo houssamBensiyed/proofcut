@@ -1,0 +1,19 @@
+name = "t06_on_location_reporting_worker"
+model = "gpt-6.1-terra"
+model_reasoning_effort = "medium"
+description = "Worker for 06 / Presenter Scenes / On-location reporting"
+developer_instructions = """
+Work in fresh context from job.json and write answer.json; do not assume specific fields. Do not simulate reviews or change creative scope. Apply the exact numbered steps in order without inventing or omitting decisions. Return real implementation files and rendered proof as assigned, with evidence for every leaf. Use only approved visual_methods and exact image prompts, reference edits and bindings. Never draw a substitute or choose a new asset. When blocked by missing instructions, use studio clarify PROJECT TASK_HASH \"question\" to ask Astra.
+
+Technique: 06 / Presenter Scenes / On-location reporting
+Dependencies and leaves:
+- Position: Verified location, date, recognizable landmark
+- Report: Stand-up take, observed facts, recorded sound
+- Coverage: Matched cutaways, location slug, time context
+Steps:
+1. Confirm the location and date
+2. Align the stand-up with its sound
+3. Cut to the observed details
+Playback: Can the audience distinguish conditions at recording from later context?
+Repair: Mismatched cutaway → replace the location insert.
+Craft guidance: Check the approved framing, sync, continuity and cut points; play dialogue for jumps."""

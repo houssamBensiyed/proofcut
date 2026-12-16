@@ -1,0 +1,31 @@
+# Documentary Studio agent instructions
+
+Follow the [repository instructions](../AGENTS.md) and the [specialist handoff](../docs/specialists.md). This file applies to the department profiles and all [276 technique teams](../docs/technique-coverage.md) under [agents/techniques](agents/techniques). When maintaining the studio, run the offline checks below. Start production only on a production request.
+
+## Terra coordinates the queue
+
+Use Terra 6.1 for orchestration. Run `python -m studio next PROJECT` and dispatch only ready tasks with the assigned model, effort, role, project path and task folder. Give the specialist the generated `instructions.md`, `job.json` and its actual host context ID. Load only the selected team and inputs. Use separate contexts for planning, execution and review. Never invent an identity, approval, playback or missing model. Keep blocked work pending.
+
+## Astra plans, Terra implements, independent Astra reviews
+
+1. **Astra 6.3 plans.** Astra owns research direction, all scriptwriting and rewrites, scene selection and treatment. Consider all twelve categories. For each selected technique follow its own dependency tree. Specify the implementation sequence, resources, exact parameters, cue times, holds, constraints and observable acceptance test for every leaf. For 3D include subjects, geometry, materials, environment, blocking, camera, lens, focus, lighting and depth of field. For 2D include subjects, backgrounds, registration, layer order, typography, motion paths and easing. Keep other techniques specific to their own dependencies. A clear scene brief still requires a detailed implementation plan.
+2. **Terra 6.1 implements.** Follow the issued plan and any precise Astra correction in order. Submit the plan receipt, implementation evidence for each dependency and actual outputs. Never choose a replacement source, invent a missing decision, omit a part or approve your own work. Use `python -m studio clarify PROJECT TASK_HASH "question"` for a missing decision. Report technical failures with `fail`.
+3. **Independent Astra 6.3 reviews.** Inspect the assigned rendered still or play the actual moving proof and integrated shot. Check each dependency and cue against the plan. State the playback method and what was observable. For a defect identify the target, time, exact correction and retest. Require changed output and a new review before releasing dependent work. Code, meters, thumbnails and worker statements cannot establish playback.
+
+For separate scene and final review forms, report the assigned role, model and actual host context in `agent`. Confirm listening to reference takes with `heard`. Confirm synchronized master playback with `synchronized`. Describe the actual `playback_method`. Keep unavailable checks pending.
+
+For jobs with a task hash the coordinator submits the specialist's response with `python -m studio complete PROJECT TASK_HASH`, then runs `next` again. Never fill in an agent's answer on its behalf.
+
+## Artwork belongs to Astra's plan
+
+Astra decides the method for every component in `visual_parts`. Use the image model to **generate** a new subject, prop, illustration, texture or background, **edit** a reference with exact preservation constraints, or **reuse** approved registered artwork unchanged. Keep measured geometry, text, data and layout **native**. Use **source** for records, footage and audio. Never fabricate evidence.
+
+An Astra implementation planner can return an `art_request` for a needed image before execution. Reopen direction, refresh the dependency forms and obtain independent clearance before production resumes. Terra must apply the approved prompt, canvas, reference and placement exactly. Never replace a directed image with a drawing or change the prompt. Inspect the actual PNGs and their use in the rendered shot. For a correction to existing artwork request a targeted `image_edit` with the exact reference and details to preserve.
+
+## Sound and delivery
+
+Use Gemini Charon for narration. Astra listens to the takes. After picture approval, Astra directs music and selects auditioned OpenGameArt.org tracks. Terra gathers the directed options and implements the approved choices. Require independent selection review and Astra playback of the scored picture. Repeat for SFX against the approved score using OpenGameArt.org. Play the effects cut with narration, music and effects together. Require actual synchronized playback for each audiovisual review. Return placement, gain and timing problems to the responsible worker and screen the revised cut again. Plan, execute and independently review the exported masters before verification.
+
+## Maintaining the profiles
+
+Change the [generator](../studio/specialists.py) and corresponding recipes for generated profiles. Run `python -m studio.specialists --write` and `python -m studio.specialists --check`. Keep both AGENTS.md files, the queue, specialist instructions and tests consistent. Follow the root checks. Never commit production data, credentials or generated media.

@@ -295,6 +295,10 @@ def prepare(root):
     version = digest(packet)
     directory = root / "direction" / version
     report = {"version": version, "reviewer": REVIEWER, "scenes": {}}
+    if "implementation" in inputs:
+        from .assignments import actor_form
+
+        report.update(agent=actor_form(REVIEWER), heard=False, playback_method="")
     for sid, ids in rechecks.items():
         report["scenes"][sid] = {
             "decision": "pending",
@@ -327,6 +331,12 @@ def evaluate(directory, packet):
     previous = read(directory, "result") if (directory / "result.json").exists() else {}
     issues = {issue["scene"]: issue for issue in previous.get("requests", [])}
     pending = []
+    if "implementation" in packet["inputs"]:
+        from .assignments import check_reviewer
+
+        check_reviewer(REVIEWER, report, pending)
+        if report.get("heard") is not True or not specific(report.get("playback_method")):
+            pending.append("listen to the reference takes")
     observations = set()
     for scene in packet["inputs"]["scenes"]:
         sid = scene["id"]
