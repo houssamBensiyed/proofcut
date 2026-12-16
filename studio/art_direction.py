@@ -184,6 +184,15 @@ def check_bindings(root, scene, layer=None, render_id=None):
             and spec.get("images", {}).get(item["source"])
             == index.get(item["source"], {}).get("file")
         }
+        if (
+            (
+                (mode == "3d" and spec.get("model") == "turntable")
+                or (mode == "2d" and spec.get("design") == "playback")
+            )
+            and "label" in names
+            and spec.get("images", {}).get("label") == index["label"]["file"]
+        ):
+            used.add("label")
     elif mode == "3d":
         used = set(spec.get("textures", {}).values())
     elif "points" in spec and "tracks" not in spec:

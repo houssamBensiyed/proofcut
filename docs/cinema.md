@@ -108,3 +108,9 @@ The camera artist provides `shots/ID.camera.json`. This is a 48-frame example. A
 ```
 
 For more complex objects reuse [the part builders](../tools/designs/parts.mjs). Register reviewed Three.js assemblies in [the compiler](../tools/cinema.mjs). Mark independently moving groups with `userData.moving=true` and derive their complete transform from the local frame. Designers can add an original Python drawing module under `studio/cinema` and register its draw function and source dependencies in `engine.py`. Do not load scripts from project JSON. A new model needs its own surfaces, proportions and motion. Inspect the projection, shadow contact, tracking and readability before judging the result.
+
+## Keeping artwork and timing continuous across cuts
+
+In the vinyl production, the `turntable` model and `playback` diagram share a registered label. Put the current scene ID in `art_scene` and copy the relative `label` file from its approved layer index into `images.label`. The turntable shader maps this texture onto the rotating paper disc. The diagram clips the same file to the printed area.
+
+Use a nonnegative integer `frameOffset` to start partway through the motion. The turntable uses it for platter rotation while each shot keeps its own camera clock. The 360-frame playback diagram can span several scenes. A split into 48, 192 and 120 frames uses offsets of 0, 48 and 240. Each render keeps the same animation clock through the cut. Changing the image bytes, offset or drawing code invalidates that clip's cache.

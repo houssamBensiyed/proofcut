@@ -2,7 +2,7 @@ import * as T from 'three';
 import {assembly} from './parts.mjs';
 
 // Model in centimetres. The stylus lands at r=12.4, inside the lead-in.
-export function turntable({rpm=100/3}) {
+export function turntable({rpm=100/3, frameOffset=0}) {
   const scene=new T.Group(), platter=new T.Group();
   scene.add(platter);platter.userData.moving=true;
   const {box,cy,rod,ring}=assembly(scene), disk=assembly(platter);
@@ -66,5 +66,5 @@ export function turntable({rpm=100/3}) {
   h.rod([3.18,3.07,.11],[4.37,3.15,.27],.17,black,18);
   h.rod([0,1.02,-.06],[0,.68,1.34],.075,brass,16,.051);
   h.cy([0,.58,1.31],.075,.26,8,10,.007);
-  return {scene,apply(frame){platter.rotation.y=-frame/24*tau*rpm/60;}};
+  return {scene,apply(frame){platter.rotation.y=-(frame+frameOffset)/24*tau*rpm/60;}};
 }

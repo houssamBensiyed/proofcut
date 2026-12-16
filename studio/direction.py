@@ -81,6 +81,14 @@ def visual(key):
 
 def validate_scene(row, section):
     sid = row["id"]
+    if "voice_offset" in row:
+        offset = row["voice_offset"]
+        require(
+            row["start"] == section["start"]
+            and number(offset)
+            and 0 <= offset < section["end"] - section["start"],
+            f"{sid} put a nonnegative voice_offset on the first scene in the section",
+        )
     if "renderer" in row:
         require(
             row["mode"] in ("2d", "3d") and row["renderer"] in ("cinema", "standard"),
@@ -228,6 +236,8 @@ def current(root):
 
 def treatment(scene, implementation=None):
     selected = {k: scene.get(k) for k in ROUTING}
+    if scene.get("voice_offset"):
+        selected["voice_offset"] = scene["voice_offset"]
     if implementation:
         selected.update(
             renderer=scene.get("renderer"),

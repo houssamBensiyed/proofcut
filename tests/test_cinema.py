@@ -49,6 +49,26 @@ class Cinema(Project):
         with self.assertRaisesRegex(ValueError, "stale"):
             engine.verify_motion(self.root, scenes[1], {"file": "shots/V02.mp4", "offset": 0})
 
+    def test_signal_segments_share_one_clock_and_require_registered_art(self):
+        scene = dict(self.get("techniques")[1], start=20, end=25, renderer="cinema")
+        spec = {
+            "renderer": "cinema",
+            "design": "playback",
+            "frameOffset": 240,
+            "images": {"label": "red.png"},
+        }
+        Image.new("RGB", (4, 4), "red").save(self.root / "red.png")
+        self.put("shots/V02.motion", spec)
+        with self.assertRaisesRegex(ValueError, "art_scene"):
+            engine.render(self.root, scene, "check")
+        engine.render(self.root, scene, "check", example=True)
+        key = engine.signature(self.root, scene)
+        for invalid in (-1, 3.5, True, 241):
+            self.put("shots/V02.motion", dict(spec, frameOffset=invalid))
+            with self.assertRaisesRegex(ValueError, "frameOffset|frames"):
+                engine.render(self.root, scene, "check", example=True)
+        self.assertNotEqual(key, engine.signature(self.root, scene))
+
     def test_motion_and_input_validation(self):
         spec = diagram()
         layout.layout(self.root, spec, 24)

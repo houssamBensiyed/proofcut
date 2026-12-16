@@ -96,18 +96,73 @@ def inspect_sources(root, kind):
     save(root / "out" / (kind + "-sources.json"), rows)
 
 
+def listen(root, filename, start, seconds, stereo=False):
+    """Export a bounded PCM excerpt with a finalized WAV header for audio tools."""
+    from .plan import number
+    from .spotting import checksum
+
+    require(
+        number(start) and start >= 0 and number(seconds) and 0 < seconds <= 30,
+        "Use a nonnegative start and a duration of up to 30 seconds",
+    )
+    source = local(root, filename)
+    key = checksum(source)
+    channels, rate = (2, 48000) if stereo else (1, 16000)
+    path = local(root, f"build/listening/{key}-{start}-{seconds}-{channels}.wav")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-xerror",
+            "-nostdin",
+            "-y",
+            "-ss",
+            str(start),
+            "-i",
+            str(source),
+            "-map",
+            "0:a:0",
+            "-t",
+            str(seconds),
+            "-ar",
+            str(rate),
+            "-ac",
+            str(channels),
+            "-c:a",
+            "pcm_s16le",
+            str(path),
+        ],
+        check=True,
+    )
+    with wave.open(str(path), "rb") as wavfile:
+        require(wavfile.getnframes(), "No audio at that time")
+    return path
+
+
+def voice_offsets(root):
+    if not (root / "techniques.json").is_file():
+        return {}
+    return {
+        s["section"]: s["voice_offset"] for s in read(root, "techniques") if "voice_offset" in s
+    }
+
+
 def capture(root, f, start=0, end=None):
     # Auditioning a short cue should only decode takes within its time range.
     if end is None:
         end = round(f["target_seconds"] * RATE)
     from . import dialogue, workflow
 
+    offsets = voice_offsets(root)
     takes = []
     v = np.zeros(end - start, np.float32)
     for s in f["sections"]:
         a, b = frames(s["start"], s["end"])
         if b <= start or a >= end:
             continue
+        a += round(offsets.get(s["id"], 0) * RATE)
         sample = decode(voice_file(root, s), channels=1)[:, 0]
         require(
             len(sample) <= b - a,

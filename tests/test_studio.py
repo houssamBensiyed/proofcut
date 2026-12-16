@@ -479,6 +479,46 @@ class Audio(Project):
         with self.assertRaisesRegex(ValueError, "Watch Picture"):
             sound.audition(self.root, "M01", "audio/question.wav", 0)
 
+    def test_listening_excerpts_have_finalized_headers(self):
+        sound.wav(self.root / "audio/test.wav", tone(1))
+        for stereo, rate, channels in [(False, 16000, 1), (True, 48000, 2)]:
+            path = sound.listen(self.root, "audio/test.wav", 0.1, 0.5, stereo)
+            with wave.open(str(path), "rb") as fp:
+                self.assertEqual(fp.getframerate(), rate)
+                self.assertEqual(fp.getnchannels(), channels)
+                self.assertEqual(fp.getnframes(), rate // 2)
+                self.assertEqual(len(fp.readframes(rate)), rate * channels)
+        with self.assertRaisesRegex(ValueError, "outside project"):
+            sound.listen(self.root, "../oops.mp4", 0, 5)
+        with self.assertRaisesRegex(ValueError, "duration"):
+            sound.listen(self.root, "audio/test.wav", 0, 35)
+
+    def test_delayed_narration_respects_section_and_captions(self):
+        self.audio()
+        f = self.get("film")
+        s = f["sections"][0]
+        rows = self.get("techniques")
+        rows[0]["voice_offset"] = 1.25
+        self.put("techniques", rows)
+        plan.validate(self.root, "techniques")
+        with self.assertRaisesRegex(ValueError, "runs long"):
+            sound.capture(self.root, f)
+        sound.wav(assets.voice_file(self.root, s), tone(8))
+        full = sound.capture(self.root, f)
+        a, b = sound.frames(1.25, 1.75)
+        self.assertFalse(full[:a].any())
+        self.assertGreater(abs(full[a:b]).max(), 0.05)
+        np.testing.assert_array_equal(full[a - 500 : b], sound.capture(self.root, f, a - 500, b))
+        captions(self.root, f)
+        draft = (self.root / "out/Draft.srt").read_text()
+        self.assertIn("00:00:01,250 -->", draft)
+        self.assertIn("--> 00:00:10,000", draft)
+        for offset in [-0.5, True, 10]:
+            with self.assertRaisesRegex(ValueError, "voice_offset"):
+                direction.validate_scene(dict(rows[0], voice_offset=offset), s)
+        with self.assertRaisesRegex(ValueError, "voice_offset"):
+            direction.validate_scene(dict(rows[0], start=0.5), s)
+
     def test_audition_slices_only_intersecting_voice_takes(self):
         self.audio()
         film = self.get("film")

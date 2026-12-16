@@ -70,6 +70,7 @@ def main():
         "preview": "Build the scored picture cut for SFX spotting",
         "artwork": "List or fulfil scene artwork and separately editable GPT Image layers",
         "icons": "Compatibility alias for artwork",
+        "listen": "Extract a short WAV for direct listening during review",
         "mix": "Balance speech, music and effects and report weak passages",
         "captions": "Export a draft or manually aligned captions",
         "export": "Export two 1080p review candidates and prepare independent reviewer assignments",
@@ -102,6 +103,13 @@ def main():
         if cmd in ("dispatch", "dependencies"):
             p.add_argument(
                 "--shot", action="append", help="Limit a repair to this shot (repeatable)"
+            )
+        if cmd == "listen":
+            p.add_argument("file", help="Project-relative audio or movie file")
+            p.add_argument("--start", type=float, default=0)
+            p.add_argument("--seconds", type=float, default=10)
+            p.add_argument(
+                "--stereo", action="store_true", help="Export 48 kHz stereo instead of 16 kHz mono"
             )
         if cmd == "replay":
             p.add_argument("item")
@@ -174,7 +182,7 @@ def main():
                 else:
                     direction.describe()
             return
-        if args.cmd in ("audition", "inspect", "mix"):
+        if args.cmd in ("audition", "inspect", "mix", "listen"):
             from . import sound
         if args.cmd in ("captions", "picture", "preview", "export"):
             from .export import captions, export, picture, preview
@@ -189,6 +197,8 @@ def main():
             return
         root = args.project.resolve()
         match args.cmd:
+            case "listen":
+                print(sound.listen(root, args.file, args.start, args.seconds, args.stereo))
             case "assemble":
                 from .assembly import assemble
 
