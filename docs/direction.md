@@ -55,6 +55,7 @@ Use a consecutive array of scenes spanning the film. Split at narration section 
 | `narrative`, `information`, `emotion` | The role of the beat, what the viewer learns and the intended feeling. |
 | `mode` | Production assignment. Use `2d`, `3d`, `footage` or `evidence`. |
 | `technique`, `why`, `movement` | Primary catalog technique from the choices, why the composition fits and the timed action or deliberate hold. |
+| `visual_parts` | In reviewed projects give every component a [production method](pyramid.md) with rationale. Specify exact edit references and preservation constraints when an existing image needs to change. |
 | `source_plan`, `disclosure` | Source or research locator, provenance and limits. Specify visible disclosure for reconstruction, AI media and any potentially misleading illustration. |
 | `incoming`, `outgoing` | Opening state, connection to adjoining shots and the last readable state. |
 | `choices` | One or more applications. Supply a visual treatment even when narrative and sound choices matter. |

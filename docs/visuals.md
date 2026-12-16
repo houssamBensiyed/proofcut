@@ -71,7 +71,7 @@ Run `python -m studio.motion2d "$P" V02` after the techniques handoff and the ar
 
 Use original fern-inspired spatial storytelling in Three.js. A measured camera move past a foreground obstruction can reveal why a sightline mattered. Choose documented dimensions or explicitly declare approximations. Use real perspective, grounded motion and contact shadows. Allow the camera to settle before the important line. Keep the reconstruction label visible and avoid speculative identifying details.
 
-The scene artist builds and animates the set. The lighting specialist chooses light direction, exposure, separation and shadows. The camera specialist directs travel, field of view and depth of field. The artist integrates the two plans. See the [Three.js and GPT Image workflow](motion.md) for the handoff and executable tools.
+Astra specifies the geometry, animation, light direction, exposure, shadows, camera travel, field of view and focus. The scene, lighting and camera workers implement those measurements. Use [the technique guide](pyramid.md) for individual component instructions and review.
 
 ## Footage and evidence
 

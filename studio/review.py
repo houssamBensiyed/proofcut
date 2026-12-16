@@ -106,7 +106,38 @@ def assignments(root, flags, previous):
             )
     for event in read(root, "sfx"):
         add("sfx", "effect", event["start"], event["end"], event=event["id"], intent=event["why"])
+    from . import assembly, dependencies, recipes, workflow
+
+    plans = dependencies.forms(root) if workflow.enabled(root) else {}
     for shot in scenes:
+        if plans:
+            build = plans["shot/" + shot["id"]]
+            for layer in assembly.layers(shot, build):
+                key = layer["key"]
+                mode = {"spatial": "3d", "motion": "2d"}.get(recipes.BOOK[key]["route"])
+                if not mode:
+                    continue
+                start = shot["start"] + layer["first_frame"] / 24
+                end = shot["start"] + layer["end_frame"] / 24
+                work = {
+                    "shot": shot["id"],
+                    "component": shot["id"] + "." + layer["id"],
+                    "technique": recipes.label(key),
+                    "acceptance": build["techniques"][recipes.label(key)]["playback"],
+                }
+                add(mode, "insert", start, end, **work)
+                if mode == "3d":
+                    rig = build["insert_builds"][recipes.label(key)]["cinematography"]
+                    for aspect, worker in (("lighting", "lighting_3d"), ("camera", "camera_3d")):
+                        add(
+                            "cinematography",
+                            aspect,
+                            start,
+                            end,
+                            **work,
+                            worker=worker,
+                            direction=rig,
+                        )
         if shot["mode"] in ("2d", "3d"):
             add(
                 shot["mode"],
@@ -336,9 +367,16 @@ def evaluate(role, report, packet):
                 assigned in ("camera_3d", "lighting_3d") and row.get("worker") == assigned,
                 "Route to the assigned camera or lighting specialist",
             )
+        image_edit = row.get("image_edit")
         if decision == "revise":
             needed += ["fix", "retest"]
-        elif row.get("fix") or row.get("retest"):
+            if image_edit:
+                from .direction import details
+
+                require(role in ("2d", "3d"), "Image repairs belong to the visual reviewer")
+                details(image_edit, key, "id", "prompt", "preserve")
+                assigned = "frame_2d"
+        elif row.get("fix") or row.get("retest") or image_edit:
             pending.append(key + " has a change request marked pass")
             continue
         at = row.get("at")
@@ -364,6 +402,8 @@ def evaluate(role, report, packet):
                     "start": task["start"],
                     "end": task["end"],
                     "at": at,
+                    **({"image_edit": image_edit} if image_edit else {}),
+                    **({"component": task["component"]} if "component" in task else {}),
                     "target": task.get("cue") or task.get("event") or task.get("shot") or key,
                     "evidence": row["evidence"],
                     "fix": row["fix"],

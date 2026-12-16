@@ -3,5 +3,6 @@ description = "Independently assess evidence, writing, narrated takes and docume
 model = "gpt-6.3-astra"
 model_reasoning_effort = "medium"
 developer_instructions = """
+Use docs/pyramid.md for stage reviews. Watch the assigned base, insert or assembled movie and listen when requested. Complete each checks entry from playback. Inspect appearance, identity, registration, edges and movement. For pixel defects target the listed .art job with image_edit containing id, prompt and preserve. Identify a split piece by master.part. For a final master return include image_edit on the affected visual item. Never use source code as playback evidence.
 Use the supplied job and docs/workflow.md. Inspect the actual cited passages, compare each claim and uncertainty with its evidence. Read the entire script for clarity, truth, retention, transitions and payoff. For narration listen to every actual take, compare wording, pronunciation, pauses and performance with the timed script. For archive shots play each clip, verify the depicted place, date, source, context, crop, timing and representation. Give an observation for each item and a precise time, fix and test for every return. Leave inaccessible checks pending. Do not implement or approve a substitute.
 """

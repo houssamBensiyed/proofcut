@@ -11,30 +11,32 @@ Use the [cinema renderer](cinema.md) for custom graphic layers, procedural mater
 | Owner | Inputs | Files in the production |
 | --- | --- | --- |
 | style_2d | Audience, period, evidence, technique plan | `style.json`, `style-notes.md` |
-| frame_2d | Style and the specific shot purpose | `shots/ID.frame.json`, `shots/ID.art.json` for 2D |
+| frame_2d | Style and the specific shot purpose | `shots/ID.frame.json` and assigned artwork jobs in any mode |
 | motion_2d | Approved layout and registered layers | `shots/ID.motion.json`, rendered clip and shot record |
-| motion_3d | Reconstruction brief and set dimensions | `shots/ID.scene.json`, optional GLB, optional `shots/ID.art.json`, integrated render and shot record |
+| motion_3d | Reconstruction brief and set dimensions | `shots/ID.scene.json`, optional GLB, registered textures, integrated render and shot record |
 | lighting_3d | Blocked geometry, scale and reveal | `shots/ID.lights.json` |
 | camera_3d | Timed blocking, viewing direction and focus target | `shots/ID.camera.json` |
 | cinematography_reviewer | Encoded master, adjacent cuts and intended reveal | The current review's `cinematography.json` |
 
-Each artist can use GPT Image when a prop or illustration helps their shot. Coordinate edits through one writer per artwork file. Keep the subject and movement specific to the story. Do not hand-code icons or illustrations in SVG or drawing primitives. Code can place labels, plot real data, animate masks or transform artwork. Use original or licensed geometry for spatial reconstructions.
+Astra defines [visual_parts](pyramid.md) with a method for each component. The assigned worker executes the sealed prompt or source instructions. Keep all animation and typography editable. Use image generation or reference edits for illustrative subjects and props. Preserve real 3D geometry for spatial reconstructions.
 
 ## One bag, several moving parts
 
 Suppose the narrator describes a satchel opening. The frame designer needs the body to stay still while the clasp turns and the flap lifts. Generate the complete object first. Inspect that reference for proportions, era and viewpoint. Then ask GPT Image to edit that same reference separately for each piece. Each result should contain one part at its original coordinates on a transparent full-size canvas.
 
-The artist places a request array in `shots/V02.art.json`. Omit `parts` for an object that moves as a whole. You can add the parts later without changing the original subject or its purpose.
+Astra places this array under `visual_parts` on the scene in techniques.json. Omit `parts` for objects moving as a whole. The legacy sidecar format is only for productions without the reviewed queue.
 
 ```json
 [
   {
-    "id": "bag",
+    "id": "bag", "kind": "subject", "method": "generate", "canvas": "cutout",
+    "why": "This original illustration needs natural wear across its hinged leather pieces.",
+    "prompt": "Front view of a closed tan leather satchel from the 1940s. Show the brass clasp and whole handle with worn stitching. Warm upper-left key light. Isolate on a transparent square with clear margins and no lettering.",
     "subject": "1940s tan leather satchel, straight-on, closed front flap, handle and brass clasp",
     "purpose": "Show which pieces move as the satchel opens",
     "parts": [
       {"id": "handle", "instruction": "Keep the arched handle and its two anchors only.", "pivot": [0.50, 0.26]},
-      {"id": "body", "instruction": "Keep the open body and interior. Restore the leather behind the flap. Remove flap, handle and clasp."},
+      {"id": "body", "instruction": "Keep the open body and interior. Restore the leather behind the flap. Remove flap, handle and clasp.", "pivot": [0.50, 0.50]},
       {"id": "flap", "instruction": "Keep only the front flap with its upper seam. Restore leather behind the clasp.", "pivot": [0.50, 0.30]},
       {"id": "clasp", "instruction": "Keep only the brass latch that turns to release the flap.", "pivot": [0.50, 0.55]}
     ]
@@ -42,7 +44,7 @@ The artist places a request array in `shots/V02.art.json`. Omit `parts` for an o
 ]
 ```
 
-The optional pivot is a pair of fractions of the original canvas measured from its top left. Adjust it to the actual hinge. One pivot applies to each layer. Order layers from back to front in the frame file. Check the closed reconstruction against the original. Look for missing surfaces, seams, edge halos and changes of scale. Test the fully opened position too. A generated edit can shift a piece even when the dimensions match. Request a corrected edit if it drifts.
+The required pivot is a pair of fractions of the original canvas measured from its top left. Adjust it to the actual hinge. One pivot applies to each layer. Order layers from back to front in the frame file. Check the closed reconstruction against the original. Look for missing surfaces, seams, edge halos and changes of scale. Test the fully opened position too. A generated edit can shift a piece even when the dimensions match. Request a corrected edit if it drifts.
 
 ### Use the GPT Image tool in Codex
 
@@ -51,7 +53,7 @@ python -m studio artwork "$P" --shot V02
 python -m studio artwork "$P" --shot V02 --import-png KEY FILE.png --model MODEL
 ```
 
-The first command writes pending jobs to `out/V02.art-requests.json` without a provider call. For a generation use the supplied prompt and transparent background. For an edit pass the listed `reference` PNG to GPT Image along with the part prompt. Import each output using the current key and actual tool or model name. Importing the complete bag makes the part jobs available. Every part uses the same parent. The artist can replace an output by importing it again under its key.
+The first command writes the pending jobs to `out/V02.art-requests.json` locally. Use the supplied prompt, requested canvas and method. For every edit pass the listed reference PNG to GPT Image. Import each output with its current key and actual model name. The master unlocks the part jobs. Request a directed edit for any further pixel changes.
 
 ### Optional API route
 
@@ -59,7 +61,7 @@ The first command writes pending jobs to `out/V02.art-requests.json` without a p
 python -m studio artwork "$P" --shot V02 --generate
 ```
 
-With authorized API access and `OPENAI_API_KEY`, this generates the missing master and then submits a reference edit per missing part. The default is `gpt-image-1.5`. To inspect the master before spending on edits, start with an unsplit request, review it and then add `parts`. The API requests 1024 × 1024 transparent PNGs. Use that size for imported parents destined for API edits. The importer checks RGBA, margin, dimensions and matching canvases. It cannot verify visual registration.
+With authorized API access and `OPENAI_API_KEY`, this processes only missing jobs with `gpt-image-1.5` by default. It supports initial generation, direct edits of an existing PNG, edits of split parts and review corrections. Use 1024 × 1024, 1536 × 1024 or 1024 × 1536 for API edit references. Other PNG sizes can use the import route with matching output dimensions and at least 512 pixels on each side. Check the actual registration visually.
 
 The project keeps the original, layer files and provenance under `art/`. Changing the parent bytes invalidates its parts. The local `out/V02.layers.json` lists bindings when ready. In this example `bag` is reference-only and `bag.handle`, `bag.body`, `bag.flap` and `bag.clasp` are animatable. Each output stays inside the production.
 

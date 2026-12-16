@@ -1,0 +1,407 @@
+{
+  "Opening titles": {
+    "route": "type",
+    "complex": false,
+    "dependencies": {
+      "Title": [
+        "approved spelling",
+        "line breaks"
+      ],
+      "Placement": [
+        "visual focal point",
+        "safe margins"
+      ],
+      "Entrance": [
+        "first frame",
+        "reading hold"
+      ]
+    },
+    "steps": [
+      "Measure the full title",
+      "Balance it against the opening image",
+      "Time the hold before the first cut"
+    ],
+    "check": "Is the title readable without covering the opening clue?",
+    "repair": "Reflow the title"
+  },
+  "Title sequences": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Sequence": [
+        "ordered title blocks",
+        "credit priority"
+      ],
+      "Design": [
+        "shared type system",
+        "motion motif"
+      ],
+      "Continuity": [
+        "beat map",
+        "final lockup"
+      ]
+    },
+    "steps": [
+      "Set the recurring title system",
+      "Animate each named block",
+      "Resolve into the final lockup"
+    ],
+    "check": "Can viewers read each credit at full speed?",
+    "repair": "Retain the affected block longer"
+  },
+  "Chapter cards": {
+    "route": "type",
+    "complex": false,
+    "dependencies": {
+      "Chapter": [
+        "number",
+        "exact heading"
+      ],
+      "Hierarchy": [
+        "section label",
+        "secondary date"
+      ],
+      "Boundary": [
+        "preceding finish",
+        "next opening"
+      ]
+    },
+    "steps": [
+      "Check chapter order",
+      "Set the numbered heading",
+      "Hold at the chapter boundary"
+    ],
+    "check": "Does the heading match the chapter that follows?",
+    "repair": "Correct chapter order and time"
+  },
+  "Transition cards": {
+    "route": "type",
+    "complex": false,
+    "dependencies": {
+      "Change": [
+        "old state",
+        "new state"
+      ],
+      "Copy": [
+        "bridging phrase",
+        "time or place cue"
+      ],
+      "Timing": [
+        "outgoing gap",
+        "incoming reveal"
+      ]
+    },
+    "steps": [
+      "Identify the change",
+      "Insert the bridging text",
+      "Clear it before the next evidence appears"
+    ],
+    "check": "Is the shift understandable without extra narration?",
+    "repair": "Clarify the bridge wording"
+  },
+  "End credits": {
+    "route": "type",
+    "complex": false,
+    "dependencies": {
+      "Credits": [
+        "contributor names",
+        "required source wording"
+      ],
+      "Layout": [
+        "role columns",
+        "line wraps"
+      ],
+      "Timing": [
+        "reading speed",
+        "final tail"
+      ]
+    },
+    "steps": [
+      "Check the credit inventory",
+      "Compose aligned blocks",
+      "Play the full credit pass at delivery speed"
+    ],
+    "check": "Are all names complete and readable through the final frame?",
+    "repair": "Reflow or extend the affected credit"
+  },
+  "Kinetic typography": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Words": [
+        "transcript",
+        "stress syllables"
+      ],
+      "Motion": [
+        "word pivots",
+        "entry curves"
+      ],
+      "Cadence": [
+        "word onset",
+        "rest frames"
+      ]
+    },
+    "steps": [
+      "Align stressed words to speech",
+      "Animate the specified emphasis",
+      "Settle complete phrases for reading"
+    ],
+    "check": "Does emphasis land on the spoken word while preserving sentence meaning?",
+    "repair": "Retime the stressed word"
+  },
+  "Quotation reveals": {
+    "route": "type",
+    "complex": false,
+    "dependencies": {
+      "Copy": [
+        "verbatim quote",
+        "punctuation"
+      ],
+      "Typesetting": [
+        "line lengths",
+        "attribution hierarchy"
+      ],
+      "Reveal": [
+        "phrase order",
+        "hold duration"
+      ]
+    },
+    "steps": [
+      "Set the complete quotation",
+      "Expose text in meaningful phrases",
+      "Hold author and quote together"
+    ],
+    "check": "Can viewers read the sentence before attribution disappears?",
+    "repair": "Adjust phrase breaks and hold"
+  },
+  "Lower thirds": {
+    "route": "type",
+    "complex": false,
+    "dependencies": {
+      "Copy": [
+        "Verified name",
+        "role",
+        "relevant date"
+      ],
+      "Placement": [
+        "Face and subtitle exclusion zones",
+        "safe margins"
+      ],
+      "Timing": [
+        "First appearance",
+        "entrance",
+        "readable duration",
+        "exit"
+      ]
+    },
+    "steps": [
+      "Measure text and identify safe areas",
+      "Place the name and role",
+      "Time the entrance and exit against the cut"
+    ],
+    "check": "Can viewers read the correct title without losing the subject’s face or captions?",
+    "repair": "Collision → change placement and recompose the shot."
+  },
+  "Location cards": {
+    "route": "type",
+    "complex": false,
+    "dependencies": {
+      "Place": [
+        "local spelling",
+        "region"
+      ],
+      "Geography": [
+        "map anchor",
+        "ambiguous names"
+      ],
+      "Timing": [
+        "first location view",
+        "exit"
+      ]
+    },
+    "steps": [
+      "Verify the place name",
+      "Place it beside the geographic anchor",
+      "Clear it after orientation"
+    ],
+    "check": "Is the correct locality identifiable among similar names?",
+    "repair": "Add the distinguishing region"
+  },
+  "Date cards": {
+    "route": "type",
+    "complex": false,
+    "dependencies": {
+      "Date": [
+        "calendar convention",
+        "precision"
+      ],
+      "Wording": [
+        "range format",
+        "uncertainty marker"
+      ],
+      "Placement": [
+        "event boundary",
+        "screen duration"
+      ]
+    },
+    "steps": [
+      "Normalize the date",
+      "Typeset only supported precision",
+      "Align with the dated event"
+    ],
+    "check": "Does the card suggest more precision than the source provides?",
+    "repair": "Replace the day with the supported range"
+  },
+  "Question cards": {
+    "route": "type",
+    "complex": false,
+    "dependencies": {
+      "Question": [
+        "approved wording",
+        "key phrase"
+      ],
+      "Layout": [
+        "line break",
+        "focus word"
+      ],
+      "Timing": [
+        "spoken cue",
+        "answer boundary"
+      ]
+    },
+    "steps": [
+      "Set the question as one reading unit",
+      "Reveal on the question beat",
+      "Clear before the answer"
+    ],
+    "check": "Can the whole question be read without revealing the answer early?",
+    "repair": "Move the exit frame"
+  },
+  "Key fact cards": {
+    "route": "type",
+    "complex": false,
+    "dependencies": {
+      "Fact": [
+        "verified number",
+        "unit",
+        "qualifier"
+      ],
+      "Hierarchy": [
+        "primary value",
+        "source line"
+      ],
+      "Duration": [
+        "entry cue",
+        "comparison hold"
+      ]
+    },
+    "steps": [
+      "Check the original figure",
+      "Bind unit and qualifier to the value",
+      "Hold the source alongside it"
+    ],
+    "check": "Does the fact retain its unit and qualification at all times?",
+    "repair": "Restore the unit beside the number"
+  },
+  "Subtitles": {
+    "route": "type",
+    "complex": false,
+    "dependencies": {
+      "Language": [
+        "spoken transcript",
+        "target translation"
+      ],
+      "Segmentation": [
+        "phrase boundaries",
+        "line length"
+      ],
+      "Sync": [
+        "entry speech",
+        "exit speech"
+      ]
+    },
+    "steps": [
+      "Align the translation with the spoken phrases",
+      "Break at grammatical boundaries",
+      "Verify timing against speech"
+    ],
+    "check": "Can viewers finish each phrase before the next subtitle?",
+    "repair": "Resegment the rushed passage"
+  },
+  "Captions": {
+    "route": "type",
+    "complex": false,
+    "dependencies": {
+      "Speech": [
+        "speaker changes",
+        "exact wording"
+      ],
+      "Sound": [
+        "meaningful nonverbal events",
+        "music cues"
+      ],
+      "Access": [
+        "reading speed",
+        "protected region"
+      ]
+    },
+    "steps": [
+      "Time the spoken transcript",
+      "Insert relevant sound descriptions",
+      "Check readability with picture and audio"
+    ],
+    "check": "Is essential sound information available with audio muted?",
+    "repair": "Restore the missing speaker or sound cue"
+  },
+  "Annotations": {
+    "route": "type",
+    "complex": false,
+    "dependencies": {
+      "Referent": [
+        "object ID",
+        "anchor coordinates"
+      ],
+      "Text": [
+        "concise wording",
+        "line length"
+      ],
+      "Connector": [
+        "leader angle",
+        "collision clearance"
+      ]
+    },
+    "steps": [
+      "Locate the named object",
+      "Place its note and connector",
+      "Check tracking at maximum motion"
+    ],
+    "check": "Is each note unambiguously attached to its object?",
+    "repair": "Reposition the leader line"
+  },
+  "Source citations": {
+    "route": "type",
+    "complex": false,
+    "dependencies": {
+      "Reference": [
+        "creator",
+        "work",
+        "publication year"
+      ],
+      "Locator": [
+        "page or timestamp",
+        "record ID"
+      ],
+      "Style": [
+        "abbreviation rules",
+        "minimum type size"
+      ]
+    },
+    "steps": [
+      "Check the original record",
+      "Format the short citation",
+      "Keep the locator legible through the claim"
+    ],
+    "check": "Can an interested viewer find the cited passage?",
+    "repair": "Restore a unique locator"
+  }
+}

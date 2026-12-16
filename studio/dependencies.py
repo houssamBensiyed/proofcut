@@ -1,86 +1,9 @@
 """Resolve a scene into a fixed implementation tree. Never invent new scene types."""
 
+from . import recipes
 from .direction import INDEX, details
 from .plan import digest, read, require, save, validate
 
-# Each group supplies implementation leaves for every member of the existing catalog.
-# One node per selected technique, even when the technique has several timed cues.
-GROUPS = {
-    "Real-World Media": "subject_location source_in_out continuity",
-    "Archival Media": "collection_locator date_context restoration_limits",
-    "Historical Evidence": "document_locator exact_excerpt surrounding_context",
-    "Digital Evidence": "capture_date source_region redactions",
-    "AI-Generated Media": "reference_boundaries generation_steps disclosure",
-    "Reconstructed Media": "known_vs_inferred period_details disclosure",
-    "Human Recordings": "speaker_identity consent_context quote_boundaries",
-    "Camera Framing": "subject_coverage negative_space safe_crop",
-    "Camera Perspectives": "sightline horizon occlusions",
-    "Camera Movement": "start_end_targets timing velocity_settle",
-    "Time Manipulation": "source_rate time_mapping interpretation_limits",
-    "Image Animation": "source_layers pivots displacement_limits",
-    "Advanced Animation": "moving_parts constraints timed_poses",
-    "Visual Restoration": "defect_mask reference detail_preservation",
-    "Geographic Visualization": "map_source projection_extent landmarks",
-    "Data Visualization": "data_source_units scale_baseline marks_labels",
-    "Structural Visualization": "nodes relationships reveal_order",
-    "Technical Visualization": "reference_dimensions mechanism state_changes",
-    "Document Techniques": "verbatim_excerpt highlight_bounds reading_hold",
-    "Investigative Techniques": "claim_links evidence_priority annotation_path",
-    "Digital Techniques": "screen_bounds source_timestamp focus_region",
-    "Comparison Techniques": "common_reference aligned_regions difference_reveal",
-    "Environmental Scenes": "place_time foreground_background continuity",
-    "Human-Centered Scenes": "subject_action gesture_context identity_limits",
-    "Interview Scenes": "speaker quote_in_out identification",
-    "Presenter Scenes": "position eyeline demonstration",
-    "Historical Scenes": "date_evidence period_cues reconstruction_boundary",
-    "Object-Focused Scenes": "scale surface_details revealing_action",
-    "Explanatory Scenes": "cause_effect steps reading_order",
-    "Investigative Scenes": "question evidence_chain uncertainty",
-    "Conceptual and Emotional Scenes": "visual_analogy shape_language payoff",
-    "Introduction": "opening_image question payoff_link",
-    "Context Building": "prior_knowledge new_fact visual_anchor",
-    "Curiosity": "withheld_information visible_clue resolution_time",
-    "Suspense": "setup delay reveal",
-    "Chronology": "time_anchor time_shift orientation_cue",
-    "Emotional Storytelling": "emotional_turn visual_contrast restraint",
-    "Revelation": "concealment reveal_frame consequence",
-    "Reflection and Conclusion": "callback final_image hold_duration",
-    "Structural Typography": "exact_copy hierarchy entrance_hold_exit",
-    "Animated Typography": "words emphasis_frames easing",
-    "Informational Typography": "copy placement readable_duration",
-    "Supporting Typography": "transcript_or_source safe_area contrast",
-    "Visual Composition": "layer_order bounds visual_relationship",
-    "Editing Techniques": "out_frame in_frame match_point",
-    "Standard Transitions": "cut_frame handles opacity_curve",
-    "Cinematic Transitions": "shared_landmark velocity timing",
-    "Graphic Transitions": "mask_shape path timing",
-    "Spatial Transitions": "anchor scale_curve continuity",
-    "Creative Transitions": "texture blend_curve duration",
-    "Audio-Driven Transitions": "sound_source lead_or_tail edit_frame",
-    "Realistic Styles": "reference contrast palette",
-    "Historical Styles": "era_reference texture authenticity_limits",
-    "Illustrative Styles": "shape_rules palette surface",
-    "Technical Styles": "edge_rules density color_semantics",
-    "Narration": "speaker phrase delivery",
-    "Music": "emotional_target entry_exit speech_space",
-    "Environmental Audio": "place perspective duration",
-    "Foley": "contact_material sync_event decay",
-    "Sound Effects": "event transient tail",
-    "Historical Audio": "recording_locator quote_limits context",
-    "Dramatic Audio": "purpose onset release",
-    "Audio Editing": "source target_level envelope",
-}
-SPECIAL = {
-    "Route animation": "waypoints trace_frames marker_registration",
-    "Animated maps": "boundary_date label_priority",
-    "Bar charts": "zero_line bar_width_order",
-    "Line charts": "sample_intervals missing_values",
-    "2.5D parallax": "layer_speeds occlusion_repairs",
-    "Particle animation": "emitter seed lifetime",
-    "Morphing": "corresponding_points interpolation",
-    "3D object showcases": "detail_scale silhouette_views",
-    "Rack focus": "near_far_marks transfer_frames",
-}
 OPTIONS = {
     "2d": {
         "masks": "matte_geometry reveal_keys",
@@ -179,12 +102,30 @@ def resolve(scene):
     tree = blank(BASE[mode])
     if active:
         tree["components"] = {k: blank(OPTIONS[mode][k]) for k in sorted(active)}
-    tree["techniques"] = {}
-    for key in sorted(selected):
-        group = INDEX[key]
-        tree["techniques"][f"{key[0]} / {group} / {key[1]}"] = blank(
-            GROUPS[group] + " " + SPECIAL.get(key[1], "")
-        )
+    tree["techniques"] = {recipes.label(k): recipes.form(k) for k in recipes.keys(scene)}
+    if "technique" in scene:
+        _, inserts = recipes.layers(scene)
+        if inserts:
+            tree["insert_builds"] = {
+                recipes.label(k): blank(
+                    BASE[
+                        {"spatial": "3d", "motion": "2d", "evidence": "evidence"}.get(
+                            recipes.BOOK[k]["route"], "footage"
+                        )
+                    ]
+                )
+                for k in inserts
+            }
+            tree["assembly"] = {
+                recipes.label(k): {
+                    "box": [],
+                    "first_frame": None,
+                    "end_frame": None,
+                    "z": None,
+                    "opacity": None,
+                }
+                for k in inserts
+            }
     tree["finish"] = blank("integration_steps proof_frames acceptance_test")
     return tree
 
@@ -197,7 +138,7 @@ def check(shape, value, context):
     for key, children in shape.items():
         if isinstance(children, dict):
             check(children, value[key], context + "." + key)
-        else:
+        elif children == "":
             details(value, context, key)
 
 
@@ -205,6 +146,7 @@ def forms(root, *, create=False, only=None):
     validate(root, "techniques")
     scenes = read(root, "techniques")
     require(not only or set(only) <= {s["id"] for s in scenes}, "Unknown shot")
+    by_id = {s["id"]: s for s in scenes}
     templates = {}
     if any(s["mode"] == "2d" for s in scenes):
         templates["style"] = ("plans/style", blank(STYLE))
@@ -213,7 +155,20 @@ def forms(root, *, create=False, only=None):
         if only and sid not in only:
             continue
         tree = resolve(scene)
-        identity = digest([{k: v for k, v in scene.items() if k != "responses"}, tree])[:20]
+        from . import art_direction, workflow
+
+        if workflow.enabled(root):
+            from . import dialogue
+
+            art_direction.validate(root, scene)
+            dialogue.sources(root, scene)
+        identity = digest(
+            [
+                {k: v for k, v in scene.items() if k != "responses"},
+                tree,
+                [recipes.BOOK[k] for k in recipes.keys(scene)],
+            ]
+        )[:20]
         templates["shot/" + sid] = (f"plans/shots/{sid}/{identity}", tree)
     results = {}
     for name, (base, shape) in templates.items():
@@ -226,5 +181,10 @@ def forms(root, *, create=False, only=None):
             require(path.is_file(), f"Run dependencies and have Astra complete {base}.json")
             value = read(root, base)
             check(shape, value, base)
+            if name.startswith("shot/"):
+                from .assembly import validate_placements
+
+                scene = by_id[name[5:]]
+                validate_placements(scene, value)
             results[name] = value
     return results

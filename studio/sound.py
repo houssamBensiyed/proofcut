@@ -100,6 +100,9 @@ def capture(root, f, start=0, end=None):
     # Auditioning a short cue should only decode takes within its time range.
     if end is None:
         end = round(f["target_seconds"] * RATE)
+    from . import dialogue, workflow
+
+    takes = []
     v = np.zeros(end - start, np.float32)
     for s in f["sections"]:
         a, b = frames(s["start"], s["end"])
@@ -116,9 +119,12 @@ def capture(root, f, start=0, end=None):
         )
         m = measure(sample)
         sample *= gain(-20 - m["typical_dbfs"])
+        takes.append((a, a + len(sample)))
         left, right = max(a, start), min(a + len(sample), end)
         if left < right:
             v[left - start : right - start] = sample[left - a : right - a]
+    if workflow.enabled(root):
+        dialogue.place(root, v, start, takes)
     return v
 
 

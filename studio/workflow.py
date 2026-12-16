@@ -1,6 +1,6 @@
 """Offline production queue. Codex delegates, Python checks files and orders work."""
 
-from . import dependencies, direction, plan, spotting
+from . import art_direction, assembly, dependencies, direction, plan, recipes, spotting
 from .plan import digest, local, read, require, save
 from .spotting import checksum
 
@@ -73,6 +73,14 @@ class Run:
     def task(self, name, role, action, needs, *, outputs=(), inputs=None, form=None, kind="work"):
         if any(n not in self.done for n in needs):
             return
+        if (inputs or {}).get("recipes"):
+            form = {
+                **(form or {}),
+                "execution": {
+                    r["technique"]: dict.fromkeys(r["implementation"], "")
+                    for r in inputs["recipes"]
+                },
+            }
         job = {
             "name": name,
             "role": role,
@@ -127,6 +135,9 @@ class Run:
                 "rechecks": {t: r[-1] for t in targets if (r := edits(self.root, t))},
             },
             form={
+                "checks": dict.fromkeys(reference.get("tests", {}), "")
+                if isinstance(reference, dict)
+                else {},
                 "reviewer": role,
                 "decision": "pending",
                 "item": "",
@@ -228,7 +239,7 @@ class Run:
         except (ValueError, KeyError, OSError, TypeError) as exc:
             self.external(
                 "scene_director",
-                "Choose timed techniques and alternatives. Run dependencies and fill every implementation field.",
+                "Choose techniques and alternatives. Specify visual_parts including exact generation prompts or edit references and preservation instructions. Run dependencies and fill every implementation field.",
                 reason=str(exc),
             )
             return
@@ -264,7 +275,8 @@ class Run:
         root = self.root
         scenes = read(root, "techniques")
         plans = dependencies.forms(root)
-        sections = {v["id"]: v for v in plan.film(root)["sections"]}
+        self.context = {k: {} for k in ("picture", "music", "sfx")}
+        sections = {s["id"]: s for s in plan.film(root)["sections"]}
         if "style" in plans:
             self.task(
                 "style",
@@ -274,13 +286,49 @@ class Run:
                 outputs=["style.json"],
                 inputs=plans["style"],
             )
-        for s in scenes:
-            self.visual(s, plans["shot/" + s["id"]], sections[s["section"]])
+        for scene in scenes:
+            self.visual(scene, plans["shot/" + scene["id"]], sections[scene["section"]])
 
     def visual(self, s, instructions, section):
         sid, mode = s["id"], s["mode"]
         base = "shots/" + sid
-        frames = round(s["end"] * 24) - round(s["start"] * 24)
+        frames = assembly.count(s)
+        host, inserts = recipes.layers(s)
+        keys = recipes.keys(s)
+        base_keys = [
+            k for k in keys if k not in inserts and recipes.BOOK[k]["route"] not in recipes.AUDIO
+        ]
+        for stage, routes in (
+            ("picture", {"speech", "story", "join"}),
+            ("music", {"music", "mix", "speech", "join", "story"}),
+            ("sfx", {"sfx", "mix", "speech"}),
+        ):
+            work = recipes.branches(
+                s, instructions, [k for k in keys if recipes.BOOK[k]["route"] in routes]
+            )
+            if work:
+                self.context[stage][sid] = work
+        art_keys = [k for k in base_keys if recipes.BOOK[k]["route"] == "art"]
+        base_keys = [k for k in base_keys if k not in art_keys]
+        images = art_direction.directed_images(self.root, s)
+        art = []
+        if images:
+            art = [sid + ".art"]
+            self.task(
+                art[0],
+                "frame_2d",
+                "Use artwork PROJECT --shot "
+                + sid
+                + ". Generate or edit exactly the sealed prompts. Reuse registered masters and complete every reference edit.",
+                [],
+                inputs={
+                    "shot": sid,
+                    "parts": images,
+                    "recipes": recipes.branches(s, instructions, art_keys),
+                },
+                outputs=["out/" + sid + ".layers.json"],
+                kind="art",
+            )
         common = {
             "shot": sid,
             "scene": s,
@@ -291,38 +339,53 @@ class Run:
                 for c in s["choices"]
             ],
         }
-        targets = []
+        base_art = art if any("placement" not in p and "layer" not in p for p in images) else []
+        targets = list(base_art)
 
-        def part(label, role, needs, suffixes, fields):
+        def part(label, role, needs, suffixes, fields, selected=()):
             name = sid + "." + label
             targets.append(name)
             self.task(
                 name,
                 role,
-                "Implement only the supplied instructions and corrections. Report any ambiguity.",
+                "Execute the directed steps in order. Keep supplied assets, cue frames and acceptance tests.",
                 needs,
                 outputs=[base + x for x in suffixes],
-                inputs={**common, "build": fields},
+                inputs={
+                    **common,
+                    "build": fields,
+                    "recipes": recipes.branches(s, instructions, selected),
+                },
             )
             return name
 
-        video = base + ".mp4"
         if mode == "3d":
             rig = instructions["cinematography"]
+            light_keys = [k for k in base_keys if recipes.BOOK[k]["route"] == "look"]
+            camera_keys = [k for k in base_keys if recipes.BOOK[k]["route"] == "camera"]
+            set_keys = [k for k in base_keys if recipes.BOOK[k]["route"] in recipes.LAYERS]
             build = part(
                 "set",
                 "motion_3d",
-                [],
+                base_art,
                 [".scene.json"],
-                {k: v for k, v in instructions.items() if k not in ("cinematography", "finish")},
+                {
+                    k: v
+                    for k, v in instructions.items()
+                    if k in ("subjects", "environment", "components")
+                },
+                set_keys,
             )
-            light = part("light", "lighting_3d", [build], [".lights.json"], rig["lighting"])
+            light = part(
+                "light", "lighting_3d", [build], [".lights.json"], rig["lighting"], light_keys
+            )
             camera = part(
                 "camera",
                 "camera_3d",
                 [build],
                 [".camera.json"],
                 {k: v for k, v in rig.items() if k != "lighting"},
+                camera_keys,
             )
             last = part(
                 "render",
@@ -330,32 +393,172 @@ class Run:
                 [light, camera],
                 [".mp4", ".render.json"],
                 instructions["finish"],
+                [k for k in base_keys if k not in light_keys + camera_keys + set_keys],
             )
         elif mode == "2d":
             targets.append("style")
+            static = [
+                k
+                for k in base_keys
+                if recipes.BOOK[k]["route"] in {"type", "layout", "look", "evidence", "source"}
+            ]
             frame = part(
                 "frame",
                 "frame_2d",
-                ["style"],
+                ["style", *base_art],
                 [".frame.json"],
-                {k: v for k, v in instructions.items() if k not in ("animation", "finish")},
+                {
+                    k: v
+                    for k, v in instructions.items()
+                    if k in ("subjects", "background", "components")
+                },
+                static,
             )
-            last = part("render", "motion_2d", [frame], [".motion.json", ".mp4"], instructions)
+            last = part(
+                "render",
+                "motion_2d",
+                [frame],
+                [".motion.json", ".mp4"],
+                {
+                    k: v
+                    for k, v in instructions.items()
+                    if k in ("animation", "finish", "components")
+                },
+                [k for k in base_keys if k not in static],
+            )
         else:
-            last = part("clip", "footage_assignator", [], [".mp4", ".json"], instructions)
+            last = part(
+                "clip",
+                "footage_assignator",
+                base_art,
+                [".mp4", ".json"],
+                {
+                    k: v
+                    for k, v in instructions.items()
+                    if k not in ("techniques", "assembly", "insert_builds")
+                },
+                base_keys,
+            )
         reviewer = {"3d": "motion_3d_reviewer", "2d": "motion_2d_reviewer"}.get(
             mode, "editorial_reviewer"
         )
+        base_work = recipes.branches(s, instructions, base_keys)
+        clip = base + ".mp4"
+        if assembly.combined(s):
+            if recipes.BOOK[host]["complex"]:
+                self.review(
+                    sid + ".base-review",
+                    reviewer,
+                    [last],
+                    list(targets),
+                    [clip],
+                    ranges([s]),
+                    video=True,
+                    audio=recipes.BOOK[host]["route"] == "interview",
+                    reference={"stage": "base", "scene": sid, "tests": recipes.tests(base_work)},
+                )
+                last = sid + ".base-review"
+            needs = [last]
+            if art and not base_art:
+                targets.extend(art)
+            if any("placement" in p for p in images):
+                needs.extend(art)
+            for layer in assembly.layers(s, instructions):
+                job, approval = self.insert(s, instructions, layer, art)
+                needs.append(approval)
+                targets.append(job)
+            last = sid + ".assemble"
+            targets.append(last)
+            self.task(
+                last,
+                "finishing_editor",
+                f"Run assemble PROJECT {sid} using the approved components. Preserve all timings and positions.",
+                needs,
+                inputs={
+                    "shot": sid,
+                    "scene": s,
+                    "plan": {"assembly": instructions.get("assembly", {})},
+                    "finish": instructions["finish"],
+                },
+                outputs=[assembly.shot_file(s), base + ".assembly.json"],
+                kind="assembly",
+            )
+            clip = assembly.shot_file(s)
         self.review(
             sid + ".review",
             reviewer,
             [last],
             targets,
-            [video],
+            [clip],
             ranges([s]),
             video=True,
-            reference={"scene": sid, "test": s["acceptance"], "proof": instructions["finish"]},
+            audio=not assembly.combined(s) and recipes.BOOK[host]["route"] == "interview",
+            reference={
+                "scene": sid,
+                "test": s["acceptance"],
+                "proof": instructions["finish"],
+                "tests": recipes.tests(
+                    base_work + recipes.branches(s, instructions, art_keys + inserts)
+                ),
+            },
         )
+
+    def insert(self, scene, plan, layer, art):
+        sid = scene["id"]
+        key = layer["key"]
+        spec = recipes.BOOK[key]
+        route = spec["route"]
+        name = sid + "." + layer["id"]
+        role, reviewer = {
+            "motion": ("motion_2d", "motion_2d_reviewer"),
+            "spatial": ("motion_3d", "motion_3d_reviewer"),
+        }.get(route, ("footage_assignator", "editorial_reviewer"))
+        work = recipes.branch(scene, plan, key)
+        frames = layer["end_frame"] - layer["first_frame"]
+        data = {
+            "build": plan["insert_builds"][recipes.label(key)],
+            "shot": sid,
+            "layer": layer["id"],
+            "frames": frames,
+            "recipes": [work],
+            "key": list(key),
+            "source": scene["source_plan"],
+        }
+        outputs = [layer["file"]]
+        if route in ("motion", "spatial"):
+            data["virtual"] = assembly.virtual(scene, layer)
+            base = "shots/" + layer["id"]
+            outputs.extend(
+                [
+                    base + ".render.json",
+                    base + (".motion.json" if route == "motion" else ".scene.json"),
+                ]
+            )
+            if route == "spatial":
+                outputs.extend([base + ".lights.json", base + ".camera.json"])
+            action = "Build the directed cinema insert and run render PROJECT " + layer["id"] + "."
+        else:
+            action = "Prepare the directed source range at 24 fps. Keep original speech for interview material."
+            outputs.append("shots/" + layer["id"] + ".json")
+        parts = [p for p in art_direction.images(scene) if p.get("layer") == list(key)]
+        image_task = art if parts else []
+        data["parts"] = [p["id"] for p in parts]
+        self.task(name, role, action, image_task, inputs=data, outputs=outputs, kind="insert")
+        if not spec["complex"]:
+            return name, name
+        start = (round(24 * scene["start"]) + layer["first_frame"]) / 24
+        self.review(
+            name + ".review",
+            reviewer,
+            [name],
+            [name, *image_task],
+            [layer["file"]],
+            {sid: [start, start + frames / 24]},
+            video=True,
+            audio=route == "interview",
+            reference={"stage": "insert", "tests": recipes.tests([work])},
+        )
+        return name, name + ".review"
 
     def audio(self, kind, through):
         root = self.root
@@ -372,7 +575,11 @@ class Run:
             director,
             "Watch and hear the entire input. Fill the screening form, supply timed draft cues with search terms and instructions for OpenGameArt comparisons.",
             [upstream],
-            inputs={"movie": source, "viewing": "viewing/" + kind + ".json"},
+            inputs={
+                "movie": source,
+                "viewing": "viewing/" + kind + ".json",
+                "direction": self.context[kind],
+            },
             form={"watched": False, "heard": False, "instructions": "", "cues": []},
             kind="spot",
         )
@@ -428,7 +635,7 @@ class Run:
             + ("preview" if music else "effects")
             + " PROJECT. Keep the approved cue sheet unchanged.",
             [select if active else start],
-            inputs={"sheet": kind + ".json"},
+            inputs={"sheet": kind + ".json", "recipes": self.timed_recipes(kind)},
             outputs=[
                 output,
                 "locks/" + kind + ".json",
@@ -445,8 +652,15 @@ class Run:
             ranges(read(root, "techniques")),
             video=True,
             audio=True,
-            reference=kind + ".json",
+            reference={"sheet": kind + ".json", "tests": recipes.tests(self.timed_recipes(kind))},
         )
+
+    def timed_recipes(self, stage):
+        return [
+            {**r, "technique": sid + " / " + r["technique"]}
+            for sid, rows in self.context[stage].items()
+            for r in rows
+        ]
 
     def run(self, through=None):
         self.preproduction(through)
@@ -463,7 +677,11 @@ class Run:
             "finishing_editor",
             "Assemble shots.json in order from the reviewed clips and run picture PROJECT.",
             [s["id"] + ".review" for s in read(self.root, "techniques")],
-            inputs=read(self.root, "locks/techniques"),
+            inputs={
+                "seal": read(self.root, "locks/techniques"),
+                "recipes": self.timed_recipes("picture"),
+                "clips": {s["id"]: assembly.shot_file(s) for s in read(self.root, "techniques")},
+            },
             outputs=["shots.json", "out/Picture.mp4", "viewing/music.json"],
         )
         if self.ready:
@@ -634,10 +852,18 @@ def return_task(root, target, request_id):
     }
     options = allowed.get(issue["worker"], [])
     shots = {s["id"] for s in read(root, "techniques") if plan.intersects(s, issue)}
-    require(
-        target in options or any(target == sid + "." + key for sid in shots for key in options),
-        "Return the correction to its assigned worker and shot",
-    )
+    if issue.get("image_edit"):
+        require(
+            target in {sid + ".art" for sid in shots}, "Return the edit to the affected artwork job"
+        )
+        art_direction.bind_correction(root, target, issue)
+    elif issue.get("component"):
+        require(target == issue["component"], "Return the correction to the displayed component")
+    else:
+        require(
+            target in options or any(target == sid + "." + key for sid in shots for key in options),
+            "Return the correction to its assigned worker and shot",
+        )
     change(root, target, issue)
 
 
@@ -766,6 +992,7 @@ def evaluate(root, job, answer):
     data = job["inputs"]
     require(answer["reviewer"] == job["role"], "Wrong reviewer for this assignment")
     playback(answer, data["video"], data["audio"])
+    dependencies.check(job["form"]["checks"], answer["checks"], "Playback evidence")
     require(answer["items"].keys() == data["ranges"].keys(), "Cover every assigned item")
     notes = set()
     for key, (a, b) in data["ranges"].items():
@@ -776,7 +1003,7 @@ def evaluate(root, job, answer):
     require(len(notes) == len(data["ranges"]), "Give distinct observations for each item")
     if answer["decision"] == "approve":
         require(
-            not any(answer.get(k) for k in ("fix", "target", "retest", "cues")),
+            not any(answer.get(k) for k in ("fix", "target", "retest", "cues", "image_edit")),
             "Resolve outstanding corrections before approval",
         )
         for previous in data["rechecks"].values():
@@ -797,6 +1024,10 @@ def evaluate(root, job, answer):
     target = answer["target"]
     require(target in data["targets"], "Route the repair to an assigned dependency")
     direction.details(answer, target, "fix", "retest")
+    if target.endswith(".art"):
+        art_direction.bind_correction(root, target, answer)
+    else:
+        require(not answer.get("image_edit"), "Send image corrections to the listed .art task")
     if target in ("music.implement", "sfx.implement"):
         kind = target.split(".")[0]
         old = read(root, kind)
@@ -824,10 +1055,44 @@ def complete(root, task):
         isinstance(answer, dict) and job["form"].keys() <= answer.keys(),
         "Complete the generated answer form",
     )
+    if "execution" in job["form"]:
+        dependencies.check(job["form"]["execution"], answer["execution"], "Execution evidence")
     category = job["kind"]
     name = job["name"]
     outputs = list(job["outputs"])
-    if category == "review":
+    if category == "art":
+        from . import assets
+
+        sid = job["inputs"]["shot"]
+        index = assets.layer_index(root, sid)
+        require(
+            read(root, "out/" + sid + ".layers") == {"ready": True, "layers": index},
+            "Run artwork to register the exact layers",
+        )
+        for item in index.values():
+            outputs.extend([item["file"], item["file"][:-4] + ".json"])
+    elif category == "insert":
+        data = job["inputs"]
+        scene = next(s for s in read(root, "techniques") if s["id"] == data["shot"])
+        playable(
+            local(root, outputs[0]),
+            audio=data["recipes"][0]["route"] == "interview",
+            frames=data["frames"],
+        )
+        if "virtual" in data:
+            from .cinema.engine import signature
+            from .three import fresh
+
+            require(
+                fresh(root, data["layer"], signature(root, data["virtual"])),
+                "Stale component render",
+            )
+            art_direction.check_bindings(root, scene, data["key"], data["layer"])
+    elif category == "assembly":
+        data = job["inputs"]
+        assembly.verify(root, data["scene"], data["plan"])
+        playable(local(root, outputs[0]), audio=False, frames=assembly.count(data["scene"]))
+    elif category == "review":
         evaluate(root, job, answer)
     elif category == "recovery":
         direction.details(answer, name, "fix", "retest")
@@ -891,7 +1156,12 @@ def complete(root, task):
 
         scene = data["scene"]
         shot = {"file": "shots/" + data["shot"] + ".mp4", "offset": 0}
-        playable(root / shot["file"], audio=False, frames=data["frames"])
+        art_direction.check_bindings(root, scene)
+        playable(
+            root / shot["file"],
+            audio=recipes.BOOK[recipes.layers(scene)[0]]["route"] == "interview",
+            frames=data["frames"],
+        )
         if scene["mode"] == "3d":
             three.verify(root, scene, shot)
         elif scene["mode"] == "2d":

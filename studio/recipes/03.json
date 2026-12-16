@@ -1,0 +1,414 @@
+{
+  "Ken Burns effect": {
+    "route": "motion",
+    "complex": false,
+    "dependencies": {
+      "Still": [
+        "source dimensions",
+        "safe enlargement"
+      ],
+      "Framing": [
+        "opening crop",
+        "closing crop"
+      ],
+      "Timing": [
+        "attention cue",
+        "ease and hold"
+      ]
+    },
+    "steps": [
+      "Check usable resolution",
+      "Interpolate between approved crops",
+      "Settle on the named detail"
+    ],
+    "check": "Does the motion guide attention without losing image context?",
+    "repair": "Reposition the closing crop"
+  },
+  "2.5D parallax": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Plate": [
+        "Original scan",
+        "approved crop",
+        "edge limits"
+      ],
+      "Planes": [
+        "Foreground mask",
+        "background repair",
+        "overlap"
+      ],
+      "Motion": [
+        "Layer offsets",
+        "relative speeds",
+        "final hold"
+      ]
+    },
+    "steps": [
+      "Separate the planes",
+      "Fill only the exposed gaps",
+      "Animate layer offsets and inspect edges"
+    ],
+    "check": "Do newly revealed areas stay plausible without fabricating evidence?",
+    "repair": "Exposed seam → repair the matte and recompose."
+  },
+  "Image-to-video": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Reference": [
+        "approved still",
+        "preserved identity"
+      ],
+      "Action": [
+        "allowed motion",
+        "protected regions"
+      ],
+      "Duration": [
+        "opening pose",
+        "final pose"
+      ]
+    },
+    "steps": [
+      "Register the source image",
+      "Apply only the specified motion",
+      "Inspect contours and identity over time"
+    ],
+    "check": "Does the moving result preserve the reference subject?",
+    "repair": "Edit the source or restrict motion"
+  },
+  "Depth-based animation": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Depth": [
+        "depth map",
+        "scale calibration"
+      ],
+      "Occlusion": [
+        "edge masks",
+        "hidden background"
+      ],
+      "Move": [
+        "displacement limits",
+        "focus region"
+      ]
+    },
+    "steps": [
+      "Align depth to the image",
+      "Protect discontinuities",
+      "Animate depth offsets and check reveals"
+    ],
+    "check": "Do foreground contours remain intact during movement?",
+    "repair": "Refine depth boundaries"
+  },
+  "Animated portraits": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Portrait": [
+        "approved likeness",
+        "source attribution"
+      ],
+      "Motion": [
+        "permitted gestures",
+        "stationary landmarks"
+      ],
+      "Integrity": [
+        "illustration label",
+        "speech exclusions"
+      ]
+    },
+    "steps": [
+      "Anchor facial landmarks",
+      "Apply only approved portrait motion",
+      "Check the label through the hold"
+    ],
+    "check": "Could the movement falsely imply speech or testimony?",
+    "repair": "Remove the unsupported gesture"
+  },
+  "Illustration animation": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Master": [
+        "image prompt",
+        "style reference"
+      ],
+      "Parts": [
+        "edit prompts",
+        "pivots",
+        "hidden seams"
+      ],
+      "Poses": [
+        "keyframes",
+        "overlap timing"
+      ]
+    },
+    "steps": [
+      "Generate or edit the master",
+      "Extract registered layers with reference edits",
+      "Animate joints and inspect extremes"
+    ],
+    "check": "Do separate parts preserve the original proportions and attachment points?",
+    "repair": "Re-edit the affected layer"
+  },
+  "3D animation": {
+    "route": "spatial",
+    "complex": true,
+    "dependencies": {
+      "Rig": [
+        "joint hierarchy",
+        "rest pose"
+      ],
+      "Dynamics": [
+        "mass cues",
+        "contact constraints"
+      ],
+      "Timing": [
+        "motion arcs",
+        "settling frames"
+      ]
+    },
+    "steps": [
+      "Verify the rest pose",
+      "Key constrained movement",
+      "Inspect contacts from the shot camera"
+    ],
+    "check": "Are weight and contact believable throughout the move?",
+    "repair": "Rekey the slipping joint"
+  },
+  "3D reconstruction": {
+    "route": "spatial",
+    "complex": true,
+    "dependencies": {
+      "Subjects and set": [
+        "Measured geometry",
+        "period materials",
+        "contacts and blocking"
+      ],
+      "Lighting": [
+        "Light positions",
+        "intensity",
+        "falloff",
+        "contact shadows"
+      ],
+      "Camera and focus": [
+        "Path",
+        "field of view",
+        "clipping",
+        "depth of field and focus marks"
+      ]
+    },
+    "steps": [
+      "Build the set and timed action",
+      "Implement light and camera in parallel",
+      "Integrate and render with disclosure"
+    ],
+    "check": "Does the reveal follow real occlusion and preserve the intended depth cues?",
+    "repair": "Focus error → rerun camera and render, retaining the light rig."
+  },
+  "Particle animation": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Emitter": [
+        "origin",
+        "rate",
+        "seed"
+      ],
+      "Behavior": [
+        "lifetime",
+        "velocity",
+        "forces"
+      ],
+      "Composition": [
+        "density cap",
+        "protected text"
+      ]
+    },
+    "steps": [
+      "Initialize the directed emitter",
+      "Simulate deterministic trajectories",
+      "Composite behind protected elements"
+    ],
+    "check": "Do particles follow the intended flow without obscuring evidence?",
+    "repair": "Correct the emitter or density envelope"
+  },
+  "Shape animation": {
+    "route": "motion",
+    "complex": false,
+    "dependencies": {
+      "Primitives": [
+        "meaning",
+        "bounds",
+        "anchors"
+      ],
+      "Transform": [
+        "state endpoints",
+        "easing"
+      ],
+      "Readability": [
+        "stroke width",
+        "minimum separation"
+      ]
+    },
+    "steps": [
+      "Register the semantic shapes",
+      "Interpolate the intended properties",
+      "Check intermediate crossings"
+    ],
+    "check": "Do the shapes retain distinct meanings while moving?",
+    "repair": "Separate intersecting trajectories"
+  },
+  "Masking animation": {
+    "route": "layout",
+    "complex": false,
+    "dependencies": {
+      "Matte": [
+        "path",
+        "edge softness"
+      ],
+      "Target": [
+        "protected area",
+        "reveal region"
+      ],
+      "Timing": [
+        "progress keys",
+        "hold"
+      ]
+    },
+    "steps": [
+      "Draw the directed reveal boundary",
+      "Bind it to the target layer",
+      "Scrub the edges through the reveal"
+    ],
+    "check": "Is the hidden information concealed until its cue?",
+    "repair": "Repair the leaking mask"
+  },
+  "Silhouette animation": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Profile": [
+        "reference cutout",
+        "negative spaces"
+      ],
+      "Rig": [
+        "joint positions",
+        "overlap masks"
+      ],
+      "Performance": [
+        "key poses",
+        "readable pauses"
+      ]
+    },
+    "steps": [
+      "Edit the reference into silhouettes",
+      "Register joints to the original canvas",
+      "Play poses against the intended background"
+    ],
+    "check": "Can the gesture be identified from the outer contour?",
+    "repair": "Re-edit the merged silhouette"
+  },
+  "Stop motion": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Frames": [
+        "ordered stills",
+        "pose spacing"
+      ],
+      "Registration": [
+        "fixed points",
+        "exposure range"
+      ],
+      "Timing": [
+        "frames per pose",
+        "deliberate holds"
+      ]
+    },
+    "steps": [
+      "Register the image sequence",
+      "Assign exposures to poses",
+      "Inspect cadence and unwanted flicker"
+    ],
+    "check": "Are intentional pose changes distinct from accidental jitter?",
+    "repair": "Re-register the affected stills"
+  },
+  "Morphing": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Endpoints": [
+        "source silhouette",
+        "target silhouette"
+      ],
+      "Correspondence": [
+        "landmarks",
+        "winding direction"
+      ],
+      "Interpolation": [
+        "shape keys",
+        "protected areas"
+      ]
+    },
+    "steps": [
+      "Pair matching landmarks",
+      "Interpolate corresponding contours",
+      "Inspect intermediate topology"
+    ],
+    "check": "Do contours transform without folds or inverted features?",
+    "repair": "Reassign crossing landmark pairs"
+  },
+  "Photo restoration": {
+    "route": "evidence",
+    "complex": true,
+    "dependencies": {
+      "Original": [
+        "scan identifier",
+        "damage inventory"
+      ],
+      "Repair": [
+        "mask coordinates",
+        "permitted edits"
+      ],
+      "Fidelity": [
+        "untouched regions",
+        "comparison plate"
+      ]
+    },
+    "steps": [
+      "Preserve the raw scan",
+      "Repair approved defects on a copy",
+      "Compare texture and factual details"
+    ],
+    "check": "Does repair change any historically meaningful detail?",
+    "repair": "Revert the disputed repair"
+  },
+  "Footage restoration": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Transfer": [
+        "frame sequence",
+        "damage intervals"
+      ],
+      "Stability": [
+        "tracking anchors",
+        "flicker baseline"
+      ],
+      "Treatment": [
+        "temporal repair limits",
+        "source disclosure"
+      ]
+    },
+    "steps": [
+      "Identify affected frames",
+      "Stabilize against static references",
+      "Check restored motion against original frames"
+    ],
+    "check": "Is genuine movement preserved across repairs?",
+    "repair": "Restore the original moving region"
+  }
+}

@@ -1,0 +1,731 @@
+{
+  "Opening hook": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Promise": [
+        "Verified puzzle",
+        "stakes",
+        "first spoken line"
+      ],
+      "Anchor": [
+        "Visual clue",
+        "withheld detail",
+        "opening phrase"
+      ],
+      "Payoff": [
+        "Answer scene",
+        "supporting evidence",
+        "resolution time"
+      ]
+    },
+    "steps": [
+      "Astra writes the hook and identifies its payoff",
+      "Terra times the approved opening",
+      "Assemble the opening and compare it with the answer"
+    ],
+    "check": "Does the film actually deliver the promise made in the opening?",
+    "repair": "Overstatement → return the lines to Astra for rewriting."
+  },
+  "Cold open": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Moment": [
+        "source event",
+        "unexplained action"
+      ],
+      "Context": [
+        "withheld detail",
+        "disclosure deadline"
+      ],
+      "Return": [
+        "title break",
+        "chronology reset"
+      ]
+    },
+    "steps": [
+      "Start on the approved action",
+      "Carry its unresolved consequence",
+      "Restore time and place after the title"
+    ],
+    "check": "Does the opening remain honest when context returns?",
+    "repair": "Restore the essential opening qualification"
+  },
+  "Establishing scene": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Orientation": [
+        "place",
+        "period",
+        "scale"
+      ],
+      "Anchor": [
+        "recognizable detail",
+        "geographic reference"
+      ],
+      "Bridge": [
+        "first character",
+        "entry direction"
+      ]
+    },
+    "steps": [
+      "Reveal the location",
+      "Introduce the period cue",
+      "Connect the wide context to the first action"
+    ],
+    "check": "Can viewers place the first action in time and space?",
+    "repair": "Lengthen the orienting beat"
+  },
+  "Character introduction": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Identity": [
+        "name",
+        "relationship"
+      ],
+      "Motivation": [
+        "documented goal",
+        "obstacle"
+      ],
+      "Stakes": [
+        "first choice",
+        "consequence"
+      ]
+    },
+    "steps": [
+      "Identify the person through action",
+      "Establish the documented goal",
+      "Link their choice to the central question"
+    ],
+    "check": "Is the person’s relevance clear without invented motive?",
+    "repair": "Return unsupported motivation to the writer"
+  },
+  "Background explanation": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Gap": [
+        "assumed knowledge",
+        "missing fact"
+      ],
+      "Context": [
+        "source",
+        "minimum terminology"
+      ],
+      "Return": [
+        "current question",
+        "linking phrase"
+      ]
+    },
+    "steps": [
+      "Identify the knowledge gap",
+      "Present the minimum context",
+      "Reconnect to the present question"
+    ],
+    "check": "Can viewers follow the next claim without extra background?",
+    "repair": "Restore the prerequisite fact"
+  },
+  "Exposition": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Concepts": [
+        "defined terms",
+        "order of introduction"
+      ],
+      "Support": [
+        "example",
+        "visual referent"
+      ],
+      "Pace": [
+        "phrase breaks",
+        "comprehension pause"
+      ]
+    },
+    "steps": [
+      "Introduce one term at a time",
+      "Pair each term with an example",
+      "Pause before applying the concept"
+    ],
+    "check": "Does the example arrive before the term is reused?",
+    "repair": "Separate competing definitions"
+  },
+  "Historical context": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Period": [
+        "dated conditions",
+        "contemporary sources"
+      ],
+      "Perspective": [
+        "knowledge then",
+        "later discoveries"
+      ],
+      "Link": [
+        "turning event",
+        "causal limits"
+      ]
+    },
+    "steps": [
+      "Establish the period",
+      "Separate contemporary evidence from hindsight",
+      "Connect conditions to the event"
+    ],
+    "check": "Are later discoveries incorrectly attributed to historical actors?",
+    "repair": "Move hindsight to its proper date"
+  },
+  "Open loops": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Setup": [
+        "question ID",
+        "opening time"
+      ],
+      "Deferral": [
+        "intermediate clue",
+        "reminder cue"
+      ],
+      "Closure": [
+        "payoff ID",
+        "answer evidence"
+      ]
+    },
+    "steps": [
+      "Register the question",
+      "Preserve a meaningful intermediate clue",
+      "Close it at the designated answer"
+    ],
+    "check": "Does each promised answer have a visible payoff?",
+    "repair": "Reconnect the unanswered setup"
+  },
+  "Mystery introduction": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Anomaly": [
+        "known baseline",
+        "verified departure"
+      ],
+      "Clue": [
+        "visible detail",
+        "source reliability"
+      ],
+      "Question": [
+        "possible explanations",
+        "scope boundary"
+      ]
+    },
+    "steps": [
+      "Show the expected state",
+      "Present the anomaly",
+      "Frame the question without implying a culprit"
+    ],
+    "check": "Is the puzzle grounded in an actual discrepancy?",
+    "repair": "Restore the baseline comparison"
+  },
+  "Unanswered questions": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Evidence gap": [
+        "precise gap",
+        "known facts"
+      ],
+      "Limits": [
+        "missing record",
+        "conflicting accounts"
+      ],
+      "Closure": [
+        "next evidence",
+        "uncertainty wording"
+      ]
+    },
+    "steps": [
+      "State what is established",
+      "Identify the remaining gap",
+      "Preserve uncertainty through the cut"
+    ],
+    "check": "Does imagery accidentally imply a settled answer?",
+    "repair": "Remove the unsupported visual conclusion"
+  },
+  "Foreshadowing": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Setup": [
+        "earlier detail",
+        "source context"
+      ],
+      "Echo": [
+        "recognition cue",
+        "repeat interval"
+      ],
+      "Payoff": [
+        "later significance",
+        "evidence link"
+      ]
+    },
+    "steps": [
+      "Introduce the documented detail",
+      "Repeat its identifying cue",
+      "Reveal its significance at the payoff"
+    ],
+    "check": "Was the clue visible before the later explanation?",
+    "repair": "Strengthen the earlier visual anchor"
+  },
+  "Suspense building": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Stakes": [
+        "documented risk",
+        "affected people"
+      ],
+      "Time": [
+        "real deadline",
+        "elapsed interval"
+      ],
+      "Release": [
+        "resolution beat",
+        "pacing limits"
+      ]
+    },
+    "steps": [
+      "Establish the stakes",
+      "Preserve the real sequence of constraints",
+      "Release tension on the outcome"
+    ],
+    "check": "Does pacing create a deadline absent from the record?",
+    "repair": "Restore the recorded timing"
+  },
+  "Gradual revelation": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Sequence": [
+        "ordered clues",
+        "prerequisites"
+      ],
+      "Concealment": [
+        "remaining detail",
+        "earliest reveal"
+      ],
+      "Recognition": [
+        "threshold clue",
+        "final hold"
+      ]
+    },
+    "steps": [
+      "Show the first supported clue",
+      "Add evidence in dependency order",
+      "Hold the final connection for recognition"
+    ],
+    "check": "Does any early frame spoil the later evidence?",
+    "repair": "Delay the premature detail"
+  },
+  "Flashback": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Present": [
+        "departure cue",
+        "current date"
+      ],
+      "Past": [
+        "target period",
+        "archival anchor"
+      ],
+      "Return": [
+        "shared motif",
+        "reentry date"
+      ]
+    },
+    "steps": [
+      "Mark the departure from present",
+      "Establish the earlier time",
+      "Return through the matching cue"
+    ],
+    "check": "Is the time shift clear in both directions?",
+    "repair": "Restore the return date"
+  },
+  "Flash-forward": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Origin": [
+        "current point",
+        "unresolved event"
+      ],
+      "Future": [
+        "verified outcome",
+        "time offset"
+      ],
+      "Return": [
+        "withheld context",
+        "resumption marker"
+      ]
+    },
+    "steps": [
+      "Anchor the current moment",
+      "Preview the later event with a date",
+      "Resume the original timeline"
+    ],
+    "check": "Could a future consequence be mistaken for present knowledge?",
+    "repair": "Clarify the future marker"
+  },
+  "Chronological progression": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Events": [
+        "verified timestamps",
+        "time zones"
+      ],
+      "Intervals": [
+        "elapsed durations",
+        "missing periods"
+      ],
+      "Continuity": [
+        "cause limits",
+        "date markers"
+      ]
+    },
+    "steps": [
+      "Normalize timestamps",
+      "Order the events",
+      "Mark gaps and simultaneous developments"
+    ],
+    "check": "Does ordering imply a causal link unsupported by evidence?",
+    "repair": "Separate sequence from causation"
+  },
+  "Emotional montage": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Feeling": [
+        "opening state",
+        "turning moment"
+      ],
+      "Evidence": [
+        "subject context",
+        "chronological limits"
+      ],
+      "Cadence": [
+        "beat lengths",
+        "last pause"
+      ]
+    },
+    "steps": [
+      "Establish the human stakes",
+      "Sequence verified moments by emotional turn",
+      "Land on the documented consequence"
+    ],
+    "check": "Is the emotional progression faithful to the people shown?",
+    "repair": "Remove the misattributed reaction"
+  },
+  "Visual metaphor": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Idea": [
+        "abstract claim",
+        "essential relation"
+      ],
+      "Mapping": [
+        "shared property",
+        "limits"
+      ],
+      "Exit": [
+        "return phrase",
+        "literal evidence"
+      ]
+    },
+    "steps": [
+      "State the underlying question",
+      "Pair it with the mapped visual action",
+      "Return to the literal evidence"
+    ],
+    "check": "Does the metaphor imply a mechanism the evidence excludes?",
+    "repair": "Shorten the analogy"
+  },
+  "Symbolism": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Motif": [
+        "documented object",
+        "cultural meaning"
+      ],
+      "Use": [
+        "first association",
+        "later variation"
+      ],
+      "Resolution": [
+        "last appearance",
+        "interpretive limits"
+      ]
+    },
+    "steps": [
+      "Introduce the object in context",
+      "Repeat it at the relevant change",
+      "Resolve its association at the end"
+    ],
+    "check": "Is a symbolic association being presented as historical intent?",
+    "repair": "Qualify the interpretation"
+  },
+  "Contrast": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Pair": [
+        "shared premise",
+        "differing outcome"
+      ],
+      "Fairness": [
+        "matching period",
+        "comparable conditions"
+      ],
+      "Turn": [
+        "pivot sentence",
+        "read time"
+      ]
+    },
+    "steps": [
+      "Establish the common premise",
+      "Show the different outcomes",
+      "Identify the relevant difference"
+    ],
+    "check": "Does unequal context distort the comparison?",
+    "repair": "Restore the missing shared condition"
+  },
+  "Dramatic reveal": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Expectation": [
+        "prior belief",
+        "evidence ceiling"
+      ],
+      "Trigger": [
+        "decisive fact",
+        "spoken cue"
+      ],
+      "Aftermath": [
+        "reaction interval",
+        "consequence"
+      ]
+    },
+    "steps": [
+      "Establish the prior expectation",
+      "Reveal the verified fact on cue",
+      "Allow time for the consequence"
+    ],
+    "check": "Is the reveal legible before its consequence begins?",
+    "repair": "Extend the recognition interval"
+  },
+  "Discovery": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Search": [
+        "research question",
+        "method"
+      ],
+      "Finding": [
+        "primary source",
+        "discovery date"
+      ],
+      "Implication": [
+        "changed understanding",
+        "remaining limits"
+      ]
+    },
+    "steps": [
+      "Show how the source was found",
+      "Expose the decisive detail",
+      "Update the interpretation within its limits"
+    ],
+    "check": "Can the viewer trace the discovery to its source?",
+    "repair": "Reinstate the missing source step"
+  },
+  "Plot twist": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Premise": [
+        "earlier explanation",
+        "known limitations"
+      ],
+      "Contradiction": [
+        "new evidence",
+        "timing"
+      ],
+      "Revision": [
+        "revised explanation",
+        "earlier clue"
+      ]
+    },
+    "steps": [
+      "Recall the previous explanation",
+      "Present the contradicting evidence",
+      "Revisit the earlier clue in context"
+    ],
+    "check": "Was essential information unfairly withheld to manufacture the reversal?",
+    "repair": "Restore the earlier qualification"
+  },
+  "Silent scene": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Pause": [
+        "last spoken word",
+        "next phrase"
+      ],
+      "Image": [
+        "observable action",
+        "reading need"
+      ],
+      "Sound": [
+        "narration gap",
+        "permitted ambience"
+      ]
+    },
+    "steps": [
+      "Check the actual gap in speech",
+      "Hold the approved action",
+      "Bring narration back at the marked boundary"
+    ],
+    "check": "Does the pause preserve every spoken word and its intended room tone?",
+    "repair": "Retarget the pause to a real speech gap"
+  },
+  "Reflective scene": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Prompt": [
+        "preceding event",
+        "question"
+      ],
+      "Image": [
+        "contemplative detail",
+        "hold length"
+      ],
+      "Return": [
+        "next thought",
+        "breath point"
+      ]
+    },
+    "steps": [
+      "End the previous action",
+      "Let the selected detail settle",
+      "Resume on the next thought"
+    ],
+    "check": "Is there enough time to absorb the prior event?",
+    "repair": "Lengthen the settled image"
+  },
+  "Emotional resolution": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Arc": [
+        "opening stakes",
+        "final outcome"
+      ],
+      "Callback": [
+        "person or object",
+        "evidence of change"
+      ],
+      "Release": [
+        "final reaction",
+        "tail duration"
+      ]
+    },
+    "steps": [
+      "Recall the stakes",
+      "Show the supported outcome",
+      "Let the reaction finish before moving on"
+    ],
+    "check": "Is the ending emotionally earned without overstating closure?",
+    "repair": "Restore the unresolved element"
+  },
+  "Recap": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Claims": [
+        "earlier IDs",
+        "verified wording"
+      ],
+      "Recall": [
+        "recognizable images",
+        "sequence"
+      ],
+      "Compression": [
+        "time budget",
+        "remaining question"
+      ]
+    },
+    "steps": [
+      "Match claims to established evidence",
+      "Reuse their identifying visuals",
+      "Connect them to the remaining question"
+    ],
+    "check": "Does the recap introduce any unverified new information?",
+    "repair": "Remove the unsupported addition"
+  },
+  "Closing statement": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Promise": [
+        "opening question",
+        "answer scope"
+      ],
+      "Support": [
+        "last finding",
+        "remaining caveat"
+      ],
+      "Ending": [
+        "last words",
+        "terminal image"
+      ]
+    },
+    "steps": [
+      "Return to the original question",
+      "State the supported answer",
+      "Hold the final image after the last word"
+    ],
+    "check": "Does the closing answer match the opening promise?",
+    "repair": "Return overstated wording to Astra"
+  },
+  "Final question": {
+    "route": "story",
+    "complex": false,
+    "dependencies": {
+      "Boundary": [
+        "answered issue",
+        "remaining uncertainty"
+      ],
+      "Prompt": [
+        "open question",
+        "evidence needed"
+      ],
+      "Exit": [
+        "final punctuation",
+        "reflection time"
+      ]
+    },
+    "steps": [
+      "Confirm the resolved issue",
+      "Raise the specific remaining uncertainty",
+      "Leave a clean pause before credits"
+    ],
+    "check": "Is the question genuinely unresolved without insinuation?",
+    "repair": "Narrow the question to documented uncertainty"
+  }
+}

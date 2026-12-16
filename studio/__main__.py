@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import assets, dependencies, direction, opengameart, plan, routing, workflow
+from . import assets, dependencies, direction, opengameart, plan, recipes, routing, workflow
 
 
 def init(root, args):
@@ -46,6 +46,7 @@ def main():
     pyramid.add_argument("--choice", action="append", nargs=2, metavar=("CODE", "TECHNIQUE"))
     sub.add_parser("routes", help="Validate and list the model and effort for each Codex role")
     for cmd, helptext in {
+        "assemble": "Composite the approved visual components of one scene",
         "enable": "Start reviewed production in an existing project",
         "dependencies": "Prepare the director's implementation forms for selected scenes",
         "next": "Print ready assignments in dependency order",
@@ -78,6 +79,8 @@ def main():
     }.items():
         p = sub.add_parser(cmd, help=helptext)
         p.add_argument("project", type=Path)
+        if cmd == "assemble":
+            p.add_argument("shot")
         if cmd in ("render", "reel"):
             if cmd == "render":
                 p.add_argument("shot")
@@ -152,13 +155,24 @@ def main():
                                 {"mode": args.mode, "choices": selected}
                             ),
                             "optional": dependencies.OPTIONS[args.mode],
+                            "workflows": {
+                                recipes.label(k): recipes.BOOK[k]
+                                for k in recipes.keys({"choices": selected})
+                            },
                         },
                         indent=2,
                     )
                 )
             else:
-                plan.require(not args.choice, "Choose --mode to inspect dependencies")
-                direction.describe()
+                if args.choice:
+                    print(
+                        json.dumps(
+                            {recipes.label(tuple(k)): recipes.BOOK[tuple(k)] for k in args.choice},
+                            indent=2,
+                        )
+                    )
+                else:
+                    direction.describe()
             return
         if args.cmd in ("audition", "inspect", "mix"):
             from . import sound
@@ -175,6 +189,10 @@ def main():
             return
         root = args.project.resolve()
         match args.cmd:
+            case "assemble":
+                from .assembly import assemble
+
+                assemble(root, args.shot)
             case "render" | "reel":
                 from .cinema.engine import production, reel
 

@@ -52,6 +52,7 @@ The scene director works from the actual narration and evidence before either so
 ```sh
 python -m studio pyramid
 python -m studio check "$P" --through techniques
+# Astra declares visual_parts on every row as described in docs/pyramid.md.
 python -m studio dependencies "$P"
 # Astra completes all generated implementation forms before submission.
 python -m studio scene-review "$P"

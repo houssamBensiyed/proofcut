@@ -1,0 +1,772 @@
+{
+  "Voice-over": {
+    "route": "speech",
+    "complex": false,
+    "dependencies": {
+      "Script": [
+        "section ID",
+        "spoken phrase"
+      ],
+      "Delivery": [
+        "pronunciation",
+        "emphasis",
+        "breath"
+      ],
+      "Alignment": [
+        "take boundaries",
+        "visual cue"
+      ]
+    },
+    "steps": [
+      "Match the approved take to the line",
+      "Align the visual reveal to delivery",
+      "Listen for omitted words and clipped breaths"
+    ],
+    "check": "Is the line complete and synchronized with its visual evidence?",
+    "repair": "Return direction changes to the writer"
+  },
+  "Dialogue": {
+    "route": "speech",
+    "complex": false,
+    "dependencies": {
+      "Exchange": [
+        "speakers",
+        "original take"
+      ],
+      "Turns": [
+        "interruptions",
+        "meaningful pauses"
+      ],
+      "Mix": [
+        "relative speech levels",
+        "room continuity"
+      ]
+    },
+    "steps": [
+      "Verify the full exchange",
+      "Align the original turns",
+      "Balance the voices without changing their timing"
+    ],
+    "check": "Are speakers identifiable and interruptions preserved?",
+    "repair": "Restore the original turn boundary"
+  },
+  "Interview audio": {
+    "route": "speech",
+    "complex": false,
+    "dependencies": {
+      "Recording": [
+        "session",
+        "channel",
+        "speaker"
+      ],
+      "Excerpt": [
+        "question",
+        "answer timestamps",
+        "qualifier"
+      ],
+      "Sync": [
+        "lip landmark",
+        "room tone"
+      ]
+    },
+    "steps": [
+      "Select the verified microphone track",
+      "Match it to the answer frames",
+      "Preserve pauses and room continuity"
+    ],
+    "check": "Do the original words match the lips and captions?",
+    "repair": "Correct the dialogue offset"
+  },
+  "Cinematic score": {
+    "route": "music",
+    "complex": false,
+    "dependencies": {
+      "Arc": [
+        "dramatic turn",
+        "emotional restraint"
+      ],
+      "Search": [
+        "OpenGameArt texture",
+        "instrument limits"
+      ],
+      "Spotting": [
+        "musical downbeat",
+        "dialogue gaps",
+        "release"
+      ]
+    },
+    "steps": [
+      "Audition understated score passages",
+      "Align the approved change to the story turn",
+      "Check dynamics under narration"
+    ],
+    "check": "Does the cue support scale without manufacturing drama?",
+    "repair": "Move the swell away from the factual line"
+  },
+  "Emotional music": {
+    "route": "music",
+    "complex": false,
+    "dependencies": {
+      "Intent": [
+        "documented feeling",
+        "emotional limits"
+      ],
+      "Palette": [
+        "OpenGameArt motif",
+        "timbre exclusions"
+      ],
+      "Timing": [
+        "entry after evidence",
+        "resolution tail"
+      ]
+    },
+    "steps": [
+      "Compare cues under the actual words",
+      "Bring in the selected motif after the beat",
+      "Release it before the next claim"
+    ],
+    "check": "Does the music tell viewers how to judge ambiguous testimony?",
+    "repair": "Reduce or remove the early emotional cue"
+  },
+  "Ambient music": {
+    "route": "music",
+    "complex": false,
+    "dependencies": {
+      "Context": [
+        "Narrated picture",
+        "emotional turn",
+        "speech density"
+      ],
+      "Candidates": [
+        "OpenGameArt works",
+        "audition windows",
+        "source offsets"
+      ],
+      "Mix": [
+        "Cue boundaries",
+        "fades",
+        "trim",
+        "speech clearance"
+      ]
+    },
+    "steps": [
+      "Terra prepares in-context auditions",
+      "Astra selects the exact excerpt and mix plan",
+      "Terra renders the scored picture"
+    ],
+    "check": "On playback, does the score support the turn while every word stays clear?",
+    "repair": "Masked phrase → adjust the approved cue and replay the score before SFX."
+  },
+  "Suspense music": {
+    "route": "music",
+    "complex": false,
+    "dependencies": {
+      "Tension": [
+        "open question",
+        "release event"
+      ],
+      "Pulse": [
+        "OpenGameArt material",
+        "tempo range"
+      ],
+      "Envelope": [
+        "build length",
+        "peak",
+        "exit"
+      ]
+    },
+    "steps": [
+      "Test a restrained pulse under speech",
+      "Align the build to real uncertainty",
+      "Release at the verified answer"
+    ],
+    "check": "Does the cue suggest danger or guilt beyond the facts?",
+    "repair": "Replace the threatening texture"
+  },
+  "Wind": {
+    "route": "sfx",
+    "complex": false,
+    "dependencies": {
+      "Location": [
+        "exposure",
+        "terrain"
+      ],
+      "Texture": [
+        "OpenGameArt gust type",
+        "wind direction"
+      ],
+      "Mix": [
+        "gust envelope",
+        "low frequency limits"
+      ]
+    },
+    "steps": [
+      "Match wind to visible movement",
+      "Shape gusts around speech",
+      "Transition at shelter changes"
+    ],
+    "check": "Does gust intensity match the visible environment?",
+    "repair": "Reduce the unsupported gust"
+  },
+  "Rain": {
+    "route": "sfx",
+    "complex": false,
+    "dependencies": {
+      "Weather": [
+        "visible intensity",
+        "surface type"
+      ],
+      "Layers": [
+        "OpenGameArt rainfall",
+        "near droplets"
+      ],
+      "Perspective": [
+        "interior filtering",
+        "exterior level"
+      ]
+    },
+    "steps": [
+      "Choose the directed surface sound",
+      "Align density with visible rain",
+      "Change perspective across the shelter boundary"
+    ],
+    "check": "Does rain remain consistent with the surface and viewpoint?",
+    "repair": "Replace the mismatched surface recording"
+  },
+  "Crowds": {
+    "route": "sfx",
+    "complex": false,
+    "dependencies": {
+      "Setting": [
+        "group size",
+        "venue"
+      ],
+      "Texture": [
+        "OpenGameArt murmur",
+        "language limits"
+      ],
+      "Dynamics": [
+        "reaction evidence",
+        "peak limit"
+      ]
+    },
+    "steps": [
+      "Match the ambient crowd size",
+      "Exclude unrelated intelligible speech",
+      "Keep reactions tied to documented events"
+    ],
+    "check": "Does the bed invent public approval or hostility?",
+    "repair": "Remove unsupported reactions"
+  },
+  "Nature": {
+    "route": "sfx",
+    "complex": false,
+    "dependencies": {
+      "Habitat": [
+        "region",
+        "season",
+        "time of day"
+      ],
+      "Calls": [
+        "species range",
+        "OpenGameArt source"
+      ],
+      "Space": [
+        "distance",
+        "recurrence limits"
+      ]
+    },
+    "steps": [
+      "Match the habitat to the recorded location",
+      "Place plausible calls at directed intervals",
+      "Listen across adjacent outdoor shots"
+    ],
+    "check": "Are audible species plausible for the time and location?",
+    "repair": "Replace the inconsistent call"
+  },
+  "Room ambience": {
+    "route": "sfx",
+    "complex": false,
+    "dependencies": {
+      "Room": [
+        "dimensions",
+        "surface character"
+      ],
+      "Bed": [
+        "OpenGameArt room tone",
+        "noise floor"
+      ],
+      "Joins": [
+        "loop region",
+        "dialogue transitions"
+      ]
+    },
+    "steps": [
+      "Match the room character",
+      "Build an unobtrusive loop",
+      "Bridge speech edits at a consistent floor"
+    ],
+    "check": "Can the room change be heard only where location changes?",
+    "repair": "Repair the tone seam"
+  },
+  "Footsteps": {
+    "route": "sfx",
+    "complex": false,
+    "dependencies": {
+      "Contact": [
+        "Visible footfall frames",
+        "surface",
+        "weight"
+      ],
+      "Perspective": [
+        "Distance",
+        "space",
+        "cut position"
+      ],
+      "Mix": [
+        "OpenGameArt excerpt",
+        "attack",
+        "gain",
+        "tail",
+        "speech and music gaps"
+      ]
+    },
+    "steps": [
+      "Terra prepares scored auditions",
+      "Astra selects the contact sound and exact placement",
+      "Terra aligns the attacks and renders the full mix"
+    ],
+    "check": "Do footfalls match the visible contacts without doubling the music or masking speech?",
+    "repair": "Early attack → retime that effect and replay the combined movie."
+  },
+  "Doors": {
+    "route": "sfx",
+    "complex": false,
+    "dependencies": {
+      "Object": [
+        "door material",
+        "latch type"
+      ],
+      "Action": [
+        "handle frame",
+        "swing",
+        "contact frame"
+      ],
+      "Tail": [
+        "room decay",
+        "distance"
+      ]
+    },
+    "steps": [
+      "Align latch release",
+      "Follow the swing",
+      "Place impact and decay at closure"
+    ],
+    "check": "Does the latch precede motion and impact match closure?",
+    "repair": "Retime the contact transient"
+  },
+  "Paper": {
+    "route": "sfx",
+    "complex": false,
+    "dependencies": {
+      "Material": [
+        "paper stiffness",
+        "sheet count"
+      ],
+      "Gesture": [
+        "grip frame",
+        "slide or fold duration"
+      ],
+      "Balance": [
+        "high-frequency limit",
+        "speech overlap"
+      ]
+    },
+    "steps": [
+      "Match paper texture",
+      "Align the rustle to hand movement",
+      "Trim the tail before the next word"
+    ],
+    "check": "Can the viewer hear the movement without losing consonants?",
+    "repair": "Shorten the rustle tail"
+  },
+  "Object manipulation": {
+    "route": "sfx",
+    "complex": false,
+    "dependencies": {
+      "Contact": [
+        "object material",
+        "support material"
+      ],
+      "Action": [
+        "pickup",
+        "handling",
+        "release"
+      ],
+      "Perspective": [
+        "proximity",
+        "resonance"
+      ]
+    },
+    "steps": [
+      "Map material pair to the directed sound",
+      "Align handling with grip changes",
+      "Settle on the visible surface contact"
+    ],
+    "check": "Does the sound convey the intended weight and material?",
+    "repair": "Replace the contact layer"
+  },
+  "Whooshes": {
+    "route": "sfx",
+    "complex": false,
+    "dependencies": {
+      "Motion": [
+        "travel direction",
+        "speed peak"
+      ],
+      "Sample": [
+        "OpenGameArt air texture",
+        "duration"
+      ],
+      "Placement": [
+        "peak frame",
+        "tail clearance"
+      ]
+    },
+    "steps": [
+      "Locate fastest motion",
+      "Align the selected air sweep",
+      "Fade before the next spoken attack"
+    ],
+    "check": "Is the accent motivated by an actual move?",
+    "repair": "Remove the redundant sweep"
+  },
+  "Impacts": {
+    "route": "sfx",
+    "complex": false,
+    "dependencies": {
+      "Collision": [
+        "contact frame",
+        "mass cues"
+      ],
+      "Transient": [
+        "attack length",
+        "material response"
+      ],
+      "Decay": [
+        "environment tail",
+        "score conflicts"
+      ]
+    },
+    "steps": [
+      "Sync the transient to contact",
+      "Match body weight to the action",
+      "Check the decay against musical attacks"
+    ],
+    "check": "Is the impact believable without a doubled beat?",
+    "repair": "Shift or attenuate the attack"
+  },
+  "Risers": {
+    "route": "sfx",
+    "complex": false,
+    "dependencies": {
+      "Event": [
+        "setup time",
+        "reveal frame"
+      ],
+      "Sweep": [
+        "pitch contour",
+        "source length"
+      ],
+      "Release": [
+        "peak level",
+        "cutoff time"
+      ]
+    },
+    "steps": [
+      "Measure the available lead-in",
+      "Align the rise to the reveal",
+      "Stop before the spoken payoff"
+    ],
+    "check": "Does the rise reveal the answer prematurely?",
+    "repair": "Delay the ramp onset"
+  },
+  "Drones": {
+    "route": "sfx",
+    "complex": false,
+    "dependencies": {
+      "Undertone": [
+        "tonal center",
+        "OpenGameArt source"
+      ],
+      "Interaction": [
+        "score harmony",
+        "speech band"
+      ],
+      "Envelope": [
+        "entry floor",
+        "exit point"
+      ]
+    },
+    "steps": [
+      "Compare the drone against the score",
+      "Place the approved tone in the gap",
+      "Check sustained masking and release"
+    ],
+    "check": "Does the tone remain unobtrusive beneath quiet words?",
+    "repair": "Move or remove the conflicting frequency layer"
+  },
+  "Archival recordings": {
+    "route": "speech",
+    "complex": false,
+    "dependencies": {
+      "Record": [
+        "accession",
+        "transfer identity"
+      ],
+      "Excerpt": [
+        "source clock",
+        "exact words"
+      ],
+      "Presentation": [
+        "original speed",
+        "dated credit"
+      ]
+    },
+    "steps": [
+      "Verify the original transfer",
+      "Extract the documented passage",
+      "Keep the source date audible or visible"
+    ],
+    "check": "Can the listener distinguish archive from newly produced sound?",
+    "repair": "Restore the original source introduction"
+  },
+  "Radio broadcasts": {
+    "route": "speech",
+    "complex": false,
+    "dependencies": {
+      "Broadcast": [
+        "station",
+        "air date",
+        "programme"
+      ],
+      "Range": [
+        "announcer ID",
+        "context window"
+      ],
+      "Transfer": [
+        "tuning artifacts",
+        "intelligibility limits"
+      ]
+    },
+    "steps": [
+      "Confirm the broadcast log",
+      "Keep identifying words with the excerpt",
+      "Control noise without altering speech"
+    ],
+    "check": "Is the broadcast recognizable without invented interference?",
+    "repair": "Return to the authenticated station recording"
+  },
+  "Historical speeches": {
+    "route": "speech",
+    "complex": false,
+    "dependencies": {
+      "Address": [
+        "speaker",
+        "venue",
+        "date"
+      ],
+      "Text": [
+        "verified transcript",
+        "adjacent clauses"
+      ],
+      "Audio": [
+        "recording speed",
+        "actual crowd response"
+      ]
+    },
+    "steps": [
+      "Align the address to the transcript",
+      "Preserve the full proposition",
+      "Retain only the authentic response"
+    ],
+    "check": "Does the excerpt preserve the historical speaker’s intended meaning?",
+    "repair": "Restore the omitted clause"
+  },
+  "Silence": {
+    "route": "mix",
+    "complex": false,
+    "dependencies": {
+      "Purpose": [
+        "dramatic beat",
+        "protected narration"
+      ],
+      "Scope": [
+        "muted layers",
+        "remaining room tone"
+      ],
+      "Timing": [
+        "fade start",
+        "quiet interval",
+        "return cue"
+      ]
+    },
+    "steps": [
+      "Identify which layers fall away",
+      "Shape the quiet interval",
+      "Restore sound at the directed moment"
+    ],
+    "check": "Is the silence intentional and free of lost speech?",
+    "repair": "Restore the protected dialogue"
+  },
+  "Heartbeat": {
+    "route": "sfx",
+    "complex": false,
+    "dependencies": {
+      "Intent": [
+        "subjective perspective",
+        "ethical limits"
+      ],
+      "Pulse": [
+        "OpenGameArt sample",
+        "beat interval"
+      ],
+      "Mix": [
+        "strength curve",
+        "exit frame"
+      ]
+    },
+    "steps": [
+      "Place the directed subjective pulse",
+      "Check spacing against the score",
+      "Fade before returning to observation"
+    ],
+    "check": "Could the pulse be mistaken for a medical recording?",
+    "repair": "Remove the unsupported pulse"
+  },
+  "Tension building": {
+    "route": "mix",
+    "complex": false,
+    "dependencies": {
+      "Arc": [
+        "uncertainty onset",
+        "release point"
+      ],
+      "Layers": [
+        "music pulse",
+        "effects activity"
+      ],
+      "Limits": [
+        "speech priority",
+        "peak ceiling"
+      ]
+    },
+    "steps": [
+      "Map the tension curve",
+      "Stagger score and effect entries",
+      "Resolve both layers at the outcome"
+    ],
+    "check": "Does combined sound exaggerate risk or cover the narration?",
+    "repair": "Reduce the competing build"
+  },
+  "Sound bridges": {
+    "route": "mix",
+    "complex": false,
+    "dependencies": {
+      "Link": [
+        "shared source",
+        "scene pair"
+      ],
+      "Range": [
+        "prelap",
+        "tail extension"
+      ],
+      "Perspective": [
+        "entry acoustics",
+        "exit acoustics"
+      ]
+    },
+    "steps": [
+      "Align the sound across both scene ranges",
+      "Blend the acoustic perspectives",
+      "Verify the transition against both images"
+    ],
+    "check": "Does the sound join the cuts without falsifying the location?",
+    "repair": "Correct the perspective change"
+  },
+  "Audio fades": {
+    "route": "mix",
+    "complex": false,
+    "dependencies": {
+      "Boundary": [
+        "incoming source",
+        "outgoing source"
+      ],
+      "Envelope": [
+        "curve shape",
+        "duration"
+      ],
+      "Floor": [
+        "noise level",
+        "tail protection"
+      ]
+    },
+    "steps": [
+      "Locate clean handles",
+      "Apply the specified gain ramps",
+      "Check for clicks and missing tails"
+    ],
+    "check": "Does the fade preserve natural note and room decays?",
+    "repair": "Extend the release envelope"
+  },
+  "Ducking": {
+    "route": "mix",
+    "complex": false,
+    "dependencies": {
+      "Trigger": [
+        "speech region",
+        "soft consonants"
+      ],
+      "Reduction": [
+        "target voice lead",
+        "maximum attenuation"
+      ],
+      "Timing": [
+        "anticipation",
+        "release"
+      ]
+    },
+    "steps": [
+      "Locate quiet speech",
+      "Apply the directed reduction",
+      "Check the return between phrases in mono"
+    ],
+    "check": "Does the bed recover naturally without pumping or hiding soft words?",
+    "repair": "Correct release timing or cue trim"
+  },
+  "Spatial audio": {
+    "route": "mix",
+    "complex": false,
+    "dependencies": {
+      "Scene": [
+        "source position",
+        "listener orientation"
+      ],
+      "Movement": [
+        "pan keys",
+        "distance change"
+      ],
+      "Compatibility": [
+        "phase limits",
+        "mono balance"
+      ]
+    },
+    "steps": [
+      "Map sources to screen positions",
+      "Follow motion with the approved stereo placement",
+      "Check mono fold-down and speech center"
+    ],
+    "check": "Are source movements believable without mono cancellation?",
+    "repair": "Narrow the conflicting stereo placement"
+  }
+}

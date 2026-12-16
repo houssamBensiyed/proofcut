@@ -1,0 +1,722 @@
+{
+  "Animated maps": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Base": [
+        "dated geography",
+        "coordinate system"
+      ],
+      "Viewport": [
+        "opening extent",
+        "final bounds"
+      ],
+      "Labels": [
+        "priority towns",
+        "decluttering thresholds"
+      ]
+    },
+    "steps": [
+      "Project the basemap",
+      "Animate the directed viewport",
+      "Place labels at readable zoom levels"
+    ],
+    "check": "Do moving labels stay attached to the correct locations?",
+    "repair": "Reproject the drifting anchors"
+  },
+  "Route animation": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Geography": [
+        "Source map",
+        "projection",
+        "dated boundaries"
+      ],
+      "Journey": [
+        "Ordered waypoints",
+        "documented gaps",
+        "distances"
+      ],
+      "Animation": [
+        "Marker anchors",
+        "trace frames",
+        "labels",
+        "arrival hold"
+      ]
+    },
+    "steps": [
+      "Project the verified points",
+      "Build the route and uncertainty marks",
+      "Synchronize the trace and marker"
+    ],
+    "check": "Do the labels, arrival time and certainty of the route agree with the source?",
+    "repair": "Drifting marker → repair the path binding."
+  },
+  "Territorial changes": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Borders": [
+        "dated polygons",
+        "disputed areas"
+      ],
+      "Geography": [
+        "projection",
+        "unchanged anchors"
+      ],
+      "Change": [
+        "effective dates",
+        "uncertainty convention"
+      ]
+    },
+    "steps": [
+      "Register successive boundaries",
+      "Isolate changed areas",
+      "Reveal dated states without inventing intermediate borders"
+    ],
+    "check": "Are control and legal claims distinguishable at every date?",
+    "repair": "Replace the affected boundary state"
+  },
+  "Bar charts": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Data": [
+        "Values",
+        "units",
+        "group labels",
+        "missing values"
+      ],
+      "Axis": [
+        "Zero baseline",
+        "tick spacing",
+        "scale limits"
+      ],
+      "Motion": [
+        "Shared growth origin",
+        "label timing",
+        "reading hold"
+      ]
+    },
+    "steps": [
+      "Check the values and units",
+      "Compute lengths from a common zero",
+      "Animate bars and reveal exact values"
+    ],
+    "check": "Do relative lengths match the source values at the comparison frame?",
+    "repair": "Wrong bar length → fix scaling and regenerate marks."
+  },
+  "Line charts": {
+    "route": "motion",
+    "complex": false,
+    "dependencies": {
+      "Series": [
+        "sample dates",
+        "units",
+        "missing readings"
+      ],
+      "Axes": [
+        "time spacing",
+        "value domain"
+      ],
+      "Trace": [
+        "point order",
+        "gap convention"
+      ]
+    },
+    "steps": [
+      "Sort observations by time",
+      "Project values on calibrated axes",
+      "Trace observed segments and leave gaps"
+    ],
+    "check": "Are irregular intervals and missing observations represented honestly?",
+    "repair": "Reproject the affected time segment"
+  },
+  "Pie charts": {
+    "route": "motion",
+    "complex": false,
+    "dependencies": {
+      "Whole": [
+        "total",
+        "population definition"
+      ],
+      "Slices": [
+        "fractions",
+        "rounding",
+        "ordering"
+      ],
+      "Labels": [
+        "leader paths",
+        "small slice policy"
+      ]
+    },
+    "steps": [
+      "Verify an exhaustive partition",
+      "Convert shares to angles",
+      "Reveal labels with the final circle"
+    ],
+    "check": "Do angles and labels account for the whole?",
+    "repair": "Recompute sectors from unrounded shares"
+  },
+  "Animated statistics": {
+    "route": "motion",
+    "complex": false,
+    "dependencies": {
+      "Measure": [
+        "statistic",
+        "denominator",
+        "date range"
+      ],
+      "Change": [
+        "starting value",
+        "ending value",
+        "uncertainty"
+      ],
+      "Readout": [
+        "precision",
+        "units",
+        "hold"
+      ]
+    },
+    "steps": [
+      "Verify the underlying statistic",
+      "Animate the supported change",
+      "Hold the exact result with its qualifier"
+    ],
+    "check": "Does the animation preserve the population and period?",
+    "repair": "Restore the qualifier beside the value"
+  },
+  "Number counters": {
+    "route": "motion",
+    "complex": false,
+    "dependencies": {
+      "Quantity": [
+        "start value",
+        "final value",
+        "unit"
+      ],
+      "Format": [
+        "grouping",
+        "decimals",
+        "sign"
+      ],
+      "Timing": [
+        "step function",
+        "arrival frame"
+      ]
+    },
+    "steps": [
+      "Format the widest value",
+      "Interpolate using the approved rounding",
+      "Lock the final number on cue"
+    ],
+    "check": "Does the counter finish exactly without overshoot or digit drift?",
+    "repair": "Correct rounding and tabular spacing"
+  },
+  "Heatmaps": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Grid": [
+        "cell boundaries",
+        "aggregation rule"
+      ],
+      "Scale": [
+        "bin thresholds",
+        "legend",
+        "missing color"
+      ],
+      "Surface": [
+        "geographic alignment",
+        "smoothing limits"
+      ]
+    },
+    "steps": [
+      "Aggregate observations per cell",
+      "Apply the fixed color scale",
+      "Reveal the legend and missing cells"
+    ],
+    "check": "Are zero values visibly distinct from absent observations?",
+    "repair": "Reassign the missing-data encoding"
+  },
+  "Scatter plots": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Samples": [
+        "paired variables",
+        "point identifiers"
+      ],
+      "Axes": [
+        "transform",
+        "units",
+        "domain limits"
+      ],
+      "Density": [
+        "overlap treatment",
+        "outlier labels"
+      ]
+    },
+    "steps": [
+      "Check paired observations",
+      "Project coordinates and preserve outliers",
+      "Reveal any supported trend separately"
+    ],
+    "check": "Are outliers and overlap visible without implying causation?",
+    "repair": "Correct point placement or trend labeling"
+  },
+  "Ranking animations": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Entries": [
+        "stable IDs",
+        "score dates"
+      ],
+      "Rules": [
+        "tie handling",
+        "rank direction"
+      ],
+      "Motion": [
+        "crossing paths",
+        "rank labels"
+      ]
+    },
+    "steps": [
+      "Rank each snapshot",
+      "Bind labels to persistent IDs",
+      "Animate order changes and settle ties"
+    ],
+    "check": "Can each entry be followed through a rank swap?",
+    "repair": "Rebind the crossed labels"
+  },
+  "Data comparisons": {
+    "route": "motion",
+    "complex": false,
+    "dependencies": {
+      "Cohorts": [
+        "selection rules",
+        "base populations"
+      ],
+      "Normalization": [
+        "currency or units",
+        "reference year"
+      ],
+      "Marks": [
+        "shared scale",
+        "difference callout"
+      ]
+    },
+    "steps": [
+      "Convert to comparable units",
+      "Align marks on the same baseline",
+      "Reveal the signed difference"
+    ],
+    "check": "Is the comparison fair across groups and years?",
+    "repair": "Normalize the incompatible value"
+  },
+  "Timelines": {
+    "route": "motion",
+    "complex": false,
+    "dependencies": {
+      "Events": [
+        "date ranges",
+        "source confidence"
+      ],
+      "Axis": [
+        "scale breaks",
+        "period labels"
+      ],
+      "Reveal": [
+        "cursor frames",
+        "simultaneous events"
+      ]
+    },
+    "steps": [
+      "Normalize dates",
+      "Lay out proportional intervals",
+      "Advance the cursor with the narration"
+    ],
+    "check": "Can viewers distinguish elapsed time from compressed gaps?",
+    "repair": "Reposition the time break"
+  },
+  "Family trees": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "People": [
+        "stable identities",
+        "generations"
+      ],
+      "Kinship": [
+        "relationship types",
+        "uncertain parentage"
+      ],
+      "Layout": [
+        "branch spacing",
+        "focus lineage"
+      ]
+    },
+    "steps": [
+      "Resolve duplicate names",
+      "Connect evidenced relationships",
+      "Trace the selected lineage"
+    ],
+    "check": "Are biological and other relationships accurately distinguished?",
+    "repair": "Correct the disputed link"
+  },
+  "Organizational charts": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Roles": [
+        "position IDs",
+        "effective date"
+      ],
+      "Authority": [
+        "reporting lines",
+        "advisory ties"
+      ],
+      "Structure": [
+        "levels",
+        "department boundaries"
+      ]
+    },
+    "steps": [
+      "Freeze the relevant date",
+      "Arrange positions by authority",
+      "Reveal reporting paths with a key"
+    ],
+    "check": "Do links represent the actual authority at that time?",
+    "repair": "Rewire the affected reporting branch"
+  },
+  "Relationship diagrams": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Entities": [
+        "identity",
+        "role"
+      ],
+      "Edges": [
+        "relationship meaning",
+        "direction",
+        "evidence"
+      ],
+      "Focus": [
+        "reveal sequence",
+        "uncertain link style"
+      ]
+    },
+    "steps": [
+      "Resolve identities",
+      "Attach sourced directional links",
+      "Highlight the relationship under discussion"
+    ],
+    "check": "Could an association be mistaken for control?",
+    "repair": "Correct edge semantics and legend"
+  },
+  "Network graphs": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Graph": [
+        "node set",
+        "edge weights"
+      ],
+      "Layout": [
+        "cluster rule",
+        "stable seed"
+      ],
+      "Focus": [
+        "neighborhood radius",
+        "label priority"
+      ]
+    },
+    "steps": [
+      "Validate the weighted graph",
+      "Freeze a stable layout",
+      "Reveal the selected neighborhood"
+    ],
+    "check": "Does node proximity imply a relationship unsupported by edges?",
+    "repair": "Recompute layout and isolate the relevant links"
+  },
+  "Flowcharts": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Process": [
+        "start condition",
+        "terminal states"
+      ],
+      "Decisions": [
+        "predicates",
+        "branch labels"
+      ],
+      "Routing": [
+        "connector lanes",
+        "loop direction"
+      ]
+    },
+    "steps": [
+      "Check reachable outcomes",
+      "Lay out labeled branches",
+      "Animate the specific decision path"
+    ],
+    "check": "Can viewers follow every shown decision to its result?",
+    "repair": "Correct the misplaced branch label"
+  },
+  "Infographics": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Measures": [
+        "source table",
+        "unit conversions"
+      ],
+      "Hierarchy": [
+        "headline measure",
+        "secondary comparisons"
+      ],
+      "Layout": [
+        "visual key",
+        "spacing",
+        "citation block"
+      ]
+    },
+    "steps": [
+      "Validate the summary measure",
+      "Arrange subordinate comparisons",
+      "Reveal the key and citation with the headline"
+    ],
+    "check": "Do all marks decode consistently under the same key?",
+    "repair": "Unify mark scales and legend"
+  },
+  "Mind maps": {
+    "route": "motion",
+    "complex": false,
+    "dependencies": {
+      "Center": [
+        "core idea",
+        "scope boundary"
+      ],
+      "Branches": [
+        "topic groups",
+        "subtopic labels"
+      ],
+      "Traversal": [
+        "reading path",
+        "expansion order"
+      ]
+    },
+    "steps": [
+      "Anchor the central idea",
+      "Distribute related concepts",
+      "Expand the narrated branch in sequence"
+    ],
+    "check": "Is association distinguishable from chronological order?",
+    "repair": "Regroup the ambiguous branch"
+  },
+  "Cross-section animation": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Section": [
+        "plane position",
+        "view direction"
+      ],
+      "Interior": [
+        "layer order",
+        "thickness ratios"
+      ],
+      "Reveal": [
+        "cut line",
+        "section labels"
+      ]
+    },
+    "steps": [
+      "Align the exterior reference",
+      "Expose the approved section plane",
+      "Label internal layers in depth order"
+    ],
+    "check": "Are hidden structures aligned with the original exterior?",
+    "repair": "Correct the section plane"
+  },
+  "Exploded views": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Assembly": [
+        "part IDs",
+        "reference positions"
+      ],
+      "Separation": [
+        "movement axes",
+        "clearances"
+      ],
+      "Guides": [
+        "leader lines",
+        "return timing"
+      ]
+    },
+    "steps": [
+      "Register the assembled state",
+      "Separate parts along approved axes",
+      "Return each part to its origin"
+    ],
+    "check": "Can viewers identify where each part belongs?",
+    "repair": "Repair the displaced part trajectory"
+  },
+  "Technical diagrams": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Reference": [
+        "dimensions",
+        "view convention"
+      ],
+      "Geometry": [
+        "datum lines",
+        "tolerance cues"
+      ],
+      "Annotation": [
+        "dimension offsets",
+        "unit key"
+      ]
+    },
+    "steps": [
+      "Register geometry to the datum",
+      "Place measurement guides",
+      "Reveal dimensions without obscuring edges"
+    ],
+    "check": "Are dimension endpoints attached to the correct features?",
+    "repair": "Re-anchor the measurement endpoints"
+  },
+  "3D object showcases": {
+    "route": "spatial",
+    "complex": true,
+    "dependencies": {
+      "Model": [
+        "dimensions",
+        "signature features"
+      ],
+      "Surface": [
+        "material response",
+        "texture detail"
+      ],
+      "Views": [
+        "hero angle",
+        "inspection path"
+      ]
+    },
+    "steps": [
+      "Set real-world scale",
+      "Light the revealing surface",
+      "Move through the approved inspection views"
+    ],
+    "check": "Do reflections and perspective preserve the object’s form?",
+    "repair": "Correct the surface response and rerender"
+  },
+  "Cutaway animation": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Housing": [
+        "outer profile",
+        "removal region"
+      ],
+      "Interior": [
+        "hidden action",
+        "depth order"
+      ],
+      "Timing": [
+        "opening transition",
+        "closing restoration"
+      ]
+    },
+    "steps": [
+      "Establish the exterior",
+      "Remove the selected surface",
+      "Expose the action and restore context"
+    ],
+    "check": "Is the opening clearly explanatory rather than physical damage?",
+    "repair": "Adjust the removal mask"
+  },
+  "Scientific simulations": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Model": [
+        "governing assumptions",
+        "units"
+      ],
+      "Run": [
+        "initial values",
+        "time step",
+        "reference result"
+      ],
+      "Display": [
+        "scale mapping",
+        "uncertainty label"
+      ]
+    },
+    "steps": [
+      "Validate a reference case",
+      "Compute the approved states",
+      "Render samples with units and limitations"
+    ],
+    "check": "Do displayed values agree with the reference calculation?",
+    "repair": "Correct the input units and rerun"
+  },
+  "Process animation": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Stages": [
+        "input states",
+        "output states"
+      ],
+      "Flow": [
+        "transfer points",
+        "branch conditions"
+      ],
+      "Timing": [
+        "durations",
+        "parallel actions"
+      ]
+    },
+    "steps": [
+      "Check stage prerequisites",
+      "Animate material or information handoffs",
+      "Compare the output to the starting state"
+    ],
+    "check": "Does every output have a visible cause?",
+    "repair": "Restore the omitted handoff"
+  },
+  "Hypothetical simulations": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Baseline": [
+        "observed state",
+        "source range"
+      ],
+      "Scenario": [
+        "changed variable",
+        "fixed assumptions"
+      ],
+      "Comparison": [
+        "common scale",
+        "counterfactual label"
+      ]
+    },
+    "steps": [
+      "Render the observed baseline",
+      "Change only the stated input",
+      "Display both outcomes with their assumptions"
+    ],
+    "check": "Is the hypothetical outcome clearly conditional?",
+    "repair": "Rebuild the comparison on a shared baseline"
+  }
+}

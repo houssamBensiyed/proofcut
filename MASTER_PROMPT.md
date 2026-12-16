@@ -46,7 +46,7 @@ Have scene_director follow [scene direction](docs/direction.md) and [visual dire
 
 For every beat in techniques.json, state the narrative, informational and emotional objectives. Choose compatible individual techniques, cite exact spoken cues and times, and explain what appears, what moves and why. Specify camera, evidence, disclosure, readable holds, continuity, transitions and an alternative. Use only choices that clarify the beat. Avoid filler, repetitive footage, static slides and decorative zooms. A visual primary, visual alternative and a specific `acceptance` test are required. Choose 3D for a meaningful change in viewpoint, depth or contact. Specify the full `spatial` brief with set dimensions, materials, blocking, light sources, lens and focus coordinates. Give 2D workers a settled layout, visual hierarchy, cue-aligned moves and reading hold. Reserve final sound choices for the screenings.
 
-Run `python -m studio dependencies "$P"`. Have scene_director specify the exact implementation for every active field, including artwork direction, source windows and tests.
+First have Astra declare [visual_parts](docs/pyramid.md) for every mode. Then run `python -m studio dependencies "$P"`. Have scene_director specify the exact implementation for every active field, including artwork direction, source windows and tests.
 
 ## 5. Require independent approval
 
@@ -58,10 +58,10 @@ Have finishing_editor run `python -m studio dispatch "$P"` after clearance. Use 
 
 - **2D** — style_2d implements Astra’s design for an original Vox-inspired system of typography, colors, spacing, textures and TV contrast. frame_2d composes the hierarchy and editable layers. motion_2d animates the information and relationships on spoken cues with smooth motion and readable holds.
 - **3D** — motion_3d stages original fern-inspired reconstructions in Three.js with coherent geometry and scale. lighting_3d implements exposure, shadows, separation and atmosphere. camera_3d implements framing, paths, lens and depth of field. motion_3d integrates and renders the result.
-- **Artwork** — Artists use GPT Image on demand for props, textures and illustrations. Avoid preset image packs and hand-coded SVG pictograms. For moving pieces generate the whole object, request reference edits for separate transparent parts, preserve perspective and scale, then check registration, pivots, seams and movement.
+- **Artwork** — Astra specifies the exact method, prompt, reference, preservation constraints, split layers and pivots. Terra runs only the assigned artwork jobs. Reuse matching approved art, edit existing images when continuity or a correction matters and generate new illustrations only when needed. Keep real records, measured geometry, labels and data accurate.
 - **Archive** — footage_assignator finds varied, licensed footage and records. Match the actual subject, date and location to each claim. Log provenance and rights, check for repeated excerpts and distinguish authentic material from illustration.
 
-Require individual Astra playback reviews. For corrections, rerun the affected dependency and render the shot again.
+Require the complex component reviews in next before assembly. Have finishing_editor run assemble on assigned shots. Require Astra playback of every finished shot. For a pixel repair supply image_edit with the master or piece ID, prompt and preserve instructions. Rerun affected dependencies and review the new movie.
 
 ## 7. Assemble the narrated picture
 

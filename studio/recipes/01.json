@@ -1,0 +1,724 @@
+{
+  "Original footage": {
+    "route": "source",
+    "complex": false,
+    "dependencies": {
+      "Rushes": [
+        "camera roll",
+        "take number",
+        "capture clock"
+      ],
+      "Action": [
+        "subject mark",
+        "entry frame",
+        "exit frame"
+      ],
+      "Continuity": [
+        "screen direction",
+        "ambient bed"
+      ]
+    },
+    "steps": [
+      "Match slate to shot log",
+      "Sync field tracks",
+      "Trim to the complete action"
+    ],
+    "check": "Does the shot preserve the recorded sequence?",
+    "repair": "Recheck slate and handles"
+  },
+  "Stock footage": {
+    "route": "source",
+    "complex": false,
+    "dependencies": {
+      "Work": [
+        "asset ID",
+        "provider",
+        "actual location"
+      ],
+      "Match": [
+        "period cues",
+        "subject exclusions"
+      ],
+      "Edit": [
+        "crop bounds",
+        "usage range",
+        "illustrative label"
+      ]
+    },
+    "steps": [
+      "Compare preview to brief",
+      "Conform the full resolution master",
+      "Mark contextual use"
+    ],
+    "check": "Could viewers mistake stock for a specific event?",
+    "repair": "Replace the misleading excerpt"
+  },
+  "Cinematic B-roll": {
+    "route": "source",
+    "complex": false,
+    "dependencies": {
+      "Motif": [
+        "story link",
+        "visual detail"
+      ],
+      "Motion": [
+        "leading edge",
+        "move duration"
+      ],
+      "Cut": [
+        "light continuity",
+        "phrase landing"
+      ]
+    },
+    "steps": [
+      "Find the motivated detail",
+      "Match motion into the insert",
+      "Hold through the phrase"
+    ],
+    "check": "Does the detail explain the line without distracting from it?",
+    "repair": "Shorten the entrance"
+  },
+  "Observational footage": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Observation": [
+        "continuous take",
+        "observer position"
+      ],
+      "Timing": [
+        "actual delay",
+        "unbroken interval"
+      ],
+      "Ethics": [
+        "identity limits",
+        "staging disclosures"
+      ]
+    },
+    "steps": [
+      "Verify chronology",
+      "Retain natural pauses",
+      "Mark removed time"
+    ],
+    "check": "Does the edit imply intervention or a faster response?",
+    "repair": "Restore the observation interval"
+  },
+  "Archival videos": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Reel": [
+        "accession",
+        "edge codes",
+        "transfer generation"
+      ],
+      "Cadence": [
+        "source fps",
+        "interlace order"
+      ],
+      "Context": [
+        "shot date",
+        "original framing"
+      ]
+    },
+    "steps": [
+      "Locate the reel frames",
+      "Recover the recorded cadence",
+      "Fit the original aperture"
+    ],
+    "check": "Do movement and original framing survive conversion?",
+    "repair": "Correct field order and retime"
+  },
+  "Archival photographs": {
+    "route": "evidence",
+    "complex": false,
+    "dependencies": {
+      "Origin": [
+        "Photographer",
+        "negative ID",
+        "capture date"
+      ],
+      "Image": [
+        "Uncropped scan",
+        "resolution",
+        "damage"
+      ],
+      "Framing": [
+        "Reveal region",
+        "crop limits",
+        "source credit"
+      ]
+    },
+    "steps": [
+      "Verify the original",
+      "Prepare a reversible cleanup",
+      "Move from context to the chosen detail"
+    ],
+    "check": "Does the crop preserve the meaning of the full photograph?",
+    "repair": "Lost context → restore the surrounding area."
+  },
+  "Historical recordings": {
+    "route": "interview",
+    "complex": true,
+    "dependencies": {
+      "Carrier": [
+        "catalog ID",
+        "transfer speed"
+      ],
+      "Speech": [
+        "speaker",
+        "timecoded transcript"
+      ],
+      "Presentation": [
+        "noise limits",
+        "source caption"
+      ]
+    },
+    "steps": [
+      "Check the transfer speed",
+      "Align intelligible phrases",
+      "Pair them with the dated credit"
+    ],
+    "check": "Is every quoted word traceable to the recording?",
+    "repair": "Return to the unprocessed transfer"
+  },
+  "Restored archival footage": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Scan": [
+        "source generation",
+        "scratch map"
+      ],
+      "Treatment": [
+        "stabilization anchors",
+        "cleanup mask"
+      ],
+      "Comparison": [
+        "untreated frame",
+        "disclosure"
+      ]
+    },
+    "steps": [
+      "Lock the reference scan",
+      "Stabilize and repair marked defects",
+      "Compare before and after at speed"
+    ],
+    "check": "Did restoration erase a real feature or invent motion?",
+    "repair": "Reduce cleanup in the affected region"
+  },
+  "Newspapers": {
+    "route": "evidence",
+    "complex": false,
+    "dependencies": {
+      "Issue": [
+        "Masthead",
+        "edition",
+        "date",
+        "page"
+      ],
+      "Passage": [
+        "Headline",
+        "article text",
+        "neighboring qualification"
+      ],
+      "Highlight": [
+        "Column coordinates",
+        "exact words",
+        "reading hold"
+      ]
+    },
+    "steps": [
+      "Identify the issue",
+      "Register the article crop",
+      "Highlight the passage with the publication date"
+    ],
+    "check": "Can the viewer distinguish what was reported from what was proven?",
+    "repair": "Truncated quote → widen the passage and extend the hold."
+  },
+  "Manuscripts": {
+    "route": "evidence",
+    "complex": true,
+    "dependencies": {
+      "Folio": [
+        "shelfmark",
+        "recto or verso"
+      ],
+      "Handwriting": [
+        "line positions",
+        "uncertain glyphs"
+      ],
+      "Gloss": [
+        "literal transcription",
+        "translation notes"
+      ]
+    },
+    "steps": [
+      "Orient the folio",
+      "Match each glyph to its transcription",
+      "Reveal uncertain readings separately"
+    ],
+    "check": "Can the viewer distinguish ink from editorial additions?",
+    "repair": "Correct the glyph overlay"
+  },
+  "Letters": {
+    "route": "evidence",
+    "complex": false,
+    "dependencies": {
+      "Provenance": [
+        "sender",
+        "recipient",
+        "postmark"
+      ],
+      "Passage": [
+        "salutation",
+        "adjacent lines",
+        "omissions"
+      ],
+      "Privacy": [
+        "address mask",
+        "signature treatment"
+      ]
+    },
+    "steps": [
+      "Check correspondence order",
+      "Locate the quoted sentences",
+      "Mask protected personal details"
+    ],
+    "check": "Is the writer and intended recipient clear?",
+    "repair": "Restore the relevant heading"
+  },
+  "Historical documents": {
+    "route": "evidence",
+    "complex": true,
+    "dependencies": {
+      "Record": [
+        "issuing body",
+        "revision number"
+      ],
+      "Status": [
+        "draft or final",
+        "effective date"
+      ],
+      "Excerpt": [
+        "article number",
+        "exceptions"
+      ]
+    },
+    "steps": [
+      "Verify the operative edition",
+      "Locate the provision",
+      "Show it with its exceptions"
+    ],
+    "check": "Is the right version in force at the narrated date?",
+    "repair": "Replace the edition and re-anchor the provision"
+  },
+  "Historical maps": {
+    "route": "evidence",
+    "complex": true,
+    "dependencies": {
+      "Sheet": [
+        "survey date",
+        "edition",
+        "cartographer"
+      ],
+      "Reference": [
+        "historic names",
+        "map key",
+        "scale"
+      ],
+      "Alignment": [
+        "control landmarks",
+        "distortion limits"
+      ]
+    },
+    "steps": [
+      "Date the map sheet",
+      "Match stable landmarks",
+      "Reveal historic names within the original legend"
+    ],
+    "check": "Are later boundaries clearly separated from the period map?",
+    "repair": "Remove anachronistic boundaries"
+  },
+  "Website screenshots": {
+    "route": "evidence",
+    "complex": false,
+    "dependencies": {
+      "Capture": [
+        "URL",
+        "archive timestamp"
+      ],
+      "Viewport": [
+        "scroll offset",
+        "zoom"
+      ],
+      "Integrity": [
+        "domain visibility",
+        "personal fields"
+      ]
+    },
+    "steps": [
+      "Verify capture time",
+      "Crop with domain context",
+      "Highlight the cited interface state"
+    ],
+    "check": "Is the screenshot from the relevant version?",
+    "repair": "Restore the dated viewport"
+  },
+  "Social media screenshots": {
+    "route": "evidence",
+    "complex": false,
+    "dependencies": {
+      "Post": [
+        "canonical link",
+        "time zone",
+        "edit status"
+      ],
+      "Thread": [
+        "parent post",
+        "reply relation"
+      ],
+      "Privacy": [
+        "handles",
+        "avatar treatment"
+      ]
+    },
+    "steps": [
+      "Verify the quoted thread",
+      "Keep the parent context",
+      "Redact unrelated accounts"
+    ],
+    "check": "Could a reply be mistaken for the original statement?",
+    "repair": "Reinstate thread hierarchy"
+  },
+  "Screen recordings": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Session": [
+        "application version",
+        "starting state"
+      ],
+      "Actions": [
+        "cursor path",
+        "click frames",
+        "loading time"
+      ],
+      "Privacy": [
+        "notification masks",
+        "account fields"
+      ]
+    },
+    "steps": [
+      "Inspect the full session",
+      "Mark action and response frames",
+      "Track redactions through scrolling"
+    ],
+    "check": "Does each visible click precede its actual response?",
+    "repair": "Restore missing interaction frames"
+  },
+  "AI-generated images": {
+    "route": "art",
+    "complex": false,
+    "dependencies": {
+      "Artwork": [
+        "generation or edit prompt",
+        "visual references"
+      ],
+      "Limits": [
+        "excluded factual details",
+        "disclosure wording"
+      ],
+      "Plate": [
+        "transparent edges",
+        "placement anchors"
+      ]
+    },
+    "steps": [
+      "Generate or edit the directed image",
+      "Inspect identity and margins",
+      "Place the labeled illustration"
+    ],
+    "check": "Can viewers identify the image as illustrative?",
+    "repair": "Edit the approved reference to remove the invented detail"
+  },
+  "Photorealistic AI videos": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Basis": [
+        "approved imagery",
+        "forbidden likenesses"
+      ],
+      "Motion": [
+        "action limits",
+        "temporal anchors"
+      ],
+      "Disclosure": [
+        "persistent label",
+        "comparison frames"
+      ]
+    },
+    "steps": [
+      "Verify the approved synthetic clip",
+      "Inspect temporal consistency",
+      "Label the full range"
+    ],
+    "check": "Are identities and geometry stable with unmistakable disclosure?",
+    "repair": "Replace the unstable segment"
+  },
+  "Cinematic AI recreations": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Period": [
+        "documented setting",
+        "fictional details"
+      ],
+      "Continuity": [
+        "reference frame",
+        "wardrobe",
+        "light direction"
+      ],
+      "Treatment": [
+        "movement limits",
+        "recreation notice"
+      ]
+    },
+    "steps": [
+      "Align with the approved reference",
+      "Match motion across generated takes",
+      "Carry the disclosure through every cut"
+    ],
+    "check": "Does the recreation stay consistent with the dated evidence?",
+    "repair": "Correct the inconsistent reference and affected take"
+  },
+  "Historical reenactments": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Take": [
+        "production log",
+        "depicted event"
+      ],
+      "Period": [
+        "costume check",
+        "prop exclusions"
+      ],
+      "Use": [
+        "performance range",
+        "staging notice"
+      ]
+    },
+    "steps": [
+      "Match the take to the event",
+      "Check period cues frame by frame",
+      "Trim with staging clearly marked"
+    ],
+    "check": "Is the staged source distinct from original archive?",
+    "repair": "Replace the anachronistic take"
+  },
+  "3D reconstructions": {
+    "route": "spatial",
+    "complex": true,
+    "dependencies": {
+      "Survey": [
+        "reference drawings",
+        "measured anchors"
+      ],
+      "Mesh": [
+        "world scale",
+        "missing geometry",
+        "material references"
+      ],
+      "Coverage": [
+        "occlusion landmarks",
+        "reconstruction notice"
+      ]
+    },
+    "steps": [
+      "Normalize survey units",
+      "Build the evidenced mesh",
+      "Test sightlines from the approved camera"
+    ],
+    "check": "Do model dimensions and occlusions match the survey?",
+    "repair": "Correct scale before camera integration"
+  },
+  "Digital environments": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "World": [
+        "layout reference",
+        "depth planes"
+      ],
+      "Surfaces": [
+        "material scale",
+        "texture sources"
+      ],
+      "Continuity": [
+        "vanishing lines",
+        "atmosphere limits"
+      ]
+    },
+    "steps": [
+      "Register the environment layout",
+      "Apply directed surface detail",
+      "Match depth across the moving view"
+    ],
+    "check": "Do perspective and texture scale stay coherent?",
+    "repair": "Repair the affected depth plane"
+  },
+  "Period illustrations": {
+    "route": "evidence",
+    "complex": false,
+    "dependencies": {
+      "Print": [
+        "illustrator",
+        "publication date"
+      ],
+      "Intent": [
+        "commission",
+        "audience bias"
+      ],
+      "Framing": [
+        "caption margin",
+        "attribution"
+      ]
+    },
+    "steps": [
+      "Verify publication context",
+      "Preserve the original caption",
+      "Identify the illustration as an interpretation"
+    ],
+    "check": "Is the illustration presented in its historical context?",
+    "repair": "Restore original attribution"
+  },
+  "Silhouette recreations": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Pose": [
+        "approved silhouette reference",
+        "identity limits"
+      ],
+      "Layers": [
+        "profile cutout",
+        "background contrast"
+      ],
+      "Action": [
+        "joint pivots",
+        "overlap order"
+      ]
+    },
+    "steps": [
+      "Obtain the directed silhouette",
+      "Separate moving parts by reference edits",
+      "Animate the readable contour"
+    ],
+    "check": "Is the gesture legible without invented identifying features?",
+    "repair": "Edit the profile and re-register pivots"
+  },
+  "Interviews": {
+    "route": "interview",
+    "complex": true,
+    "dependencies": {
+      "Session": [
+        "respondent",
+        "interviewer",
+        "date"
+      ],
+      "Answer": [
+        "question context",
+        "quote boundaries"
+      ],
+      "Sync": [
+        "audio slate",
+        "caption timing"
+      ]
+    },
+    "steps": [
+      "Match speaker to session",
+      "Align original sound",
+      "Retain the question where it changes meaning"
+    ],
+    "check": "Does the excerpt answer the actual question asked?",
+    "repair": "Restore the qualifying exchange"
+  },
+  "Public speeches": {
+    "route": "interview",
+    "complex": true,
+    "dependencies": {
+      "Event": [
+        "venue",
+        "occasion",
+        "date"
+      ],
+      "Address": [
+        "transcript paragraph",
+        "full sentence"
+      ],
+      "Crowd": [
+        "reaction source",
+        "applause duration"
+      ]
+    },
+    "steps": [
+      "Match the event record",
+      "Locate the sentence in the address",
+      "Preserve the actual audience response"
+    ],
+    "check": "Does the response belong to this line?",
+    "repair": "Remove unrelated crowd coverage"
+  },
+  "Witness recordings": {
+    "route": "interview",
+    "complex": true,
+    "dependencies": {
+      "Origin": [
+        "recorder",
+        "capture conditions"
+      ],
+      "Account": [
+        "direct observations",
+        "reported details"
+      ],
+      "Protection": [
+        "voice masking",
+        "identifying visuals"
+      ]
+    },
+    "steps": [
+      "Authenticate the capture",
+      "Mark what was personally observed",
+      "Apply approved privacy treatment"
+    ],
+    "check": "Is secondhand information separated from direct testimony?",
+    "repair": "Restore the witness qualification"
+  },
+  "Expert recordings": {
+    "route": "interview",
+    "complex": true,
+    "dependencies": {
+      "Credentials": [
+        "discipline",
+        "recorded affiliation"
+      ],
+      "Statement": [
+        "scope",
+        "confidence interval"
+      ],
+      "Source": [
+        "session timestamp",
+        "linked study"
+      ]
+    },
+    "steps": [
+      "Verify credentials at recording",
+      "Trace the claim to its research",
+      "Trim without losing confidence limits"
+    ],
+    "check": "Is the claim narrower than the evidence allows or overstated?",
+    "repair": "Reinstate the stated uncertainty"
+  }
+}

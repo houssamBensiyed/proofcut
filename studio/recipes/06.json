@@ -1,0 +1,955 @@
+{
+  "Nature": {
+    "route": "source",
+    "complex": false,
+    "dependencies": {
+      "Subject": [
+        "Species",
+        "habitat",
+        "seasonal behavior"
+      ],
+      "Action": [
+        "Behavior start",
+        "decisive moment",
+        "natural duration"
+      ],
+      "Continuity": [
+        "Weather",
+        "light",
+        "location-specific sound"
+      ]
+    },
+    "steps": [
+      "Confirm identification",
+      "Extract the complete behavior",
+      "Match habitat and seasonal context"
+    ],
+    "check": "Is the depicted behavior real and shown at a credible speed?",
+    "repair": "Species mismatch → replace the animal shot."
+  },
+  "Landscape": {
+    "route": "source",
+    "complex": false,
+    "dependencies": {
+      "Terrain": [
+        "Coordinate",
+        "horizon",
+        "relief landmarks"
+      ],
+      "Scale": [
+        "Foreground reference",
+        "distance",
+        "direction"
+      ],
+      "Progression": [
+        "Wide view",
+        "route cue",
+        "destination"
+      ]
+    },
+    "steps": [
+      "Match the terrain to a reference",
+      "Establish horizon and scale",
+      "Connect the landmark to the next view"
+    ],
+    "check": "Can the audience locate the destination relative to the terrain?",
+    "repair": "Wrong orientation → reframe the establishing view."
+  },
+  "Cityscape": {
+    "route": "source",
+    "complex": false,
+    "dependencies": {
+      "City": [
+        "Neighborhood",
+        "skyline",
+        "construction dates"
+      ],
+      "Activity": [
+        "Traffic",
+        "public transport",
+        "time of day"
+      ],
+      "Continuity": [
+        "Landmark",
+        "travel direction",
+        "street transition"
+      ]
+    },
+    "steps": [
+      "Verify skyline and era",
+      "Sequence skyline to street level",
+      "Match movement across the cut"
+    ],
+    "check": "Do landmarks and traffic belong to the same city and period?",
+    "repair": "Modern landmark → replace the mismatched shot."
+  },
+  "Architecture": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Structure": [
+        "Plan",
+        "facade",
+        "load-bearing elements"
+      ],
+      "Viewpoints": [
+        "Axis",
+        "elevations",
+        "scale reference"
+      ],
+      "Explanation": [
+        "Section line",
+        "named feature",
+        "reveal order"
+      ]
+    },
+    "steps": [
+      "Register views to the floor plan",
+      "Match exterior to interior",
+      "Reveal the relevant structural feature"
+    ],
+    "check": "Can the viewer follow the same feature from outside to inside?",
+    "repair": "Misaligned section → re-register the overlay."
+  },
+  "Interiors": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Layout": [
+        "Doors",
+        "windows",
+        "principal objects"
+      ],
+      "Blocking": [
+        "Movement path",
+        "entrance and exit points"
+      ],
+      "Continuity": [
+        "Eyeline",
+        "light direction",
+        "room tone"
+      ]
+    },
+    "steps": [
+      "Map the room",
+      "Assemble the wide view and details",
+      "Match entry, action and exit"
+    ],
+    "check": "Do doors, positions and movement remain consistent after cuts?",
+    "repair": "Reversed doorway → correct the coverage order."
+  },
+  "Atmospheric scenes": {
+    "route": "source",
+    "complex": false,
+    "dependencies": {
+      "Conditions": [
+        "Weather",
+        "visibility",
+        "hour and location"
+      ],
+      "Texture": [
+        "Density",
+        "direction",
+        "movement over time"
+      ],
+      "Transition": [
+        "Hold",
+        "contrast change",
+        "ambience handoff"
+      ]
+    },
+    "steps": [
+      "Select matching weather material",
+      "Match density and drift",
+      "Time the transition to the next beat"
+    ],
+    "check": "Does the mood fit the evidence without inventing an event?",
+    "repair": "Conflicting weather → replace the inconsistent layer."
+  },
+  "Personal portraits": {
+    "route": "source",
+    "complex": false,
+    "dependencies": {
+      "Identity": [
+        "Confirmed name",
+        "role",
+        "relevant period"
+      ],
+      "Character": [
+        "Specific gesture",
+        "work",
+        "personal surroundings"
+      ],
+      "Presentation": [
+        "Framing",
+        "name timing",
+        "personal boundaries"
+      ]
+    },
+    "steps": [
+      "Verify identity",
+      "Pair a portrait with a revealing detail",
+      "Time identification to the first mention"
+    ],
+    "check": "Does the sequence convey the person’s role without implying an unsupported trait?",
+    "repair": "Misleading detail → replace the insert."
+  },
+  "Daily life": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Routine": [
+        "Location",
+        "time span",
+        "actual task"
+      ],
+      "Stages": [
+        "Beginning",
+        "repeated actions",
+        "result"
+      ],
+      "Continuity": [
+        "Object state",
+        "clothing",
+        "elapsed-time cues"
+      ]
+    },
+    "steps": [
+      "Order the observed actions",
+      "Match hands and objects across cuts",
+      "Mark any compression of time"
+    ],
+    "check": "Does the routine remain plausible across the time jumps?",
+    "repair": "Object state jump → repair the action cut."
+  },
+  "Character introduction": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Person": [
+        "Identity",
+        "role at the time",
+        "relationship"
+      ],
+      "Entrance": [
+        "First readable view",
+        "spoken name",
+        "nameplate"
+      ],
+      "Stakes": [
+        "Decision facing the person",
+        "supporting action"
+      ]
+    },
+    "steps": [
+      "Find the approved first appearance",
+      "Pair the name with the face",
+      "Reveal the decision and consequence"
+    ],
+    "check": "Can a first-time viewer identify the person and their immediate stake?",
+    "repair": "Late nameplate → retime the introduction."
+  },
+  "Reaction footage": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Trigger": [
+        "Source event",
+        "actual time",
+        "location"
+      ],
+      "Response": [
+        "Continuous take",
+        "delay",
+        "expression duration"
+      ],
+      "Context": [
+        "Other possible triggers",
+        "edits to avoid"
+      ]
+    },
+    "steps": [
+      "Verify the trigger and reaction share context",
+      "Preserve the actual delay",
+      "Cut around the response"
+    ],
+    "check": "Is the edit attributing an emotion or cause the source does not establish?",
+    "repair": "False connection → remove the juxtaposition."
+  },
+  "Expert interviews": {
+    "route": "interview",
+    "complex": true,
+    "dependencies": {
+      "Authority": [
+        "Specialty",
+        "affiliation at recording",
+        "relevant research"
+      ],
+      "Excerpt": [
+        "Full answer",
+        "source timecodes",
+        "caveats to keep"
+      ],
+      "Identification": [
+        "Exact title",
+        "affiliation dates",
+        "lower-third timing"
+      ]
+    },
+    "steps": [
+      "Verify the expert’s work",
+      "Cut the answer with its qualification",
+      "Place the title, align captions and mix the original voice"
+    ],
+    "check": "Does the clip support the claim within the speaker’s expertise?",
+    "repair": "Missing caveat → recut the answer and resync captions."
+  },
+  "Witness interviews": {
+    "route": "interview",
+    "complex": true,
+    "dependencies": {
+      "Vantage point": [
+        "Position",
+        "time",
+        "sightline",
+        "events personally observed"
+      ],
+      "Testimony": [
+        "Question",
+        "uncut answer",
+        "uncertainty and hearsay"
+      ],
+      "Identity protection": [
+        "Approved name",
+        "face treatment",
+        "voice and subtitle rules"
+      ]
+    },
+    "steps": [
+      "Map the account to the event timeline",
+      "Isolate the firsthand passage",
+      "Apply identity protection across picture and sound"
+    ],
+    "check": "Can viewers tell what the witness saw from what they learned later?",
+    "repair": "Identity leak → repair affected frames, audio or subtitles."
+  },
+  "Talking heads": {
+    "route": "interview",
+    "complex": true,
+    "dependencies": {
+      "Performance": [
+        "Source take",
+        "breath points",
+        "eyeline"
+      ],
+      "Coverage": [
+        "Matching angles",
+        "jump cuts",
+        "approved inserts"
+      ],
+      "Speech sync": [
+        "Lip landmarks",
+        "room tone",
+        "caption boundaries"
+      ]
+    },
+    "steps": [
+      "Sync takes to speech",
+      "Choose the specified angle at each cut",
+      "Bridge the edits with matching room tone"
+    ],
+    "check": "Do the lips, eyeline and room tone stay continuous at every cut?",
+    "repair": "Sync drift → realign the affected take."
+  },
+  "Audio interview visualization": {
+    "route": "interview",
+    "complex": true,
+    "dependencies": {
+      "Voice": [
+        "Recording ID",
+        "speaker",
+        "transcript anchors"
+      ],
+      "Graphic": [
+        "Portrait or waveform source",
+        "active speaker states"
+      ],
+      "Text": [
+        "Exact words",
+        "cue breaks",
+        "speaker changes"
+      ]
+    },
+    "steps": [
+      "Align transcript to the recording",
+      "Build the timed speaker graphic",
+      "Composite the transcript over the original audio"
+    ],
+    "check": "Do captions and speaker changes match the voice without suggesting filmed testimony?",
+    "repair": "Late highlight → retime the text track."
+  },
+  "Presenter-led scenes": {
+    "route": "interview",
+    "complex": true,
+    "dependencies": {
+      "Delivery": [
+        "Take",
+        "words",
+        "pauses",
+        "eyeline"
+      ],
+      "Gesture": [
+        "Pointing position",
+        "demonstration beats"
+      ],
+      "Graphics": [
+        "Callout anchors",
+        "body clearance",
+        "captions"
+      ]
+    },
+    "steps": [
+      "Sync the presenter take",
+      "Track gestures",
+      "Reveal each graphic at the matching gesture"
+    ],
+    "check": "Do gestures land on the correct graphics without covering the presenter?",
+    "repair": "Missed pointer → retime or reposition the graphic."
+  },
+  "On-location reporting": {
+    "route": "interview",
+    "complex": true,
+    "dependencies": {
+      "Position": [
+        "Verified location",
+        "date",
+        "recognizable landmark"
+      ],
+      "Report": [
+        "Stand-up take",
+        "observed facts",
+        "recorded sound"
+      ],
+      "Coverage": [
+        "Matched cutaways",
+        "location slug",
+        "time context"
+      ]
+    },
+    "steps": [
+      "Confirm the location and date",
+      "Align the stand-up with its sound",
+      "Cut to the observed details"
+    ],
+    "check": "Can the audience distinguish conditions at recording from later context?",
+    "repair": "Mismatched cutaway → replace the location insert."
+  },
+  "Historical reenactments": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Period record": [
+        "Date",
+        "setting",
+        "witnesses",
+        "documented actions"
+      ],
+      "Performance": [
+        "Cast positions",
+        "gestures",
+        "props",
+        "continuity"
+      ],
+      "Disclosure": [
+        "Reenactment label",
+        "opening frame",
+        "hold time"
+      ]
+    },
+    "steps": [
+      "Check period details",
+      "Assemble the directed performance takes",
+      "Match action and add the disclosure"
+    ],
+    "check": "Are invented details distinguishable from documented events?",
+    "repair": "Anachronism → replace the affected take or prop."
+  },
+  "Archival scenes": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Provenance": [
+        "Collection",
+        "reel",
+        "shot",
+        "capture date and place"
+      ],
+      "Event match": [
+        "Depicted event",
+        "participant",
+        "contextual footage limits"
+      ],
+      "Transfer": [
+        "Source cadence",
+        "aspect ratio",
+        "damage",
+        "credit"
+      ]
+    },
+    "steps": [
+      "Verify reel and capture date",
+      "Extract the exact range and conform cadence",
+      "Add date, source and contextual label"
+    ],
+    "check": "Does the sequence show the event it claims to show, at an honest speed?",
+    "repair": "Wrong date → replace or relabel the affected excerpt."
+  },
+  "Historical recreations": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "References": [
+        "Period plans",
+        "photographs",
+        "accounts",
+        "confidence"
+      ],
+      "Reconstruction": [
+        "Known dimensions",
+        "missing forms",
+        "materials"
+      ],
+      "Presentation": [
+        "2D plate or 3D set",
+        "viewpoint",
+        "visible uncertainty"
+      ]
+    },
+    "steps": [
+      "Align references to one scale",
+      "Construct the approved representation",
+      "Render with uncertainty and reconstruction labels"
+    ],
+    "check": "Could a viewer mistake a conjectural detail for a documented feature?",
+    "repair": "Unsupported facade → change only that surface and its views."
+  },
+  "Product showcases": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Identity": [
+        "Model",
+        "variant",
+        "reference dimensions"
+      ],
+      "Feature": [
+        "Operating states",
+        "input",
+        "visible output"
+      ],
+      "Coverage": [
+        "Whole object",
+        "detail angle",
+        "comparison scale"
+      ]
+    },
+    "steps": [
+      "Confirm the exact variant",
+      "Show the product at rest",
+      "Demonstrate the named feature in sequence"
+    ],
+    "check": "Does the shot show what this specific variant can do?",
+    "repair": "Wrong variant → replace the affected reference and view."
+  },
+  "Artifact examination": {
+    "route": "evidence",
+    "complex": true,
+    "dependencies": {
+      "Provenance": [
+        "Catalog ID",
+        "chain of custody",
+        "dating confidence"
+      ],
+      "Surface": [
+        "Wear marks",
+        "inscriptions",
+        "restoration history"
+      ],
+      "Inspection": [
+        "Scale reference",
+        "orientation",
+        "detail order"
+      ]
+    },
+    "steps": [
+      "Match the object to its catalog entry",
+      "Orient the full artifact",
+      "Isolate and annotate the diagnostic mark"
+    ],
+    "check": "Is the mark visible at the stated scale and distinguished from restoration?",
+    "repair": "Wrong inscription → revisit the detail crop and label."
+  },
+  "Object close-ups": {
+    "route": "source",
+    "complex": false,
+    "dependencies": {
+      "Target": [
+        "Feature size",
+        "position on the object"
+      ],
+      "Optics": [
+        "Sharp region",
+        "magnification",
+        "glare limits"
+      ],
+      "Continuity": [
+        "Wider reference",
+        "cut point",
+        "detail hold"
+      ]
+    },
+    "steps": [
+      "Establish the object",
+      "Match the feature into close-up",
+      "Hold the sharp detail on the narrated cue"
+    ],
+    "check": "Can viewers locate the detail on the whole object and read it clearly?",
+    "repair": "Glare obscures the mark → replace or relight the detail."
+  },
+  "Animated diagrams": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Model": [
+        "Parts",
+        "labels",
+        "connections",
+        "units"
+      ],
+      "States": [
+        "Inputs",
+        "intermediate states",
+        "output"
+      ],
+      "Motion": [
+        "Anchor points",
+        "direction",
+        "handoff frames"
+      ]
+    },
+    "steps": [
+      "Lay out the parts",
+      "Link state changes to the narration",
+      "Animate and hold the result"
+    ],
+    "check": "Can viewers trace cause to effect without following an ambiguous arrow?",
+    "repair": "Reversed arrow → repair that path and its timing."
+  },
+  "Infographics": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Data": [
+        "Source",
+        "unit",
+        "denominator",
+        "period"
+      ],
+      "Encoding": [
+        "Scale",
+        "visual key",
+        "hierarchy"
+      ],
+      "Pacing": [
+        "Reveal order",
+        "comparison hold",
+        "citation"
+      ]
+    },
+    "steps": [
+      "Recalculate the values",
+      "Lay out comparable marks",
+      "Reveal the key difference and hold"
+    ],
+    "check": "Can viewers read the right units and compare like with like?",
+    "repair": "Mismatched denominator → correct the data and redraw dependent marks."
+  },
+  "Technical demonstrations": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Setup": [
+        "Starting state",
+        "components",
+        "known conditions"
+      ],
+      "Action": [
+        "Ordered operations",
+        "prerequisites",
+        "expected responses"
+      ],
+      "Result": [
+        "Visible measurement",
+        "baseline",
+        "exceptions"
+      ]
+    },
+    "steps": [
+      "Document the baseline",
+      "Show each directed operation",
+      "Compare the measured result with the baseline"
+    ],
+    "check": "Does the demonstration show all steps needed to explain the result?",
+    "repair": "Missing step → insert the relevant action and adjust the transition."
+  },
+  "Evidence presentation": {
+    "route": "evidence",
+    "complex": true,
+    "dependencies": {
+      "Record": [
+        "Original source",
+        "page",
+        "complete passage"
+      ],
+      "Claim": [
+        "Exact supported phrase",
+        "excluded inferences"
+      ],
+      "Reading path": [
+        "Context view",
+        "detail crop",
+        "highlight and citation"
+      ]
+    },
+    "steps": [
+      "Verify the passage",
+      "Establish the full record",
+      "Reveal the cited words and hold for reading"
+    ],
+    "check": "Can a viewer locate the passage and distinguish fact from interpretation?",
+    "repair": "Lost context → widen the crop and redo the highlight."
+  },
+  "Document analysis": {
+    "route": "evidence",
+    "complex": true,
+    "dependencies": {
+      "Original": [
+        "Edition",
+        "page order",
+        "unaltered scan"
+      ],
+      "Transcription": [
+        "Matched lines",
+        "uncertain characters",
+        "units"
+      ],
+      "Analysis": [
+        "Reference marks",
+        "comparison order",
+        "inference limits"
+      ]
+    },
+    "steps": [
+      "Register the page and transcript",
+      "Link annotations to the cited lines",
+      "Reveal each inference after its evidence"
+    ],
+    "check": "Does every annotation point to the right passage, with ambiguity preserved?",
+    "repair": "Misread character → correct transcription and dependent annotations."
+  },
+  "Investigative reconstruction": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Timeline": [
+        "Source timestamps",
+        "clock offsets",
+        "known gaps"
+      ],
+      "Space": [
+        "Verified positions",
+        "distances",
+        "lines of sight"
+      ],
+      "Uncertainty": [
+        "Alternative paths",
+        "inferred intervals",
+        "disclosure"
+      ]
+    },
+    "steps": [
+      "Normalize the clocks",
+      "Build the directed map or 3D set",
+      "Stage known events and distinguish hypotheses"
+    ],
+    "check": "Can the viewer identify the last confirmed event and where inference begins?",
+    "repair": "Impossible sightline → revisit the positions and affected views."
+  },
+  "Abstract visualization": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Idea": [
+        "Variables",
+        "relationships",
+        "changing state"
+      ],
+      "Encoding": [
+        "Shape",
+        "position",
+        "color meaning"
+      ],
+      "Progression": [
+        "Starting pattern",
+        "transformation",
+        "final read"
+      ]
+    },
+    "steps": [
+      "Map each idea to a visual property",
+      "Build the initial state",
+      "Animate the single explanatory change"
+    ],
+    "check": "Can viewers interpret the change without mistaking it for measured data?",
+    "repair": "Ambiguous encoding → revise the visual key."
+  },
+  "Artistic recreation": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Source": [
+        "Reference accounts",
+        "verified details",
+        "omissions"
+      ],
+      "Art direction": [
+        "Medium",
+        "silhouettes",
+        "palette",
+        "visual motifs"
+      ],
+      "Disclosure": [
+        "Interpretation label",
+        "factual boundaries"
+      ]
+    },
+    "steps": [
+      "Separate evidence from interpretation",
+      "Build the approved composition",
+      "Reveal the artwork with its label"
+    ],
+    "check": "Is the artistic interpretation clearly identifiable?",
+    "repair": "Invented detail reads as fact → simplify that element."
+  },
+  "Conceptual simulations": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Assumptions": [
+        "Starting state",
+        "rules",
+        "parameter range"
+      ],
+      "Scenarios": [
+        "Baseline",
+        "one changed factor",
+        "predicted outcome"
+      ],
+      "Presentation": [
+        "Common scale",
+        "uncertainty",
+        "hypothetical label"
+      ]
+    },
+    "steps": [
+      "Build and check the baseline",
+      "Run the directed alternative",
+      "Compare states with assumptions visible"
+    ],
+    "check": "Can viewers see what changed and why this is a scenario?",
+    "repair": "Inconsistent starting state → rerun the affected scenario."
+  },
+  "Symbolic imagery": {
+    "route": "source",
+    "complex": false,
+    "dependencies": {
+      "Symbol": [
+        "Object",
+        "intended meaning",
+        "cultural context"
+      ],
+      "Placement": [
+        "First appearance",
+        "repetition",
+        "variation"
+      ],
+      "Payoff": [
+        "Return cue",
+        "duration",
+        "final association"
+      ]
+    },
+    "steps": [
+      "Establish the motif",
+      "Place it at the approved turning point",
+      "Return to it at the payoff"
+    ],
+    "check": "Does the motif earn its meaning without implying a false connection?",
+    "repair": "Distracting recurrence → adjust the specified beat."
+  },
+  "Visual metaphors": {
+    "route": "motion",
+    "complex": true,
+    "dependencies": {
+      "Concept": [
+        "Abstract relation",
+        "its limits"
+      ],
+      "Analogy": [
+        "Mapped objects",
+        "shared behavior",
+        "breaking point"
+      ],
+      "Transition": [
+        "Entry cue",
+        "demonstration",
+        "return to reality"
+      ]
+    },
+    "steps": [
+      "Establish the real question",
+      "Show the corresponding action",
+      "Return before the analogy breaks down"
+    ],
+    "check": "Is the intended relationship clear without adding a false implication?",
+    "repair": "Overextended analogy → shorten the demonstration."
+  },
+  "Emotional montages": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Arc": [
+        "Opening feeling",
+        "turning beat",
+        "destination"
+      ],
+      "Material": [
+        "Verified subjects",
+        "dates",
+        "original context"
+      ],
+      "Rhythm": [
+        "Shot lengths",
+        "pauses",
+        "score handoff"
+      ]
+    },
+    "steps": [
+      "Group shots by the intended progression",
+      "Cut to the narration and pauses",
+      "Check the sequence again with the score"
+    ],
+    "check": "Does the montage retain each person’s context and avoid false causality?",
+    "repair": "Misleading adjacency → reorder the two affected shots."
+  }
+}

@@ -6,6 +6,8 @@ A production workflow for researched YouTube documentaries made for TV viewing. 
 
 The [pyramid](studio/pyramid.json) covers 276 techniques across 63 groups. A 3D branch includes subjects, environment, lens, camera movement, lighting and focus. A 2D branch includes editable layers, background and animation timing. Every scene requires playback review. Separate music and effects reviews require watching and listening to the scored and fully mixed movies.
 
+Each technique has an [individual dependency tree and workflow](docs/pyramid.md). Astra decides which parts need image generation, a reference edit, reuse, authentic source material or a native renderer. A repair can edit just one moving part. The queue screens complex components before assembly and every completed scene afterward.
+
 ## Render the demo from this checkout
 
 The [cinema renderer](docs/cinema.md) turns Three.js assemblies and animated vector diagrams into 1080p shots. Start with [The Sound of Vinyl](examples/groove) for the full sequence, or [Cassini](examples/cassini) for the two visual references. The editable models, graphics and shaders live in [tools/designs](tools/designs) and [studio/cinema](studio/cinema). The commands use the same rendering functions as approved production shots.
@@ -83,7 +85,7 @@ The [30-second example](examples/harbour) is a fictional ticket puzzle. It conta
 
 ## Services and privacy
 
-The explicit `voice` command sends one section and its direction per request to Gemini 3.8 Flash TTS using `GEMINI_API_KEY`. Visual artists can use the available GPT Image tool during production. The optional `artwork --generate` path uses `OPENAI_API_KEY` and sends prompts with scene context, plus the parent PNG for each edit. Provider costs and quota depend on the account. Plain `artwork` lists tasks locally.
+The explicit `voice` command sends one section and its direction per request to Gemini 3.8 Flash TTS using `GEMINI_API_KEY`. Visual artists can use the available GPT Image tool during production. The optional `artwork --generate` path uses `OPENAI_API_KEY` and sends the directed prompts and the actual reference PNG for each edit. Provider costs and quota depend on the account. Plain `artwork` lists tasks locally.
 
 Only an explicit `find-audio` search sends the cue’s search terms and category to OpenGameArt. Keep credentials in an environment secret manager. Keep productions in ignored `projects/` directories. Download only authorized media and record license evidence. No stock library, generated art, API responses or completed film is included.
 

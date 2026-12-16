@@ -1,0 +1,779 @@
+{
+  "Extreme wide shot": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Geography": [
+        "horizon",
+        "terrain bounds"
+      ],
+      "Scale": [
+        "tiny subject",
+        "reference landmark"
+      ],
+      "Read": [
+        "orientation cue",
+        "hold frames"
+      ]
+    },
+    "steps": [
+      "Establish terrain limits",
+      "Place the scale reference",
+      "Hold until the subject can be located"
+    ],
+    "check": "Is the subject findable within the geography?",
+    "repair": "Adjust the landmark framing"
+  },
+  "Wide shot": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Stage": [
+        "action bounds",
+        "entry routes"
+      ],
+      "Framing": [
+        "headroom",
+        "ground contact"
+      ],
+      "Travel": [
+        "exit direction",
+        "edge clearance"
+      ]
+    },
+    "steps": [
+      "Trace the complete action",
+      "Fit the full body and ground",
+      "Protect exits throughout the move"
+    ],
+    "check": "Is the whole action visible without edge clipping?",
+    "repair": "Widen the travel margin"
+  },
+  "Medium shot": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Body": [
+        "torso crop",
+        "hand range"
+      ],
+      "Look": [
+        "eyeline",
+        "lead room"
+      ],
+      "Space": [
+        "background separation",
+        "caption area"
+      ]
+    },
+    "steps": [
+      "Frame the torso",
+      "Check the widest gesture",
+      "Reserve room on the gaze side"
+    ],
+    "check": "Are gestures and expression readable together?",
+    "repair": "Move the crop below the hands"
+  },
+  "Close-up": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Focus": [
+        "expression or feature",
+        "sharp plane"
+      ],
+      "Composition": [
+        "eye line",
+        "edge crop"
+      ],
+      "Timing": [
+        "reaction onset",
+        "settled beat"
+      ]
+    },
+    "steps": [
+      "Locate the expressive feature",
+      "Set the tight frame",
+      "Hold through the reaction"
+    ],
+    "check": "Can the expression be read at normal speed?",
+    "repair": "Adjust the reaction hold"
+  },
+  "Extreme close-up": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Detail": [
+        "target mark",
+        "surrounding identifier"
+      ],
+      "Resolution": [
+        "source pixels",
+        "magnification ceiling"
+      ],
+      "Context": [
+        "preceding wide reference",
+        "match position"
+      ]
+    },
+    "steps": [
+      "Anchor the detail in context",
+      "Isolate within pixel limits",
+      "Match into the tight crop"
+    ],
+    "check": "Can the viewer still identify the object?",
+    "repair": "Restore the contextual lead-in"
+  },
+  "Macro shot": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Scale": [
+        "reproduction ratio",
+        "scale cue"
+      ],
+      "Optics": [
+        "working distance",
+        "critical focus depth"
+      ],
+      "Surface": [
+        "glare angle",
+        "texture detail"
+      ]
+    },
+    "steps": [
+      "Set the physical scale",
+      "Align the sharp plane",
+      "Check reflections across the detail"
+    ],
+    "check": "Is the tiny feature sharp with a credible size cue?",
+    "repair": "Refine the focal plane"
+  },
+  "Aerial / drone shot": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Route": [
+        "flight path",
+        "altitude range"
+      ],
+      "Ground": [
+        "orientation landmark",
+        "travel vector"
+      ],
+      "View": [
+        "horizon roll",
+        "descent timing"
+      ]
+    },
+    "steps": [
+      "Align aerial footage to geography",
+      "Follow the approved path",
+      "Settle on the ground reference"
+    ],
+    "check": "Can the viewer orient the aerial view relative to the ground?",
+    "repair": "Correct roll or landmark alignment"
+  },
+  "Low-angle shot": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "View": [
+        "eye height",
+        "upward angle"
+      ],
+      "Lines": [
+        "vertical convergence",
+        "foreground limits"
+      ],
+      "Meaning": [
+        "scale cue",
+        "subject emphasis"
+      ]
+    },
+    "steps": [
+      "Establish the low viewpoint",
+      "Protect vertical references",
+      "Evaluate the implied stature"
+    ],
+    "check": "Does the angle exaggerate authority or scale beyond intent?",
+    "repair": "Reduce the upward angle"
+  },
+  "High-angle shot": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Position": [
+        "elevated origin",
+        "downward pitch"
+      ],
+      "Coverage": [
+        "floor plan",
+        "subject footprint"
+      ],
+      "Overlap": [
+        "foreground clearance",
+        "shadow shapes"
+      ]
+    },
+    "steps": [
+      "Check the elevated sightline",
+      "Separate subjects against the ground",
+      "Maintain layout through movement"
+    ],
+    "check": "Are relative positions visible without misleading scale?",
+    "repair": "Change elevation to clear the overlap"
+  },
+  "POV shot": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Observer": [
+        "eye position",
+        "height"
+      ],
+      "Look": [
+        "gaze target",
+        "visible field"
+      ],
+      "Continuity": [
+        "preceding eyeline",
+        "return angle"
+      ]
+    },
+    "steps": [
+      "Match the observer’s gaze",
+      "Restrict the view to their sightline",
+      "Return to the observer"
+    ],
+    "check": "Does the shot show only what the observer could see?",
+    "repair": "Remove objects outside the sightline"
+  },
+  "Over-the-shoulder shot": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Anchor": [
+        "foreground shoulder",
+        "screen side"
+      ],
+      "Partner": [
+        "eye height",
+        "face clearance"
+      ],
+      "Axis": [
+        "conversation line",
+        "reverse angle"
+      ]
+    },
+    "steps": [
+      "Establish the dialogue axis",
+      "Place shoulder and partner",
+      "Match the reverse eyeline"
+    ],
+    "check": "Does the shoulder frame the partner without hiding expression?",
+    "repair": "Shift the foreground crop"
+  },
+  "Bird's-eye view": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Plane": [
+        "ground origin",
+        "north reference"
+      ],
+      "Projection": [
+        "vertical axis",
+        "scale variation"
+      ],
+      "Layout": [
+        "object footprints",
+        "route spacing"
+      ]
+    },
+    "steps": [
+      "Align to the ground plane",
+      "Correct unwanted tilt",
+      "Separate overlapping footprints"
+    ],
+    "check": "Are plan-view distances and directions legible?",
+    "repair": "Restore top-down alignment"
+  },
+  "Static shot": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Anchor": [
+        "locked frame",
+        "stable landmark"
+      ],
+      "Action": [
+        "internal movement",
+        "frame edges"
+      ],
+      "Hold": [
+        "start frame",
+        "exit frame"
+      ]
+    },
+    "steps": [
+      "Register a fixed reference",
+      "Remove unintended drift",
+      "Play the complete internal action"
+    ],
+    "check": "Does framing stay still while the action remains visible?",
+    "repair": "Stabilize against the anchor"
+  },
+  "Pan": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Arc": [
+        "start bearing",
+        "end bearing"
+      ],
+      "Rate": [
+        "turn duration",
+        "easing"
+      ],
+      "Landing": [
+        "target landmark",
+        "settle length"
+      ]
+    },
+    "steps": [
+      "Lock pitch and origin",
+      "Sweep the approved horizontal arc",
+      "Settle on the landmark"
+    ],
+    "check": "Is the horizontal move readable without judder?",
+    "repair": "Lengthen the turn or adjust easing"
+  },
+  "Tilt": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Axis": [
+        "pivot height",
+        "pitch endpoints"
+      ],
+      "Reveal": [
+        "vertical landmark",
+        "occlusion frame"
+      ],
+      "Limits": [
+        "roll tolerance",
+        "top clearance"
+      ]
+    },
+    "steps": [
+      "Fix the horizontal bearing",
+      "Rotate through the specified pitch",
+      "Hold the upper or lower detail"
+    ],
+    "check": "Does the vertical reveal land without rolling the frame?",
+    "repair": "Rekey pitch endpoints"
+  },
+  "Push-in": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Focus": [
+        "target point",
+        "initial scale"
+      ],
+      "Approach": [
+        "path length",
+        "foreground clearance"
+      ],
+      "Finish": [
+        "final size",
+        "deceleration"
+      ]
+    },
+    "steps": [
+      "Set the starting separation",
+      "Advance toward the subject",
+      "Ease into the final emphasis"
+    ],
+    "check": "Does the approach reveal useful detail without collision?",
+    "repair": "Shorten the approach path"
+  },
+  "Pull-out": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Start": [
+        "detail bounds",
+        "focal subject"
+      ],
+      "Retreat": [
+        "distance",
+        "obstacles"
+      ],
+      "Reveal": [
+        "context landmark",
+        "closing composition"
+      ]
+    },
+    "steps": [
+      "Begin on the known detail",
+      "Retreat along the cleared route",
+      "Hold the newly visible context"
+    ],
+    "check": "Does the wider view explain the detail’s surroundings?",
+    "repair": "Change the retreat endpoint"
+  },
+  "Tracking": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Subject": [
+        "position samples",
+        "heading"
+      ],
+      "Follow": [
+        "relative offset",
+        "lag"
+      ],
+      "Coverage": [
+        "screen position",
+        "lead clearance"
+      ]
+    },
+    "steps": [
+      "Sample subject movement",
+      "Apply the directed follow offset",
+      "Smooth turns while retaining lead room"
+    ],
+    "check": "Does the subject remain consistently framed during turns?",
+    "repair": "Correct lag on the affected keys"
+  },
+  "Dolly": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Track": [
+        "world endpoints",
+        "rail curve"
+      ],
+      "Lens": [
+        "fixed focal length",
+        "focus distances"
+      ],
+      "Parallax": [
+        "near reference",
+        "far reference"
+      ]
+    },
+    "steps": [
+      "Lay out the travel rail",
+      "Move the viewpoint at fixed focal length",
+      "Measure relative foreground shift"
+    ],
+    "check": "Does genuine parallax accompany camera travel?",
+    "repair": "Correct the translation track"
+  },
+  "Orbit": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Center": [
+        "pivot",
+        "radius"
+      ],
+      "Arc": [
+        "elevation",
+        "angular endpoints"
+      ],
+      "Visibility": [
+        "clearance",
+        "backside coverage"
+      ]
+    },
+    "steps": [
+      "Locate the pivot",
+      "Sample the orbit for obstructions",
+      "Maintain subject aim through the arc"
+    ],
+    "check": "Does the orbit reveal a new side without losing its center?",
+    "repair": "Adjust radius near the obstruction"
+  },
+  "Zoom": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Lens": [
+        "starting field of view",
+        "ending field of view"
+      ],
+      "Target": [
+        "optical center",
+        "final crop"
+      ],
+      "Timing": [
+        "zoom rate",
+        "hold"
+      ]
+    },
+    "steps": [
+      "Fix the viewpoint",
+      "Interpolate the lens or crop",
+      "Check center and final resolution"
+    ],
+    "check": "Does scale change without unintended translation?",
+    "repair": "Recenter the zoom"
+  },
+  "Crane": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Lift": [
+        "height range",
+        "horizontal reach"
+      ],
+      "Arc": [
+        "pivot position",
+        "clearance"
+      ],
+      "Aim": [
+        "target change",
+        "final horizon"
+      ]
+    },
+    "steps": [
+      "Map the lift arc",
+      "Check overhead clearances",
+      "Coordinate tilt with elevation"
+    ],
+    "check": "Does the rising view reveal geography smoothly?",
+    "repair": "Correct lift and tilt synchronization"
+  },
+  "Handheld": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Basis": [
+        "stable action",
+        "operator position"
+      ],
+      "Motion": [
+        "translation envelope",
+        "roll limit"
+      ],
+      "Readability": [
+        "stabilized intervals",
+        "caption protection"
+      ]
+    },
+    "steps": [
+      "Preserve the main action",
+      "Constrain irregular motion",
+      "Settle during essential detail"
+    ],
+    "check": "Is motion motivated and comfortable at playback speed?",
+    "repair": "Reduce disruptive high-frequency shake"
+  },
+  "Rack focus": {
+    "route": "camera",
+    "complex": false,
+    "dependencies": {
+      "Host": [
+        "3D camera with supported focus or a recorded focus pull",
+        "source reference"
+      ],
+      "Targets": [
+        "Near point",
+        "far point",
+        "subject distance"
+      ],
+      "Transfer": [
+        "Start and end frames",
+        "blur limit",
+        "settled hold"
+      ]
+    },
+    "steps": [
+      "Check the host supports the pull",
+      "Set focus marks and interpolation",
+      "Render or trim the transition in context"
+    ],
+    "check": "Does the intended subject become sharp on the spoken cue?",
+    "repair": "Focus lands late → repair the lens track or source range."
+  },
+  "Slow motion": {
+    "route": "edit",
+    "complex": false,
+    "dependencies": {
+      "Capture": [
+        "native frame rate",
+        "exposure"
+      ],
+      "Retime": [
+        "conform rate",
+        "interpolation limits"
+      ],
+      "Clarity": [
+        "event anchor",
+        "slow-motion disclosure"
+      ]
+    },
+    "steps": [
+      "Verify available frames",
+      "Conform to the slower rate",
+      "Align the decisive frame and label"
+    ],
+    "check": "Do repeated or invented frames misrepresent the event?",
+    "repair": "Return to native captured frames"
+  },
+  "Fast motion": {
+    "route": "edit",
+    "complex": false,
+    "dependencies": {
+      "Interval": [
+        "real duration",
+        "compression factor"
+      ],
+      "Sampling": [
+        "frame stride",
+        "critical events"
+      ],
+      "Context": [
+        "clock cue",
+        "audio treatment"
+      ]
+    },
+    "steps": [
+      "Map real time to screen time",
+      "Protect essential action frames",
+      "Show elapsed time"
+    ],
+    "check": "Is compression apparent without losing the important step?",
+    "repair": "Restore omitted action frames"
+  },
+  "Time-lapse": {
+    "route": "edit",
+    "complex": false,
+    "dependencies": {
+      "Series": [
+        "timestamps",
+        "capture interval"
+      ],
+      "Alignment": [
+        "locked reference",
+        "exposure drift"
+      ],
+      "Display": [
+        "elapsed time",
+        "output cadence"
+      ]
+    },
+    "steps": [
+      "Sort captures by time",
+      "Align and deflicker",
+      "Encode with elapsed-time context"
+    ],
+    "check": "Does the passage of time read accurately across gaps?",
+    "repair": "Mark gaps or correct the cadence"
+  },
+  "Hyperlapse": {
+    "route": "edit",
+    "complex": false,
+    "dependencies": {
+      "Travel": [
+        "path samples",
+        "step distance"
+      ],
+      "Anchor": [
+        "tracking landmark",
+        "rotation tolerance"
+      ],
+      "Cadence": [
+        "speed profile",
+        "missing positions"
+      ]
+    },
+    "steps": [
+      "Order frames by distance",
+      "Register the anchor",
+      "Smooth travel while retaining real turns"
+    ],
+    "check": "Does the route progress continuously without landmark jumps?",
+    "repair": "Realign the unstable path segment"
+  },
+  "Freeze frame": {
+    "route": "edit",
+    "complex": false,
+    "dependencies": {
+      "Source": [
+        "frame number",
+        "sharpness"
+      ],
+      "Hold": [
+        "duration",
+        "annotation timing"
+      ],
+      "Resume": [
+        "return frame",
+        "audio continuity"
+      ]
+    },
+    "steps": [
+      "Extract the exact evidence frame",
+      "Hold for reading",
+      "Resume at the intended motion phase"
+    ],
+    "check": "Can viewers distinguish the deliberate freeze from a playback fault?",
+    "repair": "Adjust the freeze boundary"
+  },
+  "Reverse motion": {
+    "route": "edit",
+    "complex": false,
+    "dependencies": {
+      "Range": [
+        "original order",
+        "reverse limits"
+      ],
+      "Purpose": [
+        "replay cue",
+        "chronology warning"
+      ],
+      "Audio": [
+        "replacement bed",
+        "return point"
+      ]
+    },
+    "steps": [
+      "Preserve a forward reference",
+      "Reverse the bounded interval",
+      "Signal the replay and return to chronology"
+    ],
+    "check": "Could the reversal be misread as a real event sequence?",
+    "repair": "Restore the forward context"
+  },
+  "Speed ramping": {
+    "route": "edit",
+    "complex": false,
+    "dependencies": {
+      "Curve": [
+        "speed keys",
+        "transition frames"
+      ],
+      "Anchor": [
+        "impact frame",
+        "normal-speed interval"
+      ],
+      "Quality": [
+        "sample density",
+        "artifact limits"
+      ]
+    },
+    "steps": [
+      "Pin the event frame",
+      "Integrate the speed curve",
+      "Check motion at each rate change"
+    ],
+    "check": "Are timing changes smooth and the event on cue?",
+    "repair": "Recalculate the ramp near the event"
+  }
+}

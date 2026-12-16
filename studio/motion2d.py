@@ -68,7 +68,16 @@ def render(root, scene_id):
     require(all(0 <= x < 1920 and 0 <= y < 1080 for x, y in route), "Route outside frame")
     trace(route, 0)
     icon = None
-    wanted = [j for j in jobs(root) if scene_id in j["scenes"]]
+    from . import art_direction, workflow
+
+    wanted = jobs(root, scene_id)
+    if workflow.enabled(root):
+        names = {
+            p["id"]
+            for p in art_direction.images(scene)
+            if "layer" not in p and "placement" not in p
+        }
+        wanted = [job for job in wanted if any(b["name"] in names for b in job["bindings"])]
     require(len(wanted) <= 1, "Author a custom shot for multiple symbols")
     if wanted:
         require(cached(root, wanted[0]), "Resolve the requested icon first")

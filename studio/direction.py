@@ -134,10 +134,10 @@ def validate_scene(row, section):
     )
     spatial = any(key[1] in DEPTH for key, _ in selected)
     require(
-        spatial == (row["mode"] == "3d"),
+        (spatial if row["mode"] == "3d" else row["technique"] not in DEPTH),
         f"{sid} pair a 3D technique with mode 3d for Three.js production",
     )
-    if spatial:
+    if row["mode"] == "3d":
         brief = row.get("spatial")
         details(brief, f"{sid} spatial brief", *SPATIAL_FIELDS)
         require(
@@ -147,7 +147,7 @@ def validate_scene(row, section):
         )
     else:
         require("spatial" not in row, f"{sid} route the spatial brief to mode 3d")
-    if row["mode"] == "3d" or any(
+    if spatial or any(
         key[1]
         in {
             "Historical reenactments",
@@ -177,7 +177,15 @@ def snapshot(root):
 
     extra = {}
     if workflow.enabled(root):
+        from . import art_direction, dialogue
+
         extra = {
+            "speech_references": {
+                s["id"]: dialogue.sources(root, s) for s in read(root, "techniques")
+            },
+            "image_references": {
+                s["id"]: art_direction.validate(root, s) for s in read(root, "techniques")
+            },
             "voice_approval": workflow.gate(root, "voice"),
             "implementation": dependencies.forms(root),
         }
@@ -221,7 +229,14 @@ def current(root):
 def treatment(scene, implementation=None):
     selected = {k: scene.get(k) for k in ROUTING}
     if implementation:
-        selected.update(renderer=scene.get("renderer"), build=implementation["shot/" + scene["id"]])
+        selected.update(
+            renderer=scene.get("renderer"),
+            build=implementation["shot/" + scene["id"]],
+            visual_parts=scene.get("visual_parts"),
+            primary_category=scene.get("primary_category"),
+            speech=scene.get("speech"),
+            source_mute_reason=scene.get("source_mute_reason"),
+        )
         if scene["mode"] == "2d":
             selected["style"] = implementation["style"]
     return digest(selected)

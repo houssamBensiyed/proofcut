@@ -11,7 +11,7 @@ import urllib.request
 import wave
 from pathlib import Path
 
-from .plan import digest, film, locked, read, require, save
+from .plan import digest, film, local, locked, read, require, save
 
 VOICE_MODEL = "gemini-3.8-flash-tts"
 NARRATOR = "Charon"
@@ -125,8 +125,11 @@ def narrate(root, only=None):
 
 def jobs(root, shot=None):
     """Resolve base art first, then edits tied to the exact approved parent bytes."""
+    from . import art_direction, workflow
     from .plan import ID, fields, number
+    from .spotting import checksum
 
+    directed = workflow.enabled(root)
     f = film(root)
     style = read(root, "style") if (root / "style.json").exists() else {}
     sections = {s["id"]: s for s in f["sections"]}
@@ -137,9 +140,11 @@ def jobs(root, shot=None):
         sid = scene["id"]
         if shot and shot != sid:
             continue
-        entries = []
+        if directed:
+            art_direction.validate(root, scene)
+        entries = art_direction.directed_images(root, scene) if directed else []
         for icon in scene.get("icons", []):
-            # Old plans remain usable. New requests live with the shot artist.
+            # Unmigrated productions can still render their original artwork.
             if icon not in entries:
                 entries.append(icon)
         sidecar = "shots/" + sid + ".art"
@@ -149,7 +154,8 @@ def jobs(root, shot=None):
             require(isinstance(specs, list), "Art requests must be an array")
             entries += specs
         require(
-            not entries or scene["mode"] in ("2d", "3d"), "Illustrations belong in animated shots"
+            directed or not entries or scene["mode"] in ("2d", "3d"),
+            "Illustrations belong in animated shots",
         )
         names = set()
         for index, obj in enumerate(entries):
@@ -169,16 +175,29 @@ def jobs(root, shot=None):
                 "Single complete subject on a transparent square canvas. Keep all edges visible "
                 "with clear margins. No labels, branding, ground plane, frame or shadows outside the subject."
             )
-            key = digest(prompt)[:24]
+            operation = obj.get("method", "generate") if directed else "generate"
+            extra = {}
+            if directed:
+                extra["canvas"] = obj["canvas"]
+                if "size" in obj:
+                    extra["size"] = obj["size"]
+                prompt = obj.get("prompt", "Reuse approved image unchanged")
+                if operation in ("edit", "reuse"):
+                    path = local(root, obj["reference"])
+                    extra.update(reference=obj["reference"], reference_sha256=checksum(path))
+                if operation == "edit":
+                    prompt += " Preserve " + obj["preserve"]
+            key = digest([operation, prompt, extra] if directed else prompt)[:24]
             parent = tasks.setdefault(
                 key,
                 {
                     "key": key,
-                    "operation": "generate",
+                    "operation": operation,
                     "prompt": prompt,
-                    "file": f"art/{key}.png",
+                    "file": obj["reference"] if operation == "reuse" else f"art/{key}.png",
                     "scenes": [],
                     "bindings": [],
+                    **extra,
                 },
             )
             bind(parent, sid, name, [0.5, 0.5], bool(parts))
@@ -209,14 +228,23 @@ def jobs(root, shot=None):
                     "surfaces of this piece where moving a joint would expose them. Do not center, "
                     "resize or crop the part. No text, extra props or contact sheet."
                 )
-                child_key = digest([key, parent_hash, edit])[:24]
+                reference, reference_hash = parent["file"], parent_hash
+                correction = obj.get("_part_edits", {}).get(pid) if directed else None
+                if correction:
+                    reference, reference_hash = correction["reference"], correction["sha256"]
+                    edit = correction["prompt"] + " Preserve " + correction["preserve"]
+                child_key = digest(
+                    [key, parent_hash, edit, reference_hash]
+                    if correction
+                    else [key, parent_hash, edit]
+                )[:24]
                 job = tasks.setdefault(
                     child_key,
                     {
                         "key": child_key,
                         "operation": "edit",
-                        "reference": parent["file"],
-                        "reference_sha256": parent_hash,
+                        "reference": reference,
+                        "reference_sha256": reference_hash,
                         "file": f"art/{child_key}.png",
                         "prompt": edit,
                         "scenes": [],
@@ -235,17 +263,27 @@ def bind(job, scene, name, pivot, reference):
     )
 
 
-def verify_png(raw, reference=None):
+def verify_png(raw, reference=None, *, canvas="cutout"):
+
     from PIL import Image
 
     with Image.open(io.BytesIO(raw)) as image:
         require(
-            image.format == "PNG" and min(image.size) >= 512 and image.mode == "RGBA",
-            "Expected a transparent RGBA PNG at least 512 px on each side",
+            image.format == "PNG"
+            and min(image.size) >= 512
+            and (image.mode == "RGBA" or (canvas == "plate" and image.mode == "RGB")),
+            f"Expected an RGB or RGBA PNG plate or transparent RGBA cutout of at least 512 px per side for {canvas}",
         )
         if reference:
             with Image.open(reference) as parent:
                 require(parent.size == image.size, "Keep the original parent canvas dimensions")
+        if canvas == "plate":
+            image.load()
+            require(
+                image.mode == "RGB" or image.getchannel("A").getextrema()[1] > 160,
+                "Empty image plate",
+            )
+            return
         alpha = image.getchannel("A")
         require(
             alpha.getextrema()[0] < 10 and alpha.getextrema()[1] > 160,
@@ -260,6 +298,15 @@ def cached(root, job):
     if not p.is_file() or not p.with_suffix(".json").is_file():
         return False
     record = json.loads(p.with_suffix(".json").read_text())
+    if "reference" in job:
+        ref = local(root, job["reference"])
+        if (
+            not ref.exists()
+            or hashlib.sha256(ref.read_bytes()).hexdigest() != job["reference_sha256"]
+        ):
+            return False
+    if job["operation"] == "reuse":
+        return bool(record.get("model")) and record.get("sha256") == job["reference_sha256"]
     return (
         record.get("prompt") == job["prompt"]
         and bool(record.get("model"))
@@ -269,6 +316,12 @@ def cached(root, job):
 
 
 def store_art(root, job, raw, model):
+    require(job["operation"] != "reuse", "A reused image is read-only")
+    if "reference" in job:
+        require(
+            local(root, job["file"]) != local(root, job["reference"]),
+            "Never overwrite an edit reference",
+        )
     require(model and str(model).strip(), "Name the image model")
     reference = root / job["reference"] if "reference" in job else None
     if reference:
@@ -276,8 +329,19 @@ def store_art(root, job, raw, model):
             hashlib.sha256(reference.read_bytes()).hexdigest() == job["reference_sha256"],
             "Parent artwork changed",
         )
-    verify_png(raw, reference)
+    verify_png(raw, reference, canvas=job.get("canvas", "cutout"))
+    if "size" in job:
+        from PIL import Image
+
+        with Image.open(io.BytesIO(raw)) as image:
+            require(job["size"] == f"{image.width}x{image.height}", "Use the directed canvas size")
     path = root / job["file"]
+    if (root / "workflow/brief.json").exists():
+        require(not cached(root, job), "Current artwork is read-only. Request a directed edit.")
+        require(
+            hashlib.sha256(raw).hexdigest() != job.get("reference_sha256"),
+            "Edit returned the unchanged reference",
+        )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(raw)
     save(path.with_suffix(".json"), dict(job, model=model, sha256=hashlib.sha256(raw).hexdigest()))
@@ -306,17 +370,27 @@ def edit_image(headers, params, raw):
 
 
 def generate_art(root, job, model):
+    require(job["operation"] in {"generate", "edit"}, "No provider call for registered reuse")
     headers = {"Authorization": "Bearer " + secret("OPENAI_API_KEY")}
     params = {
         "model": model,
         "prompt": job["prompt"],
-        "size": "1024x1024",
-        "background": "transparent",
+        "size": job.get("size", "1024x1024"),
+        "background": "opaque" if job.get("canvas") == "plate" else "transparent",
         "output_format": "png",
         "n": 1,
     }
     if job["operation"] == "edit":
-        raw = (root / job["reference"]).read_bytes()
+        raw = local(root, job["reference"]).read_bytes()
+        if "canvas" in job or (root / "workflow/brief.json").exists():
+            from PIL import Image
+
+            with Image.open(io.BytesIO(raw)) as image:
+                require(
+                    image.size in ((1024, 1024), (1536, 1024), (1024, 1536)),
+                    "Use a registered 1024 square or 1536 by 1024 canvas in either orientation for API edits",
+                )
+                params["size"] = f"{image.width}x{image.height}"
         require(hashlib.sha256(raw).hexdigest() == job["reference_sha256"], "Parent source changed")
         reply = edit_image(headers, params, raw)
     else:
@@ -341,17 +415,24 @@ def artwork(root, generate=False, imported=None, model=None, shot=None):
         require(job, "No current scene requests that artwork")
         store_art(root, job, Path(path).read_bytes(), model)
     if generate:
-        for operation in ("generate", "edit"):
-            for job in jobs(root, shot):
-                if job["operation"] == operation and not cached(root, job):
-                    generate_art(root, job, model or "gpt-image-1.5")
+        # A reference edit may itself be the master for several registered part edits.
+        while True:
+            pending = [j for j in jobs(root, shot) if not cached(root, j)]
+            if not pending:
+                break
+            for job in pending:
+                require(job["operation"] != "reuse", "Missing approved artwork for reuse")
+                generate_art(root, job, model or "gpt-image-1.5")
+                require(cached(root, job), "Image generation did not produce a valid receipt")
     tasks = jobs(root, shot)
     pending = [j for j in tasks if not cached(root, j)]
     name = shot + ".art-requests" if shot else "art-requests"
     save(root / "out" / (name + ".json"), pending)
     for scene in read(root, "techniques"):
         sid = scene["id"]
-        if scene["mode"] in ("2d", "3d") and (shot is None or sid == shot):
+        if (scene["mode"] in ("2d", "3d") or scene.get("visual_parts")) and (
+            shot is None or sid == shot
+        ):
             ready = not any(sid in j["scenes"] for j in pending)
             save(
                 root / "out" / (sid + ".layers.json"),

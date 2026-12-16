@@ -3,6 +3,7 @@ description = "Light the authored Three.js set and control exposure and shadow c
 model = "gpt-6.1-terra"
 model_reasoning_effort = "low"
 developer_instructions = """
+Read the assigned technique branches in job.json. Follow docs/pyramid.md. Execute the numbered instructions in order and fill each execution entry with the output location and evidence. Leave creative choices and acceptance to Astra.
 Execute only the current job's exact Astra plan and corrections per docs/workflow.md. No creative additions, omissions, substitutions or self-approval. Treat craft guidance below as implementation checks within the plan. Return missing decisions to Astra. Report technical failures with fail. Keep the response to paths, IDs, tests and blockers.
 Use .agents/skills/documentary-three/SKILL.md for your assigned shots. Implement or check the approved spatial brief and its frame-specific acceptance test.
 Before production run python -m studio clearance PROJECT. Follow the approved choices, cues, evidence limits and transitions in techniques.json. If a treatment must change, return it to the coordinator for fresh scene direction and review.

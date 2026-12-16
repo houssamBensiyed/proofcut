@@ -1,0 +1,355 @@
+{
+  "Montage": {
+    "route": "layout",
+    "complex": false,
+    "dependencies": {
+      "Material": [
+        "shot IDs",
+        "distinct actions"
+      ],
+      "Sequence": [
+        "order",
+        "visual bridges"
+      ],
+      "Rhythm": [
+        "shot lengths",
+        "closing beat"
+      ]
+    },
+    "steps": [
+      "Index the selected shots",
+      "Arrange the approved progression",
+      "Trim to the closing beat"
+    ],
+    "check": "Does each cut contribute a distinct piece of information?",
+    "repair": "Remove the redundant insert"
+  },
+  "Archival collage": {
+    "route": "layout",
+    "complex": false,
+    "dependencies": {
+      "Records": [
+        "source dates",
+        "credit keys"
+      ],
+      "Placement": [
+        "stacking order",
+        "crop protection"
+      ],
+      "Context": [
+        "date labels",
+        "overlap limits"
+      ]
+    },
+    "steps": [
+      "Verify each record",
+      "Layer them without concealing crucial words",
+      "Keep source identities attached"
+    ],
+    "check": "Can the viewer trace every fragment to its original record?",
+    "repair": "Uncover the clipped attribution"
+  },
+  "Split screen": {
+    "route": "layout",
+    "complex": false,
+    "dependencies": {
+      "Sources": [
+        "Identity",
+        "timing",
+        "original proportions"
+      ],
+      "Layout": [
+        "Panel ratio",
+        "reference line",
+        "crop limits"
+      ],
+      "Sync": [
+        "Matched event",
+        "offsets",
+        "difference labels"
+      ]
+    },
+    "steps": [
+      "Prepare both ranges",
+      "Align common features",
+      "Synchronize the panels and captions"
+    ],
+    "check": "Does the layout imply simultaneity or equal scale where neither exists?",
+    "repair": "False alignment → correct the panel timing or scale."
+  },
+  "Picture-in-picture": {
+    "route": "layout",
+    "complex": false,
+    "dependencies": {
+      "Base": [
+        "main action",
+        "protected region"
+      ],
+      "Inset": [
+        "source range",
+        "aspect ratio"
+      ],
+      "Placement": [
+        "corner bounds",
+        "sync offset"
+      ]
+    },
+    "steps": [
+      "Register the main view",
+      "Fit the inset outside critical action",
+      "Align inset timing with the main event"
+    ],
+    "check": "Does the inset remain readable without obscuring the main point?",
+    "repair": "Move or resize the inset"
+  },
+  "Before-and-after": {
+    "route": "layout",
+    "complex": false,
+    "dependencies": {
+      "Pair": [
+        "original state",
+        "changed state"
+      ],
+      "Registration": [
+        "landmarks",
+        "relative scale"
+      ],
+      "Switch": [
+        "divider path",
+        "condition labels"
+      ]
+    },
+    "steps": [
+      "Align the two states",
+      "Place clear before and after labels",
+      "Reveal the difference along the divider"
+    ],
+    "check": "Does the change remain visible when matching scale and perspective?",
+    "repair": "Correct registration at the divider"
+  },
+  "Double exposure": {
+    "route": "layout",
+    "complex": false,
+    "dependencies": {
+      "Base": [
+        "subject outline",
+        "luminance range"
+      ],
+      "Second image": [
+        "motif",
+        "alignment"
+      ],
+      "Blend": [
+        "opacity curve",
+        "protected details"
+      ]
+    },
+    "steps": [
+      "Register the silhouette",
+      "Apply the second exposure within its matte",
+      "Balance both images during the overlap"
+    ],
+    "check": "Can viewers distinguish the two images as a creative composite?",
+    "repair": "Reduce secondary exposure"
+  },
+  "Layered composition": {
+    "route": "layout",
+    "complex": false,
+    "dependencies": {
+      "Stack": [
+        "layer IDs",
+        "depth order"
+      ],
+      "Bounds": [
+        "clipping regions",
+        "margins"
+      ],
+      "Motion": [
+        "parent transforms",
+        "overlap states"
+      ]
+    },
+    "steps": [
+      "Sort layers by depth",
+      "Bind transforms to their parents",
+      "Inspect the busiest overlap"
+    ],
+    "check": "Do labels and foreground objects remain unobstructed?",
+    "repair": "Correct the occluding layer"
+  },
+  "Visual juxtaposition": {
+    "route": "layout",
+    "complex": false,
+    "dependencies": {
+      "Pair": [
+        "shared theme",
+        "documented differences"
+      ],
+      "Compare": [
+        "scale cues",
+        "visual anchors"
+      ],
+      "Meaning": [
+        "context labels",
+        "inference limits"
+      ]
+    },
+    "steps": [
+      "Establish the two contexts",
+      "Align the intended visual contrast",
+      "Hold the pair for comparison"
+    ],
+    "check": "Does proximity imply an unsupported relationship?",
+    "repair": "Restore independent context labels"
+  },
+  "Cross-cutting": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Threads": [
+        "locations",
+        "event times"
+      ],
+      "Cuts": [
+        "alternation order",
+        "action phases"
+      ],
+      "Orientation": [
+        "reentry anchors",
+        "time qualifiers"
+      ]
+    },
+    "steps": [
+      "Verify the two timelines",
+      "Interleave the specified action beats",
+      "Reestablish each location on return"
+    ],
+    "check": "Is any implied simultaneity supported by timestamps?",
+    "repair": "Correct the misleading interleave"
+  },
+  "Parallel editing": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Stories": [
+        "thread IDs",
+        "shared theme"
+      ],
+      "Structure": [
+        "corresponding beats",
+        "contrast points"
+      ],
+      "Clarity": [
+        "time labels",
+        "return cues"
+      ]
+    },
+    "steps": [
+      "Pair comparable moments",
+      "Alternate the story threads",
+      "Resolve their thematic link"
+    ],
+    "check": "Is thematic similarity distinct from simultaneous action?",
+    "repair": "Restore the time separation"
+  },
+  "Match cut": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Actions": [
+        "outgoing movement",
+        "incoming movement"
+      ],
+      "Match": [
+        "direction",
+        "pose phase"
+      ],
+      "Cut": [
+        "matching frames",
+        "available handles"
+      ]
+    },
+    "steps": [
+      "Find corresponding action phases",
+      "Match direction and speed",
+      "Cut at the aligned gesture"
+    ],
+    "check": "Does the action continue across the change of scene?",
+    "repair": "Slip the incoming action by the measured offset"
+  },
+  "Jump cut": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Take": [
+        "source continuity",
+        "removed interval"
+      ],
+      "Boundary": [
+        "pose before",
+        "pose after"
+      ],
+      "Sound": [
+        "speech seam",
+        "room tone"
+      ]
+    },
+    "steps": [
+      "Locate redundant time",
+      "Make the deliberate position jump",
+      "Repair the speech seam"
+    ],
+    "check": "Is the time skip clear without dropping a word?",
+    "repair": "Restore speech handles"
+  },
+  "Insert shot": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Host": [
+        "departure frame",
+        "return frame"
+      ],
+      "Insert": [
+        "detail range",
+        "orientation"
+      ],
+      "Timing": [
+        "cue",
+        "required read time"
+      ]
+    },
+    "steps": [
+      "Mark the host action",
+      "Insert the detail on its cue",
+      "Return at the corresponding action state"
+    ],
+    "check": "Does the object return in the expected state?",
+    "repair": "Adjust the return frame"
+  },
+  "Cutaway": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Primary": [
+        "continuous audio",
+        "covered interval"
+      ],
+      "Cutaway": [
+        "relevant subject",
+        "context limits"
+      ],
+      "Return": [
+        "eyeline",
+        "action match"
+      ]
+    },
+    "steps": [
+      "Preserve the main audio",
+      "Select the directed contextual view",
+      "Return on a matching beat"
+    ],
+    "check": "Does the cutaway clarify the line without inventing a reaction?",
+    "repair": "Replace the unrelated contextual shot"
+  }
+}

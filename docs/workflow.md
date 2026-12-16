@@ -33,7 +33,7 @@ python -m studio pyramid --mode 2d --choice 04 "Route animation"
 python -m studio dependencies "$P"
 ```
 
-The [resolver](../studio/dependencies.py) combines a mode with the selected groups and techniques. Every catalog entry inherits its group's implementation fields. Repeated choices share one branch and retain all timed cues. The optional `components` array belongs on the scene in techniques.json. The fixed catalog never expands automatically.
+The [resolver](../studio/dependencies.py) combines each mode with [individually authored technique trees](pyramid.md). Astra declares visual_parts before generating the forms. Complete each ordered step, playback check, repair and placement. Repeated choices share one branch and retain all timed cues. Only specified components and selected techniques are active.
 
 | Mode | Required build | Optional components | Execution order |
 | --- | --- | --- | --- |
@@ -44,11 +44,11 @@ The [resolver](../studio/dependencies.py) combines a mode with the selected grou
 
 Typography, parallax and masks activate when selected. Use standard for a focus pull, mapped textures or skinning. For deep focus specify the intended sharp range and disabled blur. Give Astra the printed form paths under plans/. The director fills each field with concrete instructions, including measurements, frame numbers, subjects, named assets, source windows and observable tests. Blank or placeholder fields block scene review. Plan artwork and any external sources here. Escalate missing source decisions to the director.
 
-Run scene-review, submit independent decisions with seal techniques and require clearance. The seal covers the filled forms. A change to a scene yields a new form path. Keep completed forms in the project. After clearance the queue releases only jobs with satisfied dependencies. Supply each silent shot as shots/ID.mp4 at 24 fps with the exact specified frame count, starting at offset zero. Each shot gets an independent moving-picture review before assembly.
+Run scene-review, submit independent decisions with seal techniques and require clearance. The seal covers the plans and reference hashes. Keep completed forms. Use exact 24 fps frame counts at offset zero. Retain recorded speech on interview source clips. Follow the [component and artwork workflow](pyramid.md). Complete execution entries for the assigned steps, review complex clips before assembly, then screen every finished shot. Use the clips mapping in the picture job.
 
 ## Review and correction
 
-A review job lists the actual deliverables, time ranges, repair targets and prior corrections. For text inspect the referenced documents. For video play the full clip and set watched. For audio listen and set heard. Music and effects each require both. Enter a specific observation per item at a master time inside its interval. For silent clips subtract the scene start to find the local movie time. Leave pending when playback is unavailable.
+Fill checks for each assigned technique using the actual result. A review job lists the actual deliverables, time ranges, repair targets and prior corrections. For text inspect the referenced documents. For video play the full clip and set watched. For audio listen and set heard. Music and effects each require both. Enter a specific observation per item at a master time inside its interval. For silent clips subtract the scene start to find the local movie time. Leave pending when playback is unavailable.
 
 For approval set decision to approve. For revise set item to the affected ID, name one listed target and give the precise change and observable retest. For example, return V01.camera at 3.25 seconds to move focus from the desk edge to the ticket over frames 64–78. The camera job and integrated render reopen. The light rig remains current. Astra watches the changed movie again. A rejected file cannot pass by resubmitting the same bytes.
 

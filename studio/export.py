@@ -142,6 +142,7 @@ def conform(root, scene, shot, out):
 
 
 def picture(root):
+    from . import assembly
     from .workflow import enabled, gate
 
     locked(root, "techniques")
@@ -158,9 +159,10 @@ def picture(root):
         check_asset(root, shot, True)
         if enabled(root):
             require(
-                shot["file"] == f"shots/{scene['id']}.mp4" and shot["offset"] == 0,
+                shot["file"] == assembly.shot_file(scene) and shot["offset"] == 0,
                 "Use the exact reviewed clip",
             )
+            shot = {**shot, "file": f"shots/{scene['id']}.mp4"}
         if scene["mode"] in ("2d", "3d") and scene.get("renderer") == "cinema":
             from .cinema.engine import configuration
 

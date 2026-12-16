@@ -1,0 +1,404 @@
+{
+  "Photorealistic": {
+    "route": "look",
+    "complex": false,
+    "dependencies": {
+      "Reference": [
+        "surface examples",
+        "physical scale"
+      ],
+      "Shading": [
+        "light response",
+        "contact detail"
+      ],
+      "Integrity": [
+        "synthetic disclosure",
+        "authenticity limits"
+      ]
+    },
+    "steps": [
+      "Match the material references",
+      "Balance contact and reflection",
+      "Check the reconstruction label"
+    ],
+    "check": "Are scale and lighting credible while synthetic status remains clear?",
+    "repair": "Correct the inconsistent surface"
+  },
+  "Dark cinematic": {
+    "route": "look",
+    "complex": false,
+    "dependencies": {
+      "Tones": [
+        "black floor",
+        "midpoint"
+      ],
+      "Subject": [
+        "edge separation",
+        "facial detail"
+      ],
+      "Delivery": [
+        "shadow visibility",
+        "highlight cap"
+      ]
+    },
+    "steps": [
+      "Set the dark tonal range",
+      "Separate the subject from shadow",
+      "Check detail at low brightness"
+    ],
+    "check": "Is essential shadow detail still visible on a dim display?",
+    "repair": "Raise the protected midtones"
+  },
+  "3D cinematic": {
+    "route": "look",
+    "complex": false,
+    "dependencies": {
+      "Set": [
+        "material contrast",
+        "object scale"
+      ],
+      "Optics": [
+        "lens intent",
+        "depth separation"
+      ],
+      "Lighting": [
+        "motivated key",
+        "rim direction"
+      ]
+    },
+    "steps": [
+      "Match shading to the set",
+      "Separate planes with directed light",
+      "Inspect the move at delivery exposure"
+    ],
+    "check": "Do moving surfaces retain readable depth without clipped highlights?",
+    "repair": "Rebalance the key and rim"
+  },
+  "High-contrast documentary": {
+    "route": "look",
+    "complex": false,
+    "dependencies": {
+      "Reference": [
+        "neutral target",
+        "black reference"
+      ],
+      "Curve": [
+        "toe",
+        "highlight shoulder"
+      ],
+      "Protection": [
+        "skin tones",
+        "printed detail"
+      ]
+    },
+    "steps": [
+      "Normalize the reference",
+      "Apply the contrast curve",
+      "Inspect highlight and shadow information"
+    ],
+    "check": "Does the contrast preserve fine evidence and faces?",
+    "repair": "Soften the clipping portion of the curve"
+  },
+  "Vintage archival": {
+    "route": "look",
+    "complex": false,
+    "dependencies": {
+      "Host": [
+        "Actual archive or labeled recreation",
+        "source format"
+      ],
+      "Reference": [
+        "Period process",
+        "tonal range",
+        "grain scale"
+      ],
+      "Protection": [
+        "Readable type",
+        "faces",
+        "original image boundaries"
+      ]
+    },
+    "steps": [
+      "Match the approved period reference",
+      "Apply the treatment to eligible layers",
+      "Compare the processed shot to the source"
+    ],
+    "check": "Does the treatment preserve legibility and the status of the material?",
+    "repair": "Misleading wear → remove the artificial damage."
+  },
+  "Black and white": {
+    "route": "look",
+    "complex": false,
+    "dependencies": {
+      "Conversion": [
+        "channel weights",
+        "neutral reference"
+      ],
+      "Separation": [
+        "subject luminance",
+        "background luminance"
+      ],
+      "Detail": [
+        "shadow texture",
+        "white point"
+      ]
+    },
+    "steps": [
+      "Mix the color channels",
+      "Separate similar tones",
+      "Check information formerly conveyed by color"
+    ],
+    "check": "Can viewers still distinguish all meaningful categories?",
+    "repair": "Add a noncolor cue or adjust channel weights"
+  },
+  "Sepia": {
+    "route": "look",
+    "complex": false,
+    "dependencies": {
+      "Reference": [
+        "print sample",
+        "period context"
+      ],
+      "Tint": [
+        "shadow hue",
+        "highlight strength"
+      ],
+      "Limits": [
+        "neutral text",
+        "source disclosure"
+      ]
+    },
+    "steps": [
+      "Match the print reference",
+      "Apply the directed tint curve",
+      "Protect neutral captions"
+    ],
+    "check": "Does the tint imply an unsupported historical origin?",
+    "repair": "Reduce tint and restore the source label"
+  },
+  "Retro film": {
+    "route": "look",
+    "complex": false,
+    "dependencies": {
+      "Stock": [
+        "film reference",
+        "grain scale"
+      ],
+      "Motion": [
+        "gate movement",
+        "flicker limits"
+      ],
+      "Protection": [
+        "source labels",
+        "readable regions"
+      ]
+    },
+    "steps": [
+      "Match the film reference",
+      "Apply controlled grain and movement",
+      "Inspect stability around type"
+    ],
+    "check": "Does the treatment preserve evidence and avoid distracting flicker?",
+    "repair": "Remove the unstable film layer"
+  },
+  "Historical painting": {
+    "route": "look",
+    "complex": false,
+    "dependencies": {
+      "Medium": [
+        "period reference",
+        "paint texture"
+      ],
+      "Composition": [
+        "approved subject",
+        "documented costume"
+      ],
+      "Interpretation": [
+        "palette constraints",
+        "illustration label"
+      ]
+    },
+    "steps": [
+      "Prepare the directed painting prompt",
+      "Edit the plate against period references",
+      "Place the interpretation label"
+    ],
+    "check": "Is the image recognizable as a modern interpretation?",
+    "repair": "Edit anachronistic details on the reference"
+  },
+  "Minimalist illustration": {
+    "route": "look",
+    "complex": false,
+    "dependencies": {
+      "Subject": [
+        "essential silhouette",
+        "visual reference"
+      ],
+      "Style": [
+        "palette count",
+        "line weight"
+      ],
+      "Placement": [
+        "negative space",
+        "minimum scale"
+      ]
+    },
+    "steps": [
+      "Request the simplified subject plate",
+      "Check silhouette at delivery scale",
+      "Place it against the specified field"
+    ],
+    "check": "Can viewers identify the subject at a glance?",
+    "repair": "Edit the silhouette for clearer recognition"
+  },
+  "Realistic illustration": {
+    "route": "look",
+    "complex": false,
+    "dependencies": {
+      "Subject": [
+        "anatomy reference",
+        "proportions"
+      ],
+      "Surface": [
+        "material cues",
+        "light source"
+      ],
+      "Integration": [
+        "edge quality",
+        "disclosure"
+      ]
+    },
+    "steps": [
+      "Direct the reference-based illustration",
+      "Check proportion and lighting",
+      "Composite at the approved scale"
+    ],
+    "check": "Do proportions and cast light agree with surrounding imagery?",
+    "repair": "Edit the mismatched region"
+  },
+  "Watercolor": {
+    "route": "look",
+    "complex": false,
+    "dependencies": {
+      "Plate": [
+        "paper reference",
+        "pigment palette"
+      ],
+      "Texture": [
+        "bleed limits",
+        "wash density"
+      ],
+      "Layering": [
+        "edge transparency",
+        "protected labels"
+      ]
+    },
+    "steps": [
+      "Generate or edit the wash plate",
+      "Preserve transparent pigment edges",
+      "Place crisp labels above the wash"
+    ],
+    "check": "Do translucent edges survive compositing without muddying text?",
+    "repair": "Edit pigment density"
+  },
+  "Paper cutout": {
+    "route": "look",
+    "complex": false,
+    "dependencies": {
+      "Stock": [
+        "paper texture",
+        "edge character"
+      ],
+      "Pieces": [
+        "master reference",
+        "cut boundaries"
+      ],
+      "Depth": [
+        "layer offsets",
+        "contact shadows"
+      ]
+    },
+    "steps": [
+      "Create the complete paper subject",
+      "Extract pieces through reference edits",
+      "Stack and move the registered cutouts"
+    ],
+    "check": "Do overlapping pieces maintain consistent paper scale and contact?",
+    "repair": "Re-edit the misregistered piece"
+  },
+  "Sketch": {
+    "route": "look",
+    "complex": false,
+    "dependencies": {
+      "Drawing": [
+        "reference contour",
+        "stroke character"
+      ],
+      "Tone": [
+        "hatching density",
+        "blank regions"
+      ],
+      "Motion": [
+        "line stability",
+        "registration"
+      ]
+    },
+    "steps": [
+      "Prepare the approved sketch plate",
+      "Separate contour and tone as directed",
+      "Check strokes during movement"
+    ],
+    "check": "Do fine strokes remain stable at screen resolution?",
+    "repair": "Edit the dense hatching"
+  },
+  "Blueprint": {
+    "route": "look",
+    "complex": false,
+    "dependencies": {
+      "Drawing": [
+        "verified geometry",
+        "scale datum"
+      ],
+      "Grid": [
+        "spacing",
+        "axis reference"
+      ],
+      "Ink": [
+        "line weights",
+        "dimension contrast"
+      ]
+    },
+    "steps": [
+      "Align verified outlines to the grid",
+      "Apply the line hierarchy",
+      "Place measured labels above construction lines"
+    ],
+    "check": "Are dimensions distinct from decorative grid marks?",
+    "repair": "Reduce construction line weight"
+  },
+  "Low-poly 3D": {
+    "route": "look",
+    "complex": false,
+    "dependencies": {
+      "Mesh": [
+        "facet budget",
+        "silhouette tolerance"
+      ],
+      "Material": [
+        "face colors",
+        "shading convention"
+      ],
+      "Motion": [
+        "edge stability",
+        "lighting continuity"
+      ]
+    },
+    "steps": [
+      "Simplify nonessential surfaces",
+      "Apply the specified face shading",
+      "Check silhouette across the move"
+    ],
+    "check": "Are important contours intact without distracting facet flicker?",
+    "repair": "Restore geometry on the affected contour"
+  }
+}

@@ -1,0 +1,384 @@
+{
+  "Document reveals": {
+    "route": "evidence",
+    "complex": false,
+    "dependencies": {
+      "Page": [
+        "original bounds",
+        "document ID"
+      ],
+      "Reveal": [
+        "covered region",
+        "reveal direction"
+      ],
+      "Read": [
+        "line length",
+        "final hold"
+      ]
+    },
+    "steps": [
+      "Show the document identity",
+      "Uncover the referenced region",
+      "Hold until the passage is readable"
+    ],
+    "check": "Does the source appear before the isolated claim?",
+    "repair": "Restore the establishing page"
+  },
+  "Document highlighting": {
+    "route": "evidence",
+    "complex": false,
+    "dependencies": {
+      "Excerpt": [
+        "exact words",
+        "line breaks"
+      ],
+      "Highlight": [
+        "bounding boxes",
+        "blend opacity"
+      ],
+      "Timing": [
+        "spoken cue",
+        "reading duration"
+      ]
+    },
+    "steps": [
+      "Verify the transcription",
+      "Trace the relevant lines",
+      "Animate the highlight under the text"
+    ],
+    "check": "Are negations and qualifiers still included and legible?",
+    "repair": "Extend the highlighted span"
+  },
+  "Newspaper montages": {
+    "route": "evidence",
+    "complex": true,
+    "dependencies": {
+      "Issues": [
+        "mastheads",
+        "dates",
+        "syndication links"
+      ],
+      "Sequence": [
+        "headline order",
+        "source variety"
+      ],
+      "Composition": [
+        "overlap margins",
+        "hold per headline"
+      ]
+    },
+    "steps": [
+      "Trace duplicate reporting",
+      "Arrange issues chronologically",
+      "Reveal headlines with visible mastheads"
+    ],
+    "check": "Are syndicated copies mistaken for independent corroboration?",
+    "repair": "Group reports from the same source"
+  },
+  "Quotation reveals": {
+    "route": "evidence",
+    "complex": false,
+    "dependencies": {
+      "Original": [
+        "speaker",
+        "complete passage"
+      ],
+      "Excerpt": [
+        "omissions",
+        "translation",
+        "attribution"
+      ],
+      "Timing": [
+        "phrase units",
+        "source hold"
+      ]
+    },
+    "steps": [
+      "Compare against the full passage",
+      "Mark omissions visibly",
+      "Reveal the quotation with attribution"
+    ],
+    "check": "Does the excerpt preserve the speaker’s meaning?",
+    "repair": "Restore omitted context"
+  },
+  "Evidence boards": {
+    "route": "evidence",
+    "complex": true,
+    "dependencies": {
+      "Items": [
+        "record IDs",
+        "source locators"
+      ],
+      "Links": [
+        "proof type",
+        "unconfirmed relationships"
+      ],
+      "Navigation": [
+        "focus route",
+        "anchor positions"
+      ]
+    },
+    "steps": [
+      "Index the records",
+      "Connect only supported relationships",
+      "Trace the narrated chain on the board"
+    ],
+    "check": "Can viewers tell verified links from working theories?",
+    "repair": "Relabel speculative connections"
+  },
+  "Photo investigation": {
+    "route": "evidence",
+    "complex": true,
+    "dependencies": {
+      "Original": [
+        "negative reference",
+        "uncropped frame"
+      ],
+      "Clue": [
+        "pixel location",
+        "comparison source"
+      ],
+      "Limits": [
+        "zoom ceiling",
+        "confidence wording"
+      ]
+    },
+    "steps": [
+      "Establish the original field",
+      "Locate the clue without generative enhancement",
+      "Compare to the cited reference"
+    ],
+    "check": "Is the claimed feature actually resolved by the original?",
+    "repair": "Reduce magnification or narrow the claim"
+  },
+  "Magnification": {
+    "route": "evidence",
+    "complex": false,
+    "dependencies": {
+      "Target": [
+        "source coordinates",
+        "detail bounds"
+      ],
+      "Lens": [
+        "scale cap",
+        "interpolation"
+      ],
+      "Context": [
+        "leader line",
+        "uncropped inset"
+      ]
+    },
+    "steps": [
+      "Locate native pixels",
+      "Expand the detail within resolution limits",
+      "Preserve a pointer to the original"
+    ],
+    "check": "Does the enlarged area show the same pixels as the indicated region?",
+    "repair": "Correct the inset mapping"
+  },
+  "Evidence sequencing": {
+    "route": "evidence",
+    "complex": true,
+    "dependencies": {
+      "Records": [
+        "dates",
+        "dependency order"
+      ],
+      "Inference": [
+        "claim supported",
+        "remaining gap"
+      ],
+      "Pacing": [
+        "reveal cue",
+        "recap duration"
+      ]
+    },
+    "steps": [
+      "Verify prerequisite records",
+      "Reveal each item before its inference",
+      "Mark remaining unknowns"
+    ],
+    "check": "Is every inference earned by records already shown?",
+    "repair": "Move the supporting record earlier"
+  },
+  "Annotation overlays": {
+    "route": "type",
+    "complex": false,
+    "dependencies": {
+      "Anchor": [
+        "target coordinates",
+        "tracking landmarks"
+      ],
+      "Note": [
+        "approved text",
+        "leader endpoint"
+      ],
+      "Visibility": [
+        "collision limits",
+        "exit cue"
+      ]
+    },
+    "steps": [
+      "Track the feature",
+      "Place the callout clear of evidence",
+      "Follow it through motion and cut"
+    ],
+    "check": "Does the leader remain attached to the intended feature?",
+    "repair": "Repair the drifted tracking keys"
+  },
+  "Screen-recording presentations": {
+    "route": "source",
+    "complex": true,
+    "dependencies": {
+      "Capture": [
+        "session ID",
+        "window dimensions"
+      ],
+      "Action": [
+        "input landmarks",
+        "response delays"
+      ],
+      "Presentation": [
+        "zoom region",
+        "cursor contrast",
+        "redactions"
+      ]
+    },
+    "steps": [
+      "Inspect the real session",
+      "Frame the interaction and response",
+      "Protect private regions throughout motion"
+    ],
+    "check": "Is the interface response shown in its recorded order?",
+    "repair": "Restore the missing interaction interval"
+  },
+  "Screenshot highlighting": {
+    "route": "evidence",
+    "complex": false,
+    "dependencies": {
+      "Snapshot": [
+        "capture time",
+        "viewport"
+      ],
+      "Focus": [
+        "element rectangle",
+        "context margin"
+      ],
+      "Contrast": [
+        "dim strength",
+        "highlight duration"
+      ]
+    },
+    "steps": [
+      "Verify the interface state",
+      "Locate the exact element",
+      "Dim the surroundings without removing context"
+    ],
+    "check": "Can viewers identify the original page and highlighted value?",
+    "repair": "Reduce the dimmed region"
+  },
+  "Source citation overlays": {
+    "route": "type",
+    "complex": false,
+    "dependencies": {
+      "Citation": [
+        "author",
+        "publication",
+        "locator"
+      ],
+      "Anchor": [
+        "claim interval",
+        "corresponding image"
+      ],
+      "Typography": [
+        "minimum size",
+        "contrast",
+        "hold"
+      ]
+    },
+    "steps": [
+      "Check the cited passage",
+      "Shorten the credit without losing traceability",
+      "Display alongside the supported claim"
+    ],
+    "check": "Does each source remain associated with the correct claim?",
+    "repair": "Retime the citation to its claim"
+  },
+  "Evidence comparison": {
+    "route": "evidence",
+    "complex": true,
+    "dependencies": {
+      "Record A": [
+        "Date",
+        "source",
+        "exact claim"
+      ],
+      "Record B": [
+        "Date",
+        "comparable scope",
+        "differing detail"
+      ],
+      "Alignment": [
+        "Shared reference point",
+        "synchronized highlights"
+      ]
+    },
+    "steps": [
+      "Verify both passages independently",
+      "Align their comparable regions",
+      "Reveal the difference with both citations"
+    ],
+    "check": "Can viewers see precisely where the two records disagree?",
+    "repair": "Unequal context → adjust one crop and retime the comparison."
+  },
+  "Before-and-after comparison": {
+    "route": "evidence",
+    "complex": true,
+    "dependencies": {
+      "Baseline": [
+        "recording date",
+        "reference landmarks"
+      ],
+      "Later view": [
+        "date",
+        "matching viewpoint"
+      ],
+      "Registration": [
+        "crop match",
+        "unchanged elements"
+      ]
+    },
+    "steps": [
+      "Verify chronological order",
+      "Register stable landmarks",
+      "Reveal the change at identical scale"
+    ],
+    "check": "Could framing or exposure account for the apparent difference?",
+    "repair": "Rematch framing and exposure"
+  },
+  "Split-screen comparison": {
+    "route": "evidence",
+    "complex": true,
+    "dependencies": {
+      "Pair": [
+        "source IDs",
+        "comparison criterion"
+      ],
+      "Panels": [
+        "scale ratio",
+        "reference alignment"
+      ],
+      "Sync": [
+        "matching events",
+        "time labels"
+      ]
+    },
+    "steps": [
+      "Normalize comparable regions",
+      "Align the event markers",
+      "Hold both panels with explicit labels"
+    ],
+    "check": "Does the side-by-side edit imply a false time relationship?",
+    "repair": "Correct panel offsets and date labels"
+  }
+}

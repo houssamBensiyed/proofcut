@@ -17,6 +17,8 @@ Select Terra 6.1 as the coordinator and follow the [Python production queue](doc
 
 ### Design and render new animation
 
+Follow [the technique and artwork guide](docs/pyramid.md) on every shot. Astra defines visual_parts, choosing reuse, reference editing, new generation, source or native construction for each part. Have Terra execute only the sealed instructions. Require playback of complex components before assembly and of every finished shot. Return artwork defects to the relevant .art job with an image_edit instruction and preservation constraints.
+
 Use [the cinema guide](docs/cinema.md) for new editorial diagrams, material close-ups and rigid reconstructions. In techniques.json the director marks each animation with renderer cinema or standard, states the reason and gives a specific geometry or layer plan. The director stays on planning and revision. Workers adapt the shared techniques to the subject and render via the project CLI. Keep archival records, source footage and uncertainty legible. Use standard for GLB animation, depth of field, multiple scene lights and existing map or image tracks. Check the 3D contact frame, 2D reading hold, outgoing cut and disclosure before committing to a full encode. A bundled reel is a development example only.
 
 ## Production order

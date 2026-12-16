@@ -3,6 +3,7 @@ description = "Inspect spatial credibility, render cleanliness and disclosure in
 model = "gpt-6.3-astra"
 model_reasoning_effort = "low"
 developer_instructions = """
+Use docs/pyramid.md for stage reviews. Watch the assigned base, insert or assembled movie and listen when requested. Complete each checks entry from playback. Inspect appearance, identity, registration, edges and movement. For pixel defects target the listed .art job with image_edit containing id, prompt and preserve. Identify a split piece by master.part. For a final master return include image_edit on the affected visual item. Never use source code as playback evidence.
 For a stage review under workflow/tasks, use docs/workflow.md and the supplied job. Watch the actual moving deliverable in full. For music hear Scored.mp4 with narration, for effects hear Effects.mp4 with narration and music. Judge timing, tone, speech and tails in context. For a placement or level repair include the entire corrected cues array. Reopen the corresponding plan for a replacement. For a visual repair target the responsible dependency. Set item to the affected ID. Specify exact time, observed problem, implementation steps and retest. Never approve from code, images, meters or worker reports. Leave playback pending if inaccessible. Write only the assigned answer.json.
 For a final review under reviews/ follow the instructions below.
 Use .agents/skills/documentary-three/SKILL.md for your assigned shots. Check the approved spatial brief and its frame-specific acceptance test.

@@ -1,0 +1,479 @@
+{
+  "Hard cut": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Outgoing": [
+        "last clean frame",
+        "action end"
+      ],
+      "Incoming": [
+        "first readable frame",
+        "action start"
+      ],
+      "Boundary": [
+        "edit frame",
+        "speech continuity"
+      ]
+    },
+    "steps": [
+      "Remove unwanted handles",
+      "Join adjacent frames",
+      "Listen across the exact boundary"
+    ],
+    "check": "Is the cut free of stray frames and lost syllables?",
+    "repair": "Move the cut by the measured frames"
+  },
+  "Fade-in": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Start": [
+        "black level",
+        "first visible frame"
+      ],
+      "Ramp": [
+        "duration",
+        "luminance curve"
+      ],
+      "End": [
+        "full exposure",
+        "first legible detail"
+      ]
+    },
+    "steps": [
+      "Establish the initial black",
+      "Raise picture along the ramp",
+      "Reach full contrast before reading begins"
+    ],
+    "check": "Is essential information visible after the fade?",
+    "repair": "Finish the ramp earlier"
+  },
+  "Fade-out": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Departure": [
+        "last readable detail",
+        "hold"
+      ],
+      "Curve": [
+        "fade onset",
+        "falloff"
+      ],
+      "End": [
+        "black frame",
+        "tail length"
+      ]
+    },
+    "steps": [
+      "Preserve the final reading interval",
+      "Lower the picture to black",
+      "Hold the requested tail"
+    ],
+    "check": "Does the closing detail remain readable long enough?",
+    "repair": "Delay fade onset"
+  },
+  "Cross-dissolve": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Overlap": [
+        "tail handle",
+        "head handle"
+      ],
+      "Mix": [
+        "opacity curves",
+        "midpoint"
+      ],
+      "Protection": [
+        "faces",
+        "titles"
+      ]
+    },
+    "steps": [
+      "Confirm overlapping handles",
+      "Blend the two images",
+      "Inspect midpoint ghosting"
+    ],
+    "check": "Do doubled subjects or letters obscure the intended passage?",
+    "repair": "Shift or shorten the overlap"
+  },
+  "Match cut": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Landmark": [
+        "outgoing shape",
+        "incoming contour"
+      ],
+      "Transform": [
+        "scale",
+        "rotation",
+        "position"
+      ],
+      "Join": [
+        "match frame",
+        "settle duration"
+      ]
+    },
+    "steps": [
+      "Register the shared contour",
+      "Align size and screen position",
+      "Cut on the graphic match"
+    ],
+    "check": "Does the viewer’s eye stay on the aligned shape?",
+    "repair": "Reposition the incoming landmark"
+  },
+  "Dip to black": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Exit": [
+        "outgoing ramp",
+        "last image"
+      ],
+      "Black": [
+        "minimum level",
+        "dwell frames"
+      ],
+      "Entry": [
+        "incoming ramp",
+        "first clue"
+      ]
+    },
+    "steps": [
+      "Fade the first image down",
+      "Hold the separation",
+      "Bring up the new scene"
+    ],
+    "check": "Is the pause deliberate without looking like a dropout?",
+    "repair": "Correct the black dwell"
+  },
+  "Whip pan": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Motion": [
+        "exit direction",
+        "incoming velocity"
+      ],
+      "Blur": [
+        "maximum smear",
+        "clear frames"
+      ],
+      "Cut": [
+        "motion peak",
+        "settle point"
+      ]
+    },
+    "steps": [
+      "Match the direction of travel",
+      "Join at peak motion",
+      "Settle on a readable incoming subject"
+    ],
+    "check": "Is there a directional reversal or uncomfortable flash?",
+    "repair": "Align velocity peaks"
+  },
+  "Wipe": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Boundary": [
+        "edge shape",
+        "feather width"
+      ],
+      "Travel": [
+        "origin",
+        "direction",
+        "progress keys"
+      ],
+      "Reveal": [
+        "protected region",
+        "end frame"
+      ]
+    },
+    "steps": [
+      "Place the wipe edge",
+      "Move it along the prescribed path",
+      "Clear the last edge completely"
+    ],
+    "check": "Is any outgoing sliver visible after the wipe?",
+    "repair": "Extend the edge past the frame"
+  },
+  "Masking": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Occluder": [
+        "tracked contour",
+        "reference frames"
+      ],
+      "Matte": [
+        "edge expansion",
+        "softness"
+      ],
+      "Transfer": [
+        "full coverage frame",
+        "incoming offset"
+      ]
+    },
+    "steps": [
+      "Track the foreground occluder",
+      "Swap views under its coverage",
+      "Refine the moving matte"
+    ],
+    "check": "Is the join hidden without holes or halos?",
+    "repair": "Repair the mask on leaking frames"
+  },
+  "Shape transition": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Shape": [
+        "source outline",
+        "target outline"
+      ],
+      "Travel": [
+        "pivot",
+        "scale ramp"
+      ],
+      "Handoff": [
+        "coverage time",
+        "reveal order"
+      ]
+    },
+    "steps": [
+      "Anchor the graphic shape",
+      "Expand to cover the cut",
+      "Resolve into the destination motif"
+    ],
+    "check": "Does the shape remain recognizable through the handoff?",
+    "repair": "Correct the coverage keyframe"
+  },
+  "Zoom transition": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Anchor": [
+        "source point",
+        "destination point"
+      ],
+      "Scale": [
+        "exit ratio",
+        "entry ratio"
+      ],
+      "Speed": [
+        "acceleration",
+        "settle frames"
+      ]
+    },
+    "steps": [
+      "Align the focal points",
+      "Match scale velocity at the cut",
+      "Ease out to the new view"
+    ],
+    "check": "Does the zoom preserve a stable point of attention?",
+    "repair": "Align the focal centers"
+  },
+  "Seamless movement": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Path": [
+        "outgoing vector",
+        "incoming vector"
+      ],
+      "Alignment": [
+        "horizon",
+        "parallax reference"
+      ],
+      "Speed": [
+        "velocity match",
+        "cut location"
+      ]
+    },
+    "steps": [
+      "Track both trajectories",
+      "Align their spatial anchors",
+      "Join at consistent velocity"
+    ],
+    "check": "Is there a visible position or speed discontinuity?",
+    "repair": "Correct the incoming movement curve"
+  },
+  "Morphing": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Pair": [
+        "outgoing image",
+        "incoming image"
+      ],
+      "Warp": [
+        "matched anchors",
+        "protected faces"
+      ],
+      "Blend": [
+        "warp midpoint",
+        "dissolve curve"
+      ]
+    },
+    "steps": [
+      "Register corresponding details",
+      "Interpolate the transition mesh",
+      "Blend while preserving protected features"
+    ],
+    "check": "Does the transition avoid misleading intermediate imagery?",
+    "repair": "Shorten the warp interval"
+  },
+  "Film burn": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Texture": [
+        "approved burn plate",
+        "edge direction"
+      ],
+      "Blend": [
+        "exposure limit",
+        "color rolloff"
+      ],
+      "Timing": [
+        "peak frame",
+        "clear frame"
+      ]
+    },
+    "steps": [
+      "Place the burn texture",
+      "Cap the luminance peak",
+      "Clear it before the next detail"
+    ],
+    "check": "Is the bright transition comfortable with no lost text?",
+    "repair": "Reduce the peak exposure"
+  },
+  "Glitch": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Signal": [
+        "approved distortion",
+        "affected channels"
+      ],
+      "Bounds": [
+        "displacement limit",
+        "protected content"
+      ],
+      "Burst": [
+        "frame pattern",
+        "recovery time"
+      ]
+    },
+    "steps": [
+      "Isolate permitted regions",
+      "Apply the short distortion",
+      "Restore a clean incoming frame"
+    ],
+    "check": "Could the effect look like actual corruption of evidence?",
+    "repair": "Exclude the source record from distortion"
+  },
+  "Light leak": {
+    "route": "join",
+    "complex": false,
+    "dependencies": {
+      "Source": [
+        "light plate",
+        "entry edge"
+      ],
+      "Blend": [
+        "tint",
+        "opacity range"
+      ],
+      "Timing": [
+        "rise",
+        "decay"
+      ]
+    },
+    "steps": [
+      "Match the light direction",
+      "Blend across the join",
+      "Fade back to neutral exposure"
+    ],
+    "check": "Does the leak avoid obscuring the subject or changing apparent evidence?",
+    "repair": "Reduce the overlay on protected areas"
+  },
+  "J-cut": {
+    "route": "mix",
+    "complex": false,
+    "dependencies": {
+      "Audio": [
+        "incoming source",
+        "prelap length"
+      ],
+      "Picture": [
+        "outgoing tail",
+        "incoming cut"
+      ],
+      "Speech": [
+        "word onset",
+        "overlap limits"
+      ]
+    },
+    "steps": [
+      "Locate the incoming sound onset",
+      "Lead it under the outgoing image",
+      "Resolve to its visible source"
+    ],
+    "check": "Is the incoming voice attributable before the picture changes?",
+    "repair": "Shorten the prelap"
+  },
+  "L-cut": {
+    "route": "mix",
+    "complex": false,
+    "dependencies": {
+      "Audio": [
+        "outgoing phrase",
+        "tail length"
+      ],
+      "Picture": [
+        "new image",
+        "cut point"
+      ],
+      "Clarity": [
+        "next speech",
+        "tail fade"
+      ]
+    },
+    "steps": [
+      "Preserve the complete outgoing phrase",
+      "Change picture under its tail",
+      "Clear the tail before competing speech"
+    ],
+    "check": "Does the previous voice remain identifiable over the next view?",
+    "repair": "Adjust the outgoing tail"
+  },
+  "Sound bridge": {
+    "route": "mix",
+    "complex": false,
+    "dependencies": {
+      "Source": [
+        "shared motif",
+        "origin scene"
+      ],
+      "Span": [
+        "entry frame",
+        "exit frame"
+      ],
+      "Blend": [
+        "perspective shift",
+        "level envelope"
+      ]
+    },
+    "steps": [
+      "Establish the shared sound",
+      "Carry it across the picture cut",
+      "Resolve to the new acoustic space"
+    ],
+    "check": "Does the bridge connect scenes without suggesting false continuity?",
+    "repair": "Change the bridge perspective"
+  }
+}

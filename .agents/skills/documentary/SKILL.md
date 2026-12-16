@@ -5,6 +5,8 @@ description: Use for a topic and duration alone or a request to create or resume
 
 # Documentary production
 
+Follow [the technique and image workflow](../../../docs/pyramid.md). Astra makes every design decision described here, including whether to edit a reference, reuse matching artwork or generate a missing subject. Terra implements the sealed prompts, measurements and keyframes. Review the actual moving result and direct any image repair to the master or named piece with exact preservation instructions.
+
 For a production brief, execute the [master prompt](../../../MASTER_PROMPT.md) through delivery using the supplied topic and duration. Follow `AGENTS.md` and [production](../../../docs/production.md) from the repository root. When duration is omitted, default to 20 minutes in English for adults watching a 16:9 TV. Respect the brief and requested stopping point.
 
 - Follow the [production queue](../../../docs/workflow.md). Use Terra 6.1 as coordinator and for strict execution. Use Astra 6.3 for every plan, all writing and rewrites, selection of actual resources, and independent review of the results.
