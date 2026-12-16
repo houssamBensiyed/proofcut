@@ -7,6 +7,7 @@ from pathlib import Path
 
 import moderngl as gl
 import numpy as np
+from PIL import Image
 
 from ..plan import require
 
@@ -90,6 +91,19 @@ def renderer(spec, camera, lights, count, assets, size=(1920, 1080)):
         tex.use(i)
         prog[key] = i
         textures.append(tex)
+    label_path = assets / "label.png"
+    if label_path.is_file():
+        with Image.open(label_path) as source:
+            label_image = source.convert("RGB")
+            label_texture = ctx.texture(label_image.size, 3, label_image.tobytes(), alignment=1)
+    else:
+        label_texture = ctx.texture((1, 1), 3, bytes([255, 255, 255]))
+    label_texture.repeat_x = label_texture.repeat_y = False
+    label_texture.build_mipmaps()
+    label_texture.use(5)
+    surface["labelImage"] = 5
+    surface["hasLabel"] = label_path.is_file()
+    textures.append(label_texture)
     shadow = ctx.depth_texture((2048, 2048))
     shadow.filter = (gl.LINEAR, gl.LINEAR)
     shadow.repeat_x = shadow.repeat_y = False

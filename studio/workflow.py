@@ -180,7 +180,7 @@ class Run:
             "research.review",
             "editorial_reviewer",
             ["research.collect"],
-            ["research.collect"],
+            ["research.collect", "research.plan"],
             ["research.md"],
             {"research": [0, 1]},
         )

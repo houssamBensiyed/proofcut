@@ -10,7 +10,7 @@ import numpy as np
 from .assets import artwork
 from .plan import briefs, check_asset, film, local, locked, read, require, save, sheet
 from .review import prepare
-from .sound import capture, mix, wav
+from .sound import capture, mix, voice_offsets, wav
 from .spotting import issue
 from .three import verify as verify_three
 
@@ -31,12 +31,14 @@ def captions(root, f):
         )
     else:
         cues = []
+        offsets = voice_offsets(root)
         for s in f["sections"]:
             lines = textwrap.wrap(s["text"], 40, break_long_words=False)
-            start = s["start"]
+            start = s["start"] + offsets.get(s["id"], 0)
+            duration = s["end"] - start
             for j in range(0, len(lines), 2):
                 part = "\n".join(lines[j : j + 2])
-                stop = start + (s["end"] - s["start"]) * len(part.split()) / len(s["text"].split())
+                stop = start + duration * len(part.split()) / len(s["text"].split())
                 cues.append({"start": round(start, 3), "end": round(stop, 3), "text": part})
                 start = stop
     previous = 0

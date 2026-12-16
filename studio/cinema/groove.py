@@ -33,7 +33,7 @@ def render(name, t):
         txt("VINYL", 180, 418, 192, "tall", B, a, 2 + t)
         line(191, 464, 191 + 218 * a, 464, A, 6, a)
         b = m(5.74, 6.65) * (1 - m(8.36, 9.3))
-        txt("A diamond tip", 190, 773, 68, "ital", B, b)
+        txt("The stylus", 190, 773, 68, "ital", B, b)
         txt("rides the groove.", 190, 848, 60, "reg", B, b)
         wipe(10)
     elif name == "return":

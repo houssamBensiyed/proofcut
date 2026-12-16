@@ -1,6 +1,7 @@
 """Shared cinema jobs for approved shots and isolated example reels."""
 
 import json
+import shutil
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -53,6 +54,7 @@ def signature(root, scene):
                 "play": "groove",
                 "return": "groove",
                 "groove": "groove",
+                "playback": "playback",
             }.get(design, "layout")
             + ".py"
         )
@@ -79,6 +81,17 @@ def render(root, scene, mode="render", *, example=False):
     spatial = scene["mode"] == "3d"
     label = scene.get("disclosure", "") if spatial else ""
     require(not spatial or label or example, "Include a reconstruction disclosure")
+    design = spec.get("design", "layout")
+    offset = spec.get("frameOffset", 0)
+    require(type(offset) is int and offset >= 0, "Use a nonnegative integer frameOffset")
+    if design == "playback" or spec.get("model") == "turntable":
+        from .layout import validated_images
+
+        if not example:
+            validated_images(root, spec)
+        if design == "playback":
+            require(not spatial and offset + count <= 360, "Signal path must fit frames 0–359")
+            require("label" in spec.get("images", {}), "Missing label image")
     key = signature(root, scene)
     dest = root / ("build/reel" if example else "shots")
     dest.mkdir(exist_ok=True, parents=True)
@@ -89,11 +102,14 @@ def render(root, scene, mode="render", *, example=False):
         if cached.get("signature") == key and cached.get("clip") == checksum(output):
             print("Reusing", output, flush=True)
             return output
-    design = spec.get("design", "layout")
     if design in ("play", "return", "groove"):
         from .groove import render as art
 
         draw = lambda t: art(design, t)
+    elif design == "playback":
+        from .playback import renderer
+
+        draw = renderer(local(root, spec["images"]["label"]))
     elif design in ("cassini2", "cassini3"):
         from .cassini import render as art
 
@@ -127,10 +143,13 @@ def render(root, scene, mode="render", *, example=False):
         ctx = None
         if spatial:
             textures.surfaces(work, spec.get("environment") == "saturn")
+            if spec.get("model") == "turntable" and "label" in spec.get("images", {}):
+                shutil.copyfile(local(root, spec["images"]["label"]), work / "label.png")
             raster, ctx = renderer(**config, count=count, assets=work)
 
         def image(i):
-            return ink.frame(i, raster(i) if spatial else None, draw, label)
+            clock = i + offset if design == "playback" else i
+            return ink.frame(clock, raster(i) if spatial else None, draw, label)
 
         try:
             if mode == "proof":

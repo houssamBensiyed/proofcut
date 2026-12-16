@@ -137,3 +137,7 @@ python -m studio status "$P"
 - **Approved** — When every scene passes, the seal succeeds. Run `python -m studio clearance "$P"` before assigning [visual production](motion.md).
 
 Changes to the submitted script, takes, research file, catalog or scene plan require a new review. An edited review invalidates a prior seal. The studio checks version and role records. The coordinator is responsible for assigning a genuinely independent reviewer and providing playback. The [final-film reviews](review.md) still check the actual encoded result.
+
+## Leave space before narration
+
+Astra can set `voice_offset` in seconds on the first scene of a spoken section. For example, a value of `2.15` leaves room for an opening sound before the take starts. The entire take must fit within the section. The mixer, short auditions and draft captions use the same delay. Align final captions against the recording. Omitting the field starts the take at the section boundary.

@@ -502,6 +502,21 @@ class Queue(Project):
         self.assertGreater(np.max(full[lo:hi]), 0.05)
         np.testing.assert_array_equal(full[lo:hi], sound.capture(self.root, f, lo, hi))
 
+    def test_review_can_reopen_the_research_brief(self):
+        original = self.task("research.plan")
+        self.finish("research.plan")
+        (self.root / "research.md").write_text("Limited fixture evidence")
+        self.finish("research.collect")
+        self.finish(
+            "research.review",
+            decision="revise",
+            target="research.plan",
+            fix="Narrow the scope to the available evidence",
+            retest="Verify each of the new claims against the primary source",
+        )
+        self.assertNotEqual(self.task("research.plan")["task"], original["task"])
+        self.assertEqual([job["name"] for job in workflow.ready(self.root)], ["research.plan"])
+
     def test_initial_gate_and_retry_escalation(self):
         with self.assertRaisesRegex(ValueError, "blocked"):
             assets.narrate(self.root)

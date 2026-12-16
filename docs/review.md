@@ -100,3 +100,14 @@ The command writes `out/review-status.json` and the current version's `fixes.csv
 5. Run `status` and `verify` again before delivery. A changed film, soundtrack, source shot, caption file, plan or review invalidates the previous verdict. Report specific pending checks honestly.
 
 The coordinator handles delegation within Codex. The CLI writes local records and never messages people, contacts providers or publishes the film during review.
+
+## Listening to an excerpt
+
+For a closer check of a take or mix, extract a short WAV from the exact file under review. The command prints a project-local path. It finishes the WAV header on disk so an audio tool can read the whole excerpt. By default it makes a ten-second, 16 kHz mono copy. Use `--stereo` for a 48 kHz stereo copy and `--seconds` for up to 30 seconds.
+
+```sh
+python -m studio listen "$P" out/Scored.mp4 --start 9.5 --seconds 5
+python -m studio listen "$P" out/Effects.mp4 --start 9.5 --seconds 5 --stereo
+```
+
+Play the returned file to check an edit. Extraction leaves every review decision untouched. If synchronized picture and sound playback is unavailable, keep the full viewing assignment pending.

@@ -1,6 +1,7 @@
 #version 330
 uniform vec3 lamp,eye;
-uniform sampler2D foil;
+uniform sampler2D foil,labelImage;
+uniform bool hasLabel;
 uniform sampler2DShadow shadow;
 uniform mat4 lm;
 in vec2 uv;
@@ -46,7 +47,9 @@ void main(){
    if(abs(r-1.99)<.045 || abs(r-.73)<.035)albedo=paper;
    if(length(lp.xz-vec2(0,3.1))<.69)albedo=paper;
    if(length(lp.xz-vec2(.58,3.1))<.69)albedo=ink;
-   albedo*=.89+texture(foil,lp.xz*.26).r*.18;shine=.02;glint=.1;
+   albedo*=.89+texture(foil,lp.xz*.26).r*.18;
+   if(hasLabel) albedo=texture(labelImage,lp.xz/9.78+0.5).rgb;
+   shine=.02;glint=.1;
  }
  if(id==17){result=vec4(1.,.36,.065,1.);return;}
 
