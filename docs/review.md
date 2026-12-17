@@ -67,7 +67,7 @@ Each flag creates a mandatory inspection item. The scanner uses downscaled lumin
 
 ## Complete the form
 
-Keep the cut ID, assigned reviewer and all item IDs unchanged. In queued productions report the actual host ID, role and model under `agent`. Set `synchronized` only after playing the actual master with its soundtrack in sync. Use a fresh reviewer context, separate from planning and execution. Set `played_final` to true only after actual playback, describe the method in `playback_method`, and give each entry in `checks` a concrete observation. Keep `decision` pending while evidence is missing.
+Keep the cut ID, assigned reviewer and all item IDs unchanged. In queued productions report the [host identity](specialists.md#record-the-host-identity), role and model under `agent`. Set `synchronized` only after playing the actual master with its soundtrack in sync. Use a fresh reviewer context, separate from planning and execution. Set `played_final` to true only after actual playback, describe the method in `playback_method`, and give each entry in `checks` a concrete observation. Keep `decision` pending while evidence is missing.
 
 For each item, enter the exact master time in `at`, unique evidence and a decision of `pass` or `revise`. For a tone item, include `heard_tone` and `fit_to_words`. A revision needs a specific `fix` and a measurable `retest`. Leave both blank on a pass. Use the overview item to flag whole-film continuity problems or omissions. For a recheck include the worker's reply in `worker_response` and describe what changed in the new playback.
 

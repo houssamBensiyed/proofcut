@@ -26,7 +26,7 @@ Check film.json for the correct title and target_seconds. For a matching continu
 
 Run `python -m studio next "$P"` before each assignment. Enable reviewed production on older projects. Submit each returned task hash with complete. For direct commands and existing review forms follow the printed instruction. Never advance past a pending or rejected result.
 
-Read [.codex/AGENTS.md](.codex/AGENTS.md). Follow [the specialist handoff](docs/specialists.md) for all selected techniques and dependencies. Give each returned role its own context, actual host ID and generated instructions. Run every implementation plan, execute exactly on Terra, and submit its rendered proof for independent Astra inspection. Use clarify for unresolved decisions. Keep an unavailable screening pending, including for demos.
+Read [.codex/AGENTS.md](.codex/AGENTS.md). Follow [the specialist handoff](docs/specialists.md) for all selected techniques and dependencies. Give each returned role its own context, [host agent ID or full canonical name](docs/specialists.md#record-the-host-identity) and generated instructions. Run every implementation plan, execute exactly on Terra, and submit its rendered proof for independent Astra inspection. Use clarify for unresolved decisions. Keep an unavailable screening pending, including for demos.
 
 ## 1. Research
 

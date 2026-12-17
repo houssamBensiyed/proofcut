@@ -41,13 +41,13 @@ def spawn(root, item):
             details, ensure_ascii=False
         )
     return {
-        "task_name": role[:50] + "_" + token[:12],
+        "task_name": assignments.task_name(role, token),
         "fork_turns": "none",
         "model": item["model"],
         "reasoning_effort": item["effort"],
         "message": (
             f"Assigned role {role} on {item['model']}. Project {root.resolve()}. "
-            f"{request} Use your actual host context ID. Request it from the coordinator if unknown. "
+            f"{request} {assignments.HOST_CONTEXT} "
             "Report any model mismatch or missing playback capability. Never invent an approval."
         ),
     }

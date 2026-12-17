@@ -1,5 +1,6 @@
 """Resolve only active profiles, and bind reported host identities to task receipts."""
 
+import re
 import tomllib
 from functools import lru_cache
 
@@ -9,6 +10,14 @@ from .plan import require
 
 ASTRA = "gpt-6.3-astra"
 TERRA = "gpt-6.1-terra"
+TASK_ROLE_LENGTH = 50
+TASK_TOKEN_LENGTH = 12
+HOST_CONTEXT = (
+    "For agent.context use the host's agent_id or, if it exposes only names, the full "
+    "canonical /root/... name returned by spawn_agent or list_agents. Copy it exactly. "
+    "Never use the bare task_name or construct a path. Ask the coordinator if unknown "
+    "and leave the assignment pending until confirmed."
+)
 
 
 @lru_cache(maxsize=1)
@@ -43,9 +52,27 @@ def check_reviewer(role, report, pending, contexts=None):
         pending.append(str(exc))
 
 
+def task_name(role, token):
+    """Build the routing label sent to spawn_agent before a context exists."""
+    return role[:TASK_ROLE_LENGTH] + "_" + token[:TASK_TOKEN_LENGTH]
+
+
+def valid_context(actor, role):
+    """Preserve opaque host IDs and full canonical names, including nested agents."""
+    if not specific(actor) or not actor.isprintable() or " " in actor:
+        return False
+    if "/" in actor:
+        return re.fullmatch(r"/root(?:/[a-z0-9_]+)+", actor) is not None
+    token = actor.rpartition("_")[2]
+    if len(token) == TASK_TOKEN_LENGTH and re.fullmatch("[0-9a-f]+", token):
+        if actor == task_name(role, token):
+            return False
+    return actor not in ("root", role)
+
+
 def identity(job, answer, previous):
     """Host attestations are a consistency check, not authentication of a local process."""
-    agent = answer.get("agent")
+    agent = answer.get("agent") if isinstance(answer, dict) else None
     require(
         isinstance(agent, dict)
         and agent.get("role") == job["role"]
@@ -53,7 +80,7 @@ def identity(job, answer, previous):
         "Wrong agent role or model",
     )
     actor = agent.get("context")
-    require(specific(actor) and actor == actor.strip(), "Report the assigned host agent context ID")
+    require(valid_context(actor, job["role"]), HOST_CONTEXT)
     require(
         previous.setdefault(actor, agent) == agent,
         "Use separate agent contexts for planning, work and independent review",
@@ -116,7 +143,8 @@ def handoff(folder, job):
             job["action"],
             "",
             "Read job.json and fill the current answer.json. Preserve all keys in the current form. Keep an empty checks object empty. Put observations under items. Earlier reports in rechecks are context only. Write only assigned outputs and answer.json.",
-            "Use the model specified in the confirmed host dispatch and report the actual host context ID, model and assigned role under agent. Ask the coordinator for the host ID if necessary. Leave the task pending on any model mismatch or missing review capability.",
+            "Report the confirmed dispatch model and assigned role under agent. " + HOST_CONTEXT,
+            "Leave the task pending on any model mismatch or missing review capability.",
             "Read .codex/AGENTS.md for operating rules and docs/specialists.md for the response format. The coordinator submits the task hash after the assigned agent returns.",
         ]
     )
