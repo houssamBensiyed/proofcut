@@ -381,6 +381,10 @@ class Queue(Project):
     def test_only_directed_worker_and_independent_reviewer_can_advance(self):
         self.setup_plan()
         task = self.task("V01.set.plan")
+        launch = task["spawn"]
+        self.assertEqual(launch["model"], "gpt-6.3-astra")
+        self.assertIn(str(self.root / task["instructions"]), launch["message"])
+        self.assertEqual(routing.dispatch(self.root, ["V01"])[task["role"]]["spawns"], [launch])
         with self.assertRaisesRegex(ValueError, "Wrong agent"):
             self.submit(
                 task, agent={"role": task["role"], "model": "gpt-6.1-terra", "context": "test"}
@@ -857,6 +861,66 @@ class Queue(Project):
         self.assertNotEqual(self.task("research.plan")["task"], original["task"])
         self.assertEqual([job["name"] for job in workflow.ready(self.root)], ["research.plan"])
 
+    def test_voice_retime_reuses_recording_but_requires_a_new_listen(self):
+        from test_studio import tone
+
+        self.audio()
+        (self.root / "research.md").write_text("fixture evidence")
+        (self.root / "retention.md").write_text("fixture outline")
+        for task in (
+            "research.plan",
+            "research.collect",
+            "research.review",
+            "script.write",
+            "script.review",
+        ):
+            self.finish(task)
+        story = self.get("film")
+        left, right = story["sections"][-2:]
+        sound.wav(assets.voice_file(self.root, left), tone(8.7))
+        last = assets.voice_file(self.root, right)
+        sound.wav(last, tone(10.12))
+        original = spotting.checksum(last)
+        self.finish("voice.record")
+        initial = self.task("voice.review")
+        with self.assertRaisesRegex(ValueError, "runs long"):
+            self.submit(initial)
+        self.submit(
+            initial,
+            decision="revise",
+            target="script.write",
+            item=right["id"],
+            fix="Move the last boundary 1.25 seconds earlier",
+            retest="Check the entire last word and release",
+        )
+        prior = self.get(initial["folder"] + "/job")
+        correction = workflow.edits(self.root, "script.write")[-1]
+        self.assertTrue(workflow.same_rejection(self.root, prior, correction))
+        changed = self.get(initial["folder"] + "/job")
+        changed["inputs"]["media"]["voice/" + assets.voice_file(self.root, left).name] = "new"
+        self.assertTrue(workflow.same_rejection(self.root, changed, correction))
+        retake = {**correction, "target": "voice.record"}
+        changed["inputs"]["ranges"][right["id"]][0] -= 1.25
+        self.assertTrue(workflow.same_rejection(self.root, changed, retake))
+        changed["inputs"]["media"]["voice/" + last.name] = "replacement"
+        self.assertFalse(workflow.same_rejection(self.root, changed, retake))
+        left["end"] -= 1.25
+        right["start"] = left["end"]
+        self.put("film", story)
+        self.finish("script.write")
+        self.finish("script.review")
+        self.task("voice.record")
+        assets.narrate(self.root)
+        self.post.assert_not_called()
+        self.finish("voice.record")
+        review = self.task("voice.review")
+        self.assertNotEqual(review["task"], initial["task"])
+        self.assertEqual(spotting.checksum(last), original)
+        with self.assertRaisesRegex(ValueError, "listening"):
+            self.submit(review, heard=False)
+        self.submit(review)
+        self.assertEqual(self.task("scene.plan")["model"], "gpt-6.3-astra")
+
     def test_initial_gate_and_retry_escalation(self):
         with self.assertRaisesRegex(ValueError, "blocked"):
             assets.narrate(self.root)
@@ -864,7 +928,10 @@ class Queue(Project):
         self.finish("research.plan")
         task = self.task("research.collect")
         workflow.fail(self.root, task["task"], "Transport timed out")
-        self.assertTrue(self.task("research.collect")["retry"])
+        retry = self.task("research.collect")
+        self.assertTrue(retry["retry"])
+        self.assertNotEqual(retry["spawn"]["task_name"], task["spawn"]["task_name"])
+        self.assertIn("failures.json", retry["spawn"]["message"])
         workflow.fail(self.root, task["task"], "Archive remains offline")
         self.assertEqual(self.task("research.collect.recovery")["model"], "gpt-6.3-astra")
         self.finish(

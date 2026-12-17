@@ -87,7 +87,8 @@ def handoff(folder, job):
             "",
             job["action"],
             "",
-            "Follow job.json in this folder. Only write assigned outputs and answer.json. Report the actual host context ID, model and assigned role under agent. Leave the task pending if you cannot use the required model or inspect the required media.",
+            "Read job.json and fill the current answer.json. Preserve all keys in the current form. Keep an empty checks object empty. Put observations under items. Earlier reports in rechecks are context only. Write only assigned outputs and answer.json.",
+            "Use the model specified in the confirmed host dispatch and report the actual host context ID, model and assigned role under agent. Ask the coordinator for the host ID if necessary. Leave the task pending on any model mismatch or missing review capability.",
             "Read .codex/AGENTS.md for operating rules and docs/specialists.md for the response format. The coordinator submits the task hash after the assigned agent returns.",
         ]
     )

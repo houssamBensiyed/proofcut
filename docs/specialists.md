@@ -14,6 +14,24 @@ The Python queue schedules work and checks returned files. Codex delegates it. G
 
 Every queued response reports `agent.role` as supplied, `agent.model` as actually dispatched and `agent.context` as the host agent ID. The queue rejects wrong declarations and reuse of a context across roles. These fields are an audit record. Local Python cannot authenticate a remote model or establish that someone watched a movie. The coordinator must check host dispatch and preserve truthful playback reports.
 
+## Check Codex dispatch
+
+From an editable checkout with a Codex CLI that provides `debug prompt-input`, run either command.
+
+```sh
+python -m studio.codex --probe t02_rack_focus_worker
+python -m studio.codex --probe-all --jobs 4
+```
+
+The check first inspects the host's `spawn_agent` tool without injecting a role. The name count describes only names visible in that tool schema. A count of zero is possible even when explicit dispatch works. For each selected role the check compares the TOML, route and generated instructions, checks the request fields against the host signature, then passes the handoff through the CLI's prompt builder. Only aggregate counts are printed. The 276 teams should give 552 Astra and 276 Terra requests. The probe makes zero model calls. Model access, actual execution and playback still need live confirmation.
+
+For a live run, use a Codex host with the requested models and a shared checkout.
+
+1. Run `python -m studio next "$P"`. Give the host's `spawn_agent` tool the exact `spawn` object for one ready entry. The fresh agent reads its own profile instructions and job from disk. This works without a native role selector. After clearance, `dispatch` also groups the same requests in `spawns`, parallel to `briefs`. Dispatch each job once.
+2. Confirm the actual requested model was used. Supply the returned host context ID to that specialist. A generated task name is only a routing label. Do not substitute it for the actual ID. Keep blocked assignments pending and report any discrepancy.
+3. The specialist writes its assigned files and fills the existing form. Keep an empty `checks` object empty. Record item observations under `items`. The coordinator runs `complete` with the current task hash, then repeats `next`. A command without a task hash uses its own form and command.
+4. For a first technical failure, record `fail` and use the retry request. The worker reads `failures.json` without repeating successful paid work. The next failure goes to Astra for a recovery plan.
+
 ## From a plan to an approved component
 
 For a camera with a rack focus, the queue issues the following sequence after the set proof passes.
@@ -64,7 +82,7 @@ On `complete` the queue validates and records the request under `workflow/art-re
 
 - Terra reports a missing decision with `python -m studio clarify "$P" TASK_HASH "Which source range covers the last 48 frames?"`. This reopens the responsible Astra plan. Use `fail` for technical errors.
 - Astra sets `decision` to `revise`, selects an allowed `target` and `item`, and gives the exact defect time, parameter changes in `fix` and visible or audible `retest`. A worker correction preserves the approved plan. A planning error returns to the listed planner.
-- After the assigned agent returns, run `python -m studio complete "$P" TASK_HASH` with the full hash from `next`. Re-run `next`. Reviews block downstream work until they pass. Changing a reviewed file or plan invalidates its dependent receipts. A replaced output gets a fresh task hash and blank answer. Use the new hash and preserve the old task folder. Rejected media must change before that screening can pass.
+- After the assigned agent returns, run `python -m studio complete "$P" TASK_HASH` with the full hash from `next`. Re-run `next`. Reviews block downstream work until they pass. Changing a reviewed file or plan invalidates its dependent receipts. A replaced output gets a fresh task hash and blank answer. Use the new hash and preserve the old task folder. Rejected media must change before that screening can pass. For narration returned to the writer, a changed placement of the affected take also qualifies for fresh listening.
 
 ## Maintain the catalog
 

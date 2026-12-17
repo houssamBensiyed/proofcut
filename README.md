@@ -17,6 +17,8 @@ python -m studio routes --choice 02 "Rack focus"
 python -m studio.specialists --check
 ```
 
+Codex hosts differ in how they discover nested profiles. The queue supplies explicit `spawn_agent` arguments for each ready job. Run `python -m studio.codex --probe t02_rack_focus_worker` to check one role or `python -m studio.codex --probe-all --jobs 4` to check all 828 against your installed CLI without starting any models. See [what the check proves and how to launch a live assignment](docs/specialists.md#check-codex-dispatch).
+
 ## Render the demo from this checkout
 
 The [cinema renderer](docs/cinema.md) turns Three.js assemblies and animated vector diagrams into 1080p shots. Start with [The Sound of Vinyl](examples/groove) for the full sequence, or [Cassini](examples/cassini) for the two visual references. The editable models, graphics and shaders live in [tools/designs](tools/designs) and [studio/cinema](studio/cinema). The commands use the same rendering functions as approved production shots.

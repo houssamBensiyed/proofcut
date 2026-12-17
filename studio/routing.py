@@ -101,8 +101,10 @@ def dispatch(root, only=None):
                     "effort": item["effort"],
                     "profile": item["profile"],
                     "briefs": [],
+                    "spawns": [],
                 },
             )["briefs"].append(item["folder"] + "/job.json")
+            batches[role]["spawns"].append(item["spawn"])
     return batches
 
 

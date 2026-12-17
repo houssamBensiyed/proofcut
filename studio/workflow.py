@@ -97,6 +97,8 @@ def record(root, job):
         if files(root, result["files"]) != result["files"]:
             return None
         verify_render(root, job)
+        if job["name"] == "voice.review":
+            check_voice_timing(root)
     except (ValueError, OSError, KeyError, TypeError):
         return None
     return result
@@ -1070,6 +1072,7 @@ def gate(root, through, *, contexts=None):
 
 
 def ready(root, only=None):
+    from .codex import spawn
     from .routing import profiles
 
     require(enabled(root), "Legacy project. Run enable PROJECT to start reviewed production.")
@@ -1107,6 +1110,8 @@ def ready(root, only=None):
                 "retry": (folder / "failures.json").exists(),
             }
         )
+    for item in result:
+        item["spawn"] = spawn(root, item)
     return result
 
 
@@ -1380,6 +1385,49 @@ def rejection_key(job, item=None):
     return sorted(data["media"].values())
 
 
+def check_voice_timing(root):
+    """A rejected overrun can be fixed by changing the actual section boundary."""
+    import wave
+
+    from .assets import voice_file
+
+    for section in plan.film(root)["sections"]:
+        try:
+            with wave.open(str(voice_file(root, section)), "rb") as take:
+                frames, rate = take.getnframes(), take.getframerate()
+        except (EOFError, wave.Error) as exc:
+            raise ValueError(f"{section['id']} has an unreadable narration WAV") from exc
+        require(frames > 0 and rate > 0, f"{section['id']} has an empty narration WAV")
+        available = round((section["end"] - section["start"]) * rate)
+        require(
+            frames <= available,
+            f"{section['id']} narration runs long. Return timing to script.write before approval.",
+        )
+
+
+def same_rejection(root, job, correction):
+    """Retiming is a valid script correction. A retake must change the affected audio."""
+    if job["name"] == "voice.review":
+        request = correction["request"]
+        prior = read(local(root, "workflow/tasks/" + request), "job")
+        require(digest(prior) == request and prior["name"] == job["name"], "Invalid prior review")
+        item = correction["item"]
+
+        def placement(inputs):
+            # voice_file names end in the request digest. IDs may contain hyphens.
+            audio = sorted(
+                value
+                for path, value in inputs["media"].items()
+                if path.rsplit("-", 1)[0] == "voice/" + item
+            )
+            if correction["target"] == "voice.record":
+                return audio
+            return inputs["ranges"].get(item), audio
+
+        return placement(prior["inputs"]) == placement(job["inputs"])
+    return correction.get("rejected") == rejection_key(job, correction.get("rejected_item"))
+
+
 def evaluate(root, job, answer):
     data = job["inputs"]
     require(answer["reviewer"] == job["role"], "Wrong reviewer for this assignment")
@@ -1397,13 +1445,14 @@ def evaluate(root, job, answer):
             not any(answer.get(k) for k in ("fix", "target", "retest", "cues", "image_edit")),
             "Resolve outstanding corrections before approval",
         )
+        if job["name"] == "voice.review":
+            check_voice_timing(root)
         for target in data["targets"]:
             for correction in edits(root, target):
                 if correction.get("screening") != job["name"]:
                     continue
                 require(
-                    correction.get("rejected")
-                    != rejection_key(job, correction.get("rejected_item")),
+                    not same_rejection(root, job, correction),
                     "Re-render the rejected result before approval",
                 )
         return
