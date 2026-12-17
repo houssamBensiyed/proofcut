@@ -30,7 +30,7 @@ In `answer.json`, scene reviews and final reviews, keep the assigned role and ad
 }
 ```
 
-- Prefer the host context ID when available and set `context_source` to `host_id`. Otherwise copy the returned task name, including any full path, and set it to `task_name`. Use the value observed after launch. A proposed name from `next` alone proves nothing ran.
+- Prefer the host’s `agent_id` and set `context_source` to `host_id`. Otherwise copy the name returned by `spawn_agent` or listed by `list_agents` and set `context_source` to `task_name`. Keep the entire canonical path when supplied, including parents such as `/root/editor/researcher_a1b2c3d4e5f6`. Never infer an identity from the proposed request label or construct a path.
 - Record the explicitly requested model. Set `model_source` to `requested` unless the host explicitly confirms the running model, in which case use `confirmed`. Model availability and a successful launch alone do not confirm it.
 - Leave the assignment pending on a failed launch, a missing identity, a reported model or role mismatch, or missing required playback. Never reuse a context across roles.
 
@@ -50,7 +50,7 @@ The check first inspects the host's `spawn_agent` tool without injecting a role.
 For a live run, use a Codex host with the requested models and a shared checkout.
 
 1. Run `python -m studio next "$P"`. Give the host's `spawn_agent` tool the exact `spawn` object for one ready entry. The fresh agent reads its own profile instructions and job from disk. This works without a native role selector. After clearance, `dispatch` also groups the same requests in `spawns`, parallel to `briefs`. Dispatch each job once.
-2. [Record the dispatch](#record-the-dispatch). If the host still lists the same specialist for an unfinished assignment, send it the refreshed handoff and its returned identity. For a worker retry, use the new launch from `next`.
+2. [Record the dispatch](#record-the-dispatch). On resume, compare an existing answer with the original dispatch or the host’s agent list. Submit a matching, complete answer once. If the host still lists the same specialist for an unfinished assignment, send it the refreshed handoff and its returned identity. For a worker retry, use the new launch from `next`.
 3. The specialist writes its assigned files and fills the existing form. Keep an empty `checks` object empty. Record item observations under `items`. The coordinator runs `complete` with the current task hash, then repeats `next`. A command without a task hash uses its own form and command.
 4. For a first technical failure, record `fail` and use the retry request. The worker reads `failures.json` without repeating successful paid work. The next failure goes to Astra for a recovery plan.
 

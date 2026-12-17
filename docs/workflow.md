@@ -2,7 +2,7 @@
 
 Prefer **Terra 6.1** as coordinator. If the main model is fixed, use that session to run the queue and delegate the returned assignments with their explicit models. Astra 6.3 makes creative decisions, writes the complete script and reviews the actual results. Terra workers implement those decisions. Python performs local scheduling, form generation, hashing, rendering and validation.
 
-Read [the specialist handoff](specialists.md) before dispatch. It defines the per-dependency decisions, proofs, dispatch records, clarification command and correction loop. Follow [the dispatch format](specialists.md#record-the-dispatch) in task answers and separate reviews. Existing receipts with role, model and context remain valid. Keep the production files and reuse unchanged inputs.
+Read [the specialist handoff](specialists.md) before dispatch. It defines the per-dependency decisions, proofs, dispatch records, clarification command and correction loop. Follow [the dispatch format](specialists.md#record-the-dispatch) in task answers and separate reviews. The queue accepts legacy receipts with a valid role, model and context. When a saved identity is invalid, `next` issues a replacement task and preserves the original files and receipt. Keep the production files and reuse unchanged inputs.
 
 ## Coordinator loop
 

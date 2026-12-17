@@ -272,6 +272,27 @@ class Queue(Project):
         )
         self.assertEqual(self.task("research.review")["role"], "editorial_reviewer")
 
+    def test_invalid_saved_identity_reissues_task_and_keeps_legacy_receipt(self):
+        task = self.task("research.plan")
+        self.submit(task)
+        path = task["folder"] + "/result"
+        legacy = self.get(path)
+        legacy["answer"]["agent"]["context"] = task["spawn"]["task_name"]
+        legacy["receipt"] = plan.digest([task["task"], legacy["answer"], legacy["files"]])
+        self.put(path, legacy)
+        replacement = self.task("research.plan")
+        self.assertNotEqual(replacement["task"], task["task"])
+        job = self.get(replacement["folder"] + "/job")
+        self.assertEqual(job["replaces"], legacy["receipt"])
+        self.assertEqual(self.get(path), legacy)
+        agent = task_agent(replacement)
+        for invalid in ("root", "/root", "agent id", "/root//agent", "editor/agent"):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                self.submit(replacement, agent=dict(agent, context=invalid, context_source="host_id"))
+        agent["context"] = "/root/editor/" + replacement["spawn"]["task_name"]
+        self.submit(replacement, agent=agent)
+        self.assertEqual(self.task("research.collect")["role"], "researcher")
+
     def test_entire_catalog_and_mode_boundaries(self):
         self.assertEqual(len(direction.INDEX), 276)
         for field in ("dependencies", "steps", "check", "repair"):

@@ -10,12 +10,15 @@ from .plan import require
 
 ASTRA = "gpt-6.3-astra"
 TERRA = "gpt-6.1-terra"
+TASK_ROLE_LENGTH = 50
+TASK_TOKEN_LENGTH = 12
 
 AGENT_REPORT = (
     "When the form has an agent object, keep its role and add both source fields. "
-    "Use the host context ID (context_source=host_id) or, if unavailable, the unique "
-    "task name returned by the host (context_source=task_name) as context. Keep the "
-    "full path when returned. Ask the coordinator if needed. "
+    "Use the host agent_id (context_source=host_id) or, if unavailable, the task name "
+    "returned by spawn_agent or list_agents (context_source=task_name) as context. "
+    "Copy the full /root/... path when returned. Never infer it from the request label. "
+    "Ask the coordinator if needed. "
     "Set model to the explicitly requested model and model_source=requested unless "
     "the host confirms the running model (model_source=confirmed). "
     "A successful launch needs no further confirmation. Stop on a reported mismatch, "
@@ -50,7 +53,7 @@ def actor_form(role):
 
 
 def task_label(role, token):
-    return role[:50] + "_" + token[:12]
+    return role[:TASK_ROLE_LENGTH] + "_" + token[:TASK_TOKEN_LENGTH]
 
 
 def check_reviewer(role, report, pending, contexts=None):
@@ -67,9 +70,18 @@ def check_reviewer(role, report, pending, contexts=None):
         pending.append(str(exc))
 
 
+def valid_context(actor, role):
+    """Accept opaque host IDs and canonical names, including nested agents."""
+    if not specific(actor) or not actor.isprintable() or " " in actor:
+        return False
+    if "/" in actor:
+        return re.fullmatch(r"/root(?:/[a-z0-9_]+)+", actor) is not None
+    return actor not in ("root", role)
+
+
 def identity(job, answer, previous, *, task_name=None):
     """Check reported dispatch details. Only the host can attest to a running model."""
-    agent = answer.get("agent")
+    agent = answer.get("agent") if isinstance(answer, dict) else None
     require(
         isinstance(agent, dict)
         and agent.get("role") == job["role"]
@@ -78,7 +90,7 @@ def identity(job, answer, previous, *, task_name=None):
     )
     actor = agent.get("context")
     require(
-        specific(actor) and actor == actor.strip(),
+        valid_context(actor, job["role"]),
         "Report the host context ID or the task name returned by the host",
     )
     # A three-field ID is a legacy declaration, never evidence of model confirmation.
@@ -88,21 +100,26 @@ def identity(job, answer, previous, *, task_name=None):
             and agent.get("model_source") in ("requested", "confirmed"),
             "Report context_source (host_id or task_name) and model_source (requested or confirmed)",
         )
-    label = re.fullmatch(r"(?:/root/(?:[a-z0-9_]+/)*)?([a-z0-9_]+_[0-9a-f]{12})", actor)
+    name = actor.rsplit("/", 1)[-1]
+    token = name.rpartition("_")[2]
+    label = len(token) == TASK_TOKEN_LENGTH and re.fullmatch("[0-9a-f]+", token)
+    role_label = label and name == task_label(job["role"], token)
     if agent.get("context_source") == "task_name":
         # Compare the exact label at submission, but keep receipts portable when
         # a project moves. The original label incorporates the launch directory.
         require(
-            label and (task_name is None or label[1] == task_name),
+            role_label and (task_name is None or name == task_name),
             "Use the host-returned task name for this assignment and attempt",
         )
-    elif task_name is not None and label:
-        # Native host IDs are opaque and can also end in a 12-digit hex string.
-        # Reserve canonical task paths and bare labels for this role only.
+    elif "/" in actor:
+        # Preserve legacy canonical paths while rejecting a path reported as a native ID.
         require(
-            "/" not in actor and not actor.startswith(job["role"][:50] + "_"),
+            "context_source" not in agent and (not label or task_name is None or name == task_name),
             "Record a returned task name with context_source=task_name",
         )
+    else:
+        # An opaque host ID can also end in a hex token. Reserve only this role's label.
+        require(not role_label, "Record a returned task name with context_source=task_name")
     require(
         previous.setdefault(actor, agent) == agent,
         "Use separate agent contexts for planning, work and independent review",

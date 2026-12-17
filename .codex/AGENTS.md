@@ -4,7 +4,7 @@ Follow the [repository instructions](../AGENTS.md) and the [specialist handoff](
 
 ## Coordinate the queue
 
-Prefer Terra 6.1 for orchestration. A host with a fixed main model can coordinate the same queue. Run `python -m studio next PROJECT` and dispatch only ready tasks with the assigned model, effort, role, project path and task folder. Give the specialist the generated `instructions.md`, `job.json` and the identity returned by the host. Load only the selected team and inputs. Use separate contexts for planning, execution and review. Never invent an identity, approval, playback or missing model. Keep blocked work pending.
+Prefer Terra 6.1 for orchestration. A host with a fixed main model can coordinate the same queue. Run `python -m studio next PROJECT` and dispatch only ready tasks with the assigned model, effort, role, project path and task folder. Give the specialist the generated `instructions.md`, `job.json` and its [host identity](../docs/specialists.md#record-the-dispatch). Use the returned `agent_id` or copy the full task name from `spawn_agent` or `list_agents`. Never construct a path from the requested name. Load only the selected team and inputs. Use separate contexts for planning, execution and review. Never invent an identity, approval, playback or missing model. Keep blocked work pending.
 
 Use the ready entry’s `spawn` object as the arguments to the host’s `spawn_agent` tool. For a shot batch, `dispatch PROJECT --shot V01` lists the same objects in `spawns` in brief order. Use one path to dispatch each job once. On a retry read `failures.json` and use the new request. For a command without a task hash, follow the command and its own form. Never assume a nested filename registers a native role or that running Python starts a model. After a successful launch, use the host context ID or the full task name returned by the host. An unconfirmed model stays marked as requested. Continue without asking the user to override missing metadata. Stop on a failed launch, an explicit mismatch or a missing identity.
 
@@ -22,7 +22,7 @@ For jobs with a task hash the coordinator submits the specialist's response with
 
 ## Enforce creative decisions
 
-For new films and project demos start with the queued Astra `scene.plan`. The coordinator supplies the brief and evidence. Never lock a director to an existing example or assemble a substitute demo around a blocked queue. Run a bundled reel only for an explicit example request or a renderer test.
+For new films and project demos start with `research.plan`. The queue releases Astra’s `scene.plan` after narration approval. The coordinator supplies the brief and evidence. Never lock a director to an existing example or assemble a substitute demo around a blocked queue. Run a bundled reel only for an explicit example request or a renderer test.
 
 When the form includes `render_specs`, Astra supplies each complete [renderer object](../docs/specialists.md#lock-render-settings) and specifies the proof setup. Terra runs `python -m studio apply-plan PROJECT TASK_HASH` for its current worker task. No ad hoc changes to geometry, shaders, lighting, lens, type, styling, assets or timing. Do not edit shared renderer code to change a shot. Stop for conflicting instructions and use `clarify`. Add `--dependency V01.camera` when the problem is in that direct input. Use the fresh assignment after Astra resolves it.
 

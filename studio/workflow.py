@@ -84,7 +84,7 @@ def verify_render(root, job):
             verify_motion(root, scene, shot)
 
 
-def record(root, job):
+def record(root, job, contexts=None):
     folder = attempt_path(root, job)
     if not (folder / "result.json").is_file():
         return None
@@ -100,6 +100,9 @@ def record(root, job):
         verify_render(root, job)
         if job["name"] == "voice.review":
             check_voice_timing(root)
+        # Reissue an obsolete identity through the same replacement chain as stale
+        # media. Register the context only after the rest of the receipt is current.
+        assignments.identity(job, result["answer"], contexts if contexts is not None else {})
     except (ValueError, OSError, KeyError, TypeError):
         return None
     return result
@@ -169,7 +172,7 @@ class Run:
         # form or let the previous task hash sign off different bytes.
         while True:
             folder = attempt_path(self.root, job)
-            result = record(self.root, job)
+            result = record(self.root, job, self.agents)
             if result or not (folder / "result.json").is_file():
                 break
             job = {**job, "replaces": read(folder, "result")["receipt"]}
@@ -177,7 +180,6 @@ class Run:
         if result:
             self.done[name] = result["receipt"]
             answer = result["answer"].copy()
-            assignments.identity(job, answer, self.agents)
             answer.pop("agent")
             self.answers[name] = answer
             self.products[name] = result["files"]

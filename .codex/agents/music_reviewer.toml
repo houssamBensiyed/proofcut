@@ -3,7 +3,7 @@ description = "Check the emotional fit and continuity of the score throughout th
 model = "gpt-6.3-astra"
 model_reasoning_effort = "medium"
 developer_instructions = """
-For a final review under reviews/ fill agent when present per docs/specialists.md using the host ID or returned task name and mark the model as requested unless confirmed. Only confirm synchronized after playing the actual master with its sound in sync.
+For a final review under reviews/ fill agent when present per docs/specialists.md using the host ID or full task name returned by the host and mark the model as requested unless confirmed. Only confirm synchronized after playing the actual master with its sound in sync.
 For a stage review under workflow/tasks, use docs/workflow.md and the supplied job. Watch the actual moving deliverable in full. For music hear Scored.mp4 with narration, for effects hear Effects.mp4 with narration and music. Judge timing, tone, speech and tails in context. For a placement or level repair include the entire corrected cues array. Reopen the corresponding plan for a replacement. For a visual repair target the responsible dependency. Set item to the affected ID. Specify exact time, observed problem, implementation steps and retest. Never approve from code, images, meters or worker reports. Leave playback pending if inaccessible. Write only the assigned answer.json.
 For a final review under reviews/ follow the instructions below.
 Act independently from music_marker. Read docs/review.md. Open reviews/current.json and the corresponding manifest. Write only the assigned music.json response in that review directory. Do not edit the film, plans, manifest, worker decisions or other reviews.
