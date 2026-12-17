@@ -33,6 +33,17 @@ def fill(value):
     }
 
 
+def task_agent(entry):
+    """Simulate a host that reports only the canonical task path on launch."""
+    return {
+        "role": entry["role"],
+        "context": "/root/" + entry["spawn"]["task_name"],
+        "context_source": "task_name",
+        "model": entry["spawn"]["model"],
+        "model_source": "requested",
+    }
+
+
 class Queue(Project):
     def setUp(self):
         super().setUp()
@@ -211,6 +222,56 @@ class Queue(Project):
             self.approve_plan()
         return paths
 
+    def test_name_only_host_can_resume_research_without_claiming_confirmation(self):
+        task = self.task("research.plan")
+        agent = task_agent(task)
+        for prompt in (task["spawn"]["message"], (self.root / task["instructions"]).read_text()):
+            self.assertIn("context_source=task_name", prompt)
+            self.assertIn("model_source=requested", prompt)
+        for invalid in (
+            dict(agent, context=""),
+            dict(agent, model="gpt-6.1-terra"),
+            dict(agent, model_source="assumed"),
+            dict(agent, context_source="host_id"),
+            {k: v for k, v in agent.items() if k != "model_source"},
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                self.submit(task, agent=invalid)
+        self.submit(task, agent=agent)
+        result = self.get(task["folder"] + "/result")
+        self.assertEqual(result["answer"]["agent"], agent)
+        worker = self.task("research.collect")
+        self.assertEqual(
+            self.get(worker["folder"] + "/job")["upstream"]["research.plan"], result["receipt"]
+        )
+        workflow.fail(self.root, worker["task"], "Temporary source outage")
+        retry = self.task("research.collect")
+        (self.root / "research.md").write_text("Fixture evidence")
+        with self.assertRaisesRegex(ValueError, "assignment and attempt"):
+            self.submit(retry, agent=task_agent(worker))
+        self.submit(retry, agent=task_agent(retry))
+        reviewer = self.task("research.review")
+        with self.assertRaisesRegex(ValueError, "assignment and attempt"):
+            self.submit(reviewer, agent=dict(task_agent(reviewer), context=agent["context"]))
+        self.submit(reviewer, agent=task_agent(reviewer))
+        self.assertEqual(self.task("script.write")["role"], "story_editor")
+
+    def test_native_context_and_model_confirmation_are_independent(self):
+        task = self.task("research.plan")
+        agent = dict(task_agent(task), context="agent_0123456789ab", context_source="host_id")
+        self.submit(task, agent=agent)
+        worker = self.task("research.collect")
+        (self.root / "research.md").write_text("Fixture evidence")
+        with self.assertRaisesRegex(ValueError, "separate agent contexts"):
+            self.submit(worker, agent=dict(agent, role=worker["role"], model=worker["model"]))
+        self.submit(
+            worker,
+            agent=dict(
+                task_agent(worker), context=worker["spawn"]["task_name"], model_source="confirmed"
+            ),
+        )
+        self.assertEqual(self.task("research.review")["role"], "editorial_reviewer")
+
     def test_entire_catalog_and_mode_boundaries(self):
         self.assertEqual(len(direction.INDEX), 276)
         for field in ("dependencies", "steps", "check", "repair"):
@@ -334,6 +395,21 @@ class Queue(Project):
             plan.save(folder / "review.json", changed)
             self.assertEqual([r["role"] for r in workflow.ready(self.root)], [direction.REVIEWER])
         plan.save(folder / "review.json", report)
+        self.assertIn("V01.set.plan", {r["name"] for r in workflow.ready(self.root)})
+
+    def test_scene_reviewer_name_must_match_this_version_before_sealing(self):
+        self.setup_plan(submit=False)
+        self.finish("scene.plan")
+        folder = direction.prepare(self.root)
+        report = self.reviewed(folder)
+        agent = task_agent(self.task(direction.REVIEWER))
+        stale = dict(agent, context="/root/" + direction.REVIEWER + "_000000000000")
+        for changed in (dict(report, agent=stale), dict(report, agent=agent, heard=False)):
+            plan.save(folder / "review.json", changed)
+            with self.assertRaisesRegex(ValueError, "approval"):
+                plan.seal(self.root, "techniques")
+        plan.save(folder / "review.json", dict(report, agent=agent))
+        plan.seal(self.root, "techniques")
         self.assertIn("V01.set.plan", {r["name"] for r in workflow.ready(self.root)})
 
     def test_astra_can_request_image_before_any_worker_is_released(self):
@@ -1486,8 +1562,16 @@ class Queue(Project):
             report.update(
                 played_final=True, playback_method="Synthetic queue test", synchronized=True
             )
-            report["agent"].update(context="fixture-final-" + key, model="gpt-6.3-astra")
+            if key == "sfx":
+                # An older host ID with a hex suffix is still valid alongside newer reports.
+                report["agent"].update(context="agent_0123456789ab", model="gpt-6.3-astra")
+            else:
+                entry = next(row for row in assignments if row["role"] == report["reviewer"])
+                report["agent"] = task_agent(entry)
             if key == "music":
+                stale = dict(report["agent"], context="music_reviewer_000000000000")
+                gaps, _ = review.evaluate(key, dict(report, agent=stale), packet)
+                self.assertTrue(any("assignment and attempt" in gap for gap in gaps))
                 gaps, _ = review.evaluate(key, dict(report, synchronized=False), packet)
                 self.assertIn("synchronized master playback", gaps)
                 gaps, _ = review.evaluate(

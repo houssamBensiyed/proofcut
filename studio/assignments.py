@@ -1,14 +1,26 @@
 """Resolve only active profiles, and bind reported host identities to task receipts."""
 
+import re
 import tomllib
 from functools import lru_cache
 
 from . import recipes, routing, specialists
-from .direction import specific
+from .direction import REVIEWER, specific
 from .plan import require
 
 ASTRA = "gpt-6.3-astra"
 TERRA = "gpt-6.1-terra"
+
+AGENT_REPORT = (
+    "When the form has an agent object, keep its role and add both source fields. "
+    "Use the host context ID (context_source=host_id) or, if unavailable, the unique "
+    "task name returned by the host (context_source=task_name) as context. Keep the "
+    "full path when returned. Ask the coordinator if needed. "
+    "Set model to the explicitly requested model and model_source=requested unless "
+    "the host confirms the running model (model_source=confirmed). "
+    "A successful launch needs no further confirmation. Stop on a reported mismatch, "
+    "failed launch, missing identity or unavailable playback. Never invent an approval."
+)
 
 
 @lru_cache(maxsize=1)
@@ -32,19 +44,31 @@ def expected(role):
 
 
 def actor_form(role):
+    # This template is part of the job hash. Record dispatch sources in the response
+    # only, so an upgrade does not invalidate existing tasks and their downstream work.
     return {"context": "", "model": "", "role": role}
+
+
+def task_label(role, token):
+    return role[:50] + "_" + token[:12]
 
 
 def check_reviewer(role, report, pending, contexts=None):
     """External scene and master reports must use the same identity rules as tasks."""
+    version = report.get("version") if role == REVIEWER else report.get("cut")
     try:
-        identity({"role": role}, report, contexts if contexts is not None else {})
+        identity(
+            {"role": role},
+            report,
+            contexts if contexts is not None else {},
+            task_name=task_label(role, version) if version else None,
+        )
     except ValueError as exc:
         pending.append(str(exc))
 
 
-def identity(job, answer, previous):
-    """Host attestations are a consistency check, not authentication of a local process."""
+def identity(job, answer, previous, *, task_name=None):
+    """Check reported dispatch details. Only the host can attest to a running model."""
     agent = answer.get("agent")
     require(
         isinstance(agent, dict)
@@ -53,7 +77,32 @@ def identity(job, answer, previous):
         "Wrong agent role or model",
     )
     actor = agent.get("context")
-    require(specific(actor) and actor == actor.strip(), "Report the assigned host agent context ID")
+    require(
+        specific(actor) and actor == actor.strip(),
+        "Report the host context ID or the task name returned by the host",
+    )
+    # A three-field ID is a legacy declaration, never evidence of model confirmation.
+    if "context_source" in agent or "model_source" in agent:
+        require(
+            agent.get("context_source") in ("host_id", "task_name")
+            and agent.get("model_source") in ("requested", "confirmed"),
+            "Report context_source (host_id or task_name) and model_source (requested or confirmed)",
+        )
+    label = re.fullmatch(r"(?:/root/(?:[a-z0-9_]+/)*)?([a-z0-9_]+_[0-9a-f]{12})", actor)
+    if agent.get("context_source") == "task_name":
+        # Compare the exact label at submission, but keep receipts portable when
+        # a project moves. The original label incorporates the launch directory.
+        require(
+            label and (task_name is None or label[1] == task_name),
+            "Use the host-returned task name for this assignment and attempt",
+        )
+    elif task_name is not None and label:
+        # Native host IDs are opaque and can also end in a 12-digit hex string.
+        # Reserve canonical task paths and bare labels for this role only.
+        require(
+            "/" not in actor and not actor.startswith(job["role"][:50] + "_"),
+            "Record a returned task name with context_source=task_name",
+        )
     require(
         previous.setdefault(actor, agent) == agent,
         "Use separate agent contexts for planning, work and independent review",
@@ -116,7 +165,7 @@ def handoff(folder, job):
             job["action"],
             "",
             "Read job.json and fill the current answer.json. Preserve all keys in the current form. Keep an empty checks object empty. Put observations under items. Earlier reports in rechecks are context only. Write only assigned outputs and answer.json.",
-            "Use the model specified in the confirmed host dispatch and report the actual host context ID, model and assigned role under agent. Ask the coordinator for the host ID if necessary. Leave the task pending on any model mismatch or missing review capability.",
+            AGENT_REPORT,
             "Read .codex/AGENTS.md for operating rules and docs/specialists.md for the response format. The coordinator submits the task hash after the assigned agent returns.",
         ]
     )

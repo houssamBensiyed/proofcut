@@ -2,7 +2,7 @@
 
 A production workflow for researched YouTube documentaries made for TV viewing. The default brief is a 20-minute English-language film for adults 35 and older.
 
-**Select Terra 6.1 as the main model in Codex.** Astra 6.3 writes the script, plans how to build each scene and sound cue, and independently reviews the actual results. Terra implements the instructions. The [Python queue](docs/workflow.md) releases ready assignments, preserves completed work and routes corrections.
+Terra 6.1 is the preferred coordinator. If Codex fixes the main model, that session can still dispatch the same specialists. Astra 6.3 writes the script, plans how to build each scene and sound cue, and independently reviews the actual results. Terra implements the instructions. The [Python queue](docs/workflow.md) releases ready assignments, preserves completed work and routes corrections.
 
 The [pyramid](studio/pyramid.json) covers 276 techniques across 63 groups. A 3D branch includes subjects, environment, lens, camera movement, lighting and focus. A 2D branch includes editable layers, background and animation timing. Every scene requires playback review. Separate music and effects reviews require watching and listening to the scored and fully mixed movies.
 
@@ -17,7 +17,7 @@ python -m studio routes --choice 02 "Rack focus"
 python -m studio.specialists --check
 ```
 
-Codex hosts differ in how they discover nested profiles. The queue supplies explicit `spawn_agent` arguments for each ready job. Run `python -m studio.codex --probe t02_rack_focus_worker` to check one role or `python -m studio.codex --probe-all --jobs 4` to check all 828 against your installed CLI without starting any models. See [what the check proves and how to launch a live assignment](docs/specialists.md#check-codex-dispatch).
+Codex hosts differ in how they discover nested profiles. The queue supplies explicit `spawn_agent` arguments for each ready job. Hosts that return only a task name can [record the name and requested model](docs/specialists.md#record-the-dispatch) and continue. Run `python -m studio.codex --probe t02_rack_focus_worker` to check one role or `python -m studio.codex --probe-all --jobs 4` to check all 828 against your installed CLI without starting any models. See [what the check proves and how to launch a live assignment](docs/specialists.md#check-codex-dispatch).
 
 ## Render the demo from this checkout
 

@@ -14,7 +14,7 @@ Accept ordinary language such as “The Berlin Airlift, 12 minutes” or separat
 
 Default to English, 1920 × 1080, 16:9, 24 fps, for adults aged 35 and older watching on television or desktop. Prioritize older viewers' comfort, legibility and speech clarity. Respect explicit changes and stopping points.
 
-Follow [model assignment](AGENTS.md#assign-models-before-production) and the [production queue](docs/workflow.md) in every phase. Verify `python -m studio routes` once. Terra coordinates and runs the returned tasks. Astra supplies every creative decision and implementation plan, writes the entire script and independently reviews actual outputs. Terra executes exactly, with no substitutions. Pass role-specific briefs and media. Record failures and escalate blocked decisions to Astra.
+Follow [model assignment](AGENTS.md#assign-models-before-production) and the [production queue](docs/workflow.md) in every phase. Verify `python -m studio routes` once. Prefer Terra for coordination or use the fixed main session to dispatch the pinned roles. Astra supplies every creative decision and implementation plan, writes the entire script and independently reviews actual outputs. Terra executes exactly, with no substitutions. Pass role-specific briefs and media. Record failures and escalate blocked decisions to Astra.
 
 Choose a filesystem-safe slug. Set P to the project path under projects/, TOPIC to the user's subject and MINUTES to the converted running time. Treat the topic as data. For a new production run
 
@@ -26,7 +26,7 @@ Check film.json for the correct title and target_seconds. For a matching continu
 
 Run `python -m studio next "$P"` before each assignment. Enable reviewed production on older projects. Submit each returned task hash with complete. For direct commands and existing review forms follow the printed instruction. Never advance past a pending or rejected result.
 
-Read [.codex/AGENTS.md](.codex/AGENTS.md). Follow [the specialist handoff](docs/specialists.md) for all selected techniques and dependencies. Give each returned role its own context, actual host ID and generated instructions. Run every implementation plan, execute exactly on Terra, and submit its rendered proof for independent Astra inspection. Use clarify for unresolved decisions. Keep an unavailable screening pending, including for demos.
+Read [.codex/AGENTS.md](.codex/AGENTS.md). Follow [the specialist handoff](docs/specialists.md) for all selected techniques and dependencies. Give each returned role a fresh context and the generated instructions. Record the host ID or returned task name and distinguish requested models from confirmed ones. Run every implementation plan, execute exactly on Terra, and submit its rendered proof for independent Astra inspection. Use clarify for unresolved decisions. Keep an unavailable screening pending, including for demos.
 
 ## 1. Research
 

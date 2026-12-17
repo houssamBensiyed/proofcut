@@ -195,7 +195,7 @@ class Run:
                     "form": {
                         "fix": "",
                         "retest": "",
-                        "agent": {"role": "production_director", "model": "", "context": ""},
+                        "agent": assignments.actor_form("production_director"),
                     },
                 }
         self.ready.append(job)
@@ -1531,10 +1531,16 @@ def complete(root, task):
         isinstance(answer, dict) and job["form"].keys() <= answer.keys(),
         "Complete the generated answer form",
     )
+    from .codex import task_name
     from .routing import profiles
 
     assignments.resolve(job["role"], profiles())
-    assignments.identity(job, answer, run.agents)
+    assignments.identity(
+        job,
+        answer,
+        run.agents,
+        task_name=task_name(root, job["role"], task, (folder / "failures.json").exists()),
+    )
     if assignments.expected(job["role"]) == assignments.TERRA:
         require("art_request" not in answer, "Only an Astra shot planner can submit an art_request")
         require(

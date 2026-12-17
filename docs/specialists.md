@@ -10,9 +10,31 @@ python -m studio next "$P"
 python -m studio dispatch "$P" --shot V01
 ```
 
-The Python queue schedules work and checks returned files. Codex delegates it. Give the assigned agent the project path, task folder, model, effort, role and its actual host context ID. Use a fresh context for each role. Batch compatible tasks for the same role. Send only their instructions, inputs and media. If the host does not list nested roles, launch the explicit model in a fresh context with the task's generated `instructions.md` and `job.json`. The instructions contain the checked-in profile and the relevant department constraints. If the required model or playback is unavailable, leave the task pending.
+The Python queue schedules work and checks returned files. Codex delegates it. Give the assigned agent the project path, task folder, model, effort and role. Use a fresh context for each role. Batch compatible tasks for the same role. Send only their instructions, inputs and media. If the host does not list nested roles, launch the explicit model in a fresh context with the task's generated `instructions.md` and `job.json`. The instructions contain the checked-in profile and the relevant department constraints. If the required model or playback is unavailable, leave the task pending.
 
-Every queued response reports `agent.role` as supplied, `agent.model` as actually dispatched and `agent.context` as the host agent ID. The queue rejects wrong declarations and reuse of a context across roles. These fields are an audit record. Local Python cannot authenticate a remote model or establish that someone watched a movie. The coordinator must check host dispatch and preserve truthful playback reports.
+## Record the dispatch
+
+After a successful launch, send the specialist the identity returned by the host and any explicit model confirmation. A host that returns only a task name provides enough information to proceed. No user override is needed.
+
+In `answer.json`, scene reviews and final reviews, keep the assigned role and add both source fields inside `agent`. For example, if the host returns only `/root/production_director_0123456789ab` after accepting a request for Astra, the specialist records
+
+```json
+{
+  "agent": {
+    "role": "production_director",
+    "context": "/root/production_director_0123456789ab",
+    "context_source": "task_name",
+    "model": "gpt-6.3-astra",
+    "model_source": "requested"
+  }
+}
+```
+
+- Prefer the host context ID when available and set `context_source` to `host_id`. Otherwise copy the returned task name, including any full path, and set it to `task_name`. Use the value observed after launch. A proposed name from `next` alone proves nothing ran.
+- Record the explicitly requested model. Set `model_source` to `requested` unless the host explicitly confirms the running model, in which case use `confirmed`. Model availability and a successful launch alone do not confirm it.
+- Leave the assignment pending on a failed launch, a missing identity, a reported model or role mismatch, or missing required playback. Never reuse a context across roles.
+
+The queue validates the role and model, checks the returned task name against the current assignment on submission and keeps the source fields in the receipt. Existing three-field records remain readable as declarations without confirmation. Local Python cannot authenticate a remote model or establish that someone watched a movie.
 
 ## Check Codex dispatch
 
@@ -28,7 +50,7 @@ The check first inspects the host's `spawn_agent` tool without injecting a role.
 For a live run, use a Codex host with the requested models and a shared checkout.
 
 1. Run `python -m studio next "$P"`. Give the host's `spawn_agent` tool the exact `spawn` object for one ready entry. The fresh agent reads its own profile instructions and job from disk. This works without a native role selector. After clearance, `dispatch` also groups the same requests in `spawns`, parallel to `briefs`. Dispatch each job once.
-2. Confirm the actual requested model was used. Supply the returned host context ID to that specialist. A generated task name is only a routing label. Do not substitute it for the actual ID. Keep blocked assignments pending and report any discrepancy.
+2. [Record the dispatch](#record-the-dispatch). If the host still lists the same specialist for an unfinished assignment, send it the refreshed handoff and its returned identity. For a worker retry, use the new launch from `next`.
 3. The specialist writes its assigned files and fills the existing form. Keep an empty `checks` object empty. Record item observations under `items`. The coordinator runs `complete` with the current task hash, then repeats `next`. A command without a task hash uses its own form and command.
 4. For a first technical failure, record `fail` and use the retry request. The worker reads `failures.json` without repeating successful paid work. The next failure goes to Astra for a recovery plan.
 

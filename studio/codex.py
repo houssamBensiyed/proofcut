@@ -14,24 +14,37 @@ from . import assignments, routing, specialists
 from .plan import digest, require, save
 
 
+def task_name(root, role, task, retry=False):
+    """Use the same label when dispatching and checking the current attempt."""
+    token = digest([str(root.resolve()), task])
+    if retry:
+        token = digest([token, "retry"])
+    return assignments.task_label(role, token)
+
+
 def spawn(root, item):
     """Build host arguments for an already resolved queue entry, without starting a turn."""
     role = item["role"]
     require(item["model"] == assignments.expected(role), "Unexpected model for " + role)
-    token = digest([str(root.resolve()), item.get("task") or item])
     if "task" in item:
+        name = task_name(root, role, item["task"], item.get("retry", False))
         request = (
             f"Read {root.resolve() / item['instructions']} and "
             f"{root.resolve() / item['folder'] / 'job.json'}. "
             "Write only the assigned outputs and answer.json. Leave complete to the coordinator."
         )
         if item.get("retry"):
-            token = digest([token, "retry"])
             request += (
                 " Read failures.json beside job.json. Retry only the technical failure, "
                 "preserve the plan and keep successful files."
             )
     else:
+        # Versioned review forms have no queue hash. Their folder identifies the
+        # scene plan or master cut even when the instructions change on resume.
+        if role.endswith("_reviewer") and "folder" in item:
+            name = assignments.task_label(role, Path(item["folder"]).name)
+        else:
+            name = task_name(root, role, item)
         details = {
             k: v
             for k, v in item.items()
@@ -41,14 +54,13 @@ def spawn(root, item):
             details, ensure_ascii=False
         )
     return {
-        "task_name": role[:50] + "_" + token[:12],
+        "task_name": name,
         "fork_turns": "none",
         "model": item["model"],
         "reasoning_effort": item["effort"],
         "message": (
-            f"Assigned role {role} on {item['model']}. Project {root.resolve()}. "
-            f"{request} Use your actual host context ID. Request it from the coordinator if unknown. "
-            "Report any model mismatch or missing playback capability. Never invent an approval."
+            f"Assigned role {role}. Requested model {item['model']}. Project {root.resolve()}. "
+            f"{request} {assignments.AGENT_REPORT}"
         ),
     }
 
