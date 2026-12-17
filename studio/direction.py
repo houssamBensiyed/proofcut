@@ -187,6 +187,7 @@ def snapshot(root):
     if workflow.enabled(root):
         from . import art_direction, dialogue
 
+        contexts = {}
         extra = {
             "speech_references": {
                 s["id"]: dialogue.sources(root, s) for s in read(root, "techniques")
@@ -194,8 +195,9 @@ def snapshot(root):
             "image_references": {
                 s["id"]: art_direction.validate(root, s) for s in read(root, "techniques")
             },
-            "voice_approval": workflow.gate(root, "voice"),
             "implementation": dependencies.forms(root),
+            "scene_plan_approval": workflow.gate(root, "scene.plan", contexts=contexts),
+            "assigned_contexts": contexts,
         }
     story = film(root)
     takes = {}
@@ -334,11 +336,16 @@ def evaluate(directory, packet):
     if "implementation" in packet["inputs"]:
         from .assignments import check_reviewer
 
-        check_reviewer(REVIEWER, report, pending)
+        check_reviewer(
+            REVIEWER, report, pending, packet["inputs"].get("assigned_contexts", {}).copy()
+        )
         if report.get("heard") is not True or not specific(report.get("playback_method")):
             pending.append("listen to the reference takes")
+    authorized = not pending
     observations = set()
     for scene in packet["inputs"]["scenes"]:
+        if not authorized:
+            break
         sid = scene["id"]
         row = rows[sid]
         require(isinstance(row, dict), f"Invalid review for {sid}")
@@ -403,6 +410,14 @@ def clearance(root, *, submit=False):
         result = evaluate(directory, packet)
         print("Scene plan", result["status"], directory)
         if result["requests"]:
+            from . import workflow
+
+            if workflow.enabled(root):
+                workflow.change(
+                    root,
+                    "scene.plan",
+                    {"request": directory.name, "corrections": result["requests"]},
+                )
             print("Return to scene_director:", directory / "corrections.csv")
         if result["pending"]:
             print("Pending scene reviews:", ", ".join(result["pending"]))

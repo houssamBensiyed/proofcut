@@ -86,9 +86,9 @@ def voice_pcm(part):
 
 def narrate(root, only=None):
     from .spotting import checksum
-    from .workflow import edits, enabled, gate
+    from .workflow import edits, enabled, require_work
 
-    gate(root, "script")
+    require_work(root, "voice.record", "voice")
     repairs = edits(root, "voice.record") if enabled(root) else []
     sections = film(root)["sections"]
     require(only is None or any(s["id"] == only for s in sections), "Unknown section")

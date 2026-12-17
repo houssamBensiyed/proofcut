@@ -54,22 +54,22 @@ class Workflow(Project):
             with self.assertRaisesRegex(ValueError, "Invalid model"):
                 routing.profiles(folder)
 
-    def test_dispatch_approved_batches_and_targeted_repairs(self):
+    def test_legacy_briefs_remain_readable_without_direct_worker_dispatch(self):
         with self.assertRaisesRegex(ValueError, "stale"):
-            routing.dispatch(self.root)
+            routing.legacy_briefs(self.root)
         self.audio()
         self.approve_plan()
-        batches = routing.dispatch(self.root)
-        self.assertNotIn("footage_assignator", batches)
-        self.assertEqual(len(batches["motion_2d"]["briefs"]), 2)
-        shot = batches["motion_3d"]["briefs"][0]
-        brief = plan.read(self.root, shot.removesuffix(".json"))
+        with self.assertRaisesRegex(ValueError, "enable PROJECT"):
+            routing.dispatch(self.root)
+        briefs = routing.legacy_briefs(self.root)
+        self.assertEqual(set(briefs), {"V01", "V02", "V03"})
+        brief = briefs["V01"]
         self.assertEqual(brief["cue_frames"], [0, 78, 168])
         self.assertEqual(brief["frames"], 240)
         self.assertEqual(brief["scene"]["spatial"], self.get("techniques")[0]["spatial"])
-        self.assertEqual(set(routing.dispatch(self.root, ["V01"])), set(routing.BRANCHES["3d"]))
+        self.assertEqual(set(routing.legacy_briefs(self.root, ["V01"])), {"V01"})
         with self.assertRaisesRegex(ValueError, "Unknown shot"):
-            routing.dispatch(self.root, ["V04"])
+            routing.legacy_briefs(self.root, ["V04"])
         self.post.assert_not_called()
 
     def test_no_flattened_or_under_specified_reconstruction(self):

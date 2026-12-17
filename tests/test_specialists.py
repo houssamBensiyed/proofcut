@@ -68,6 +68,8 @@ class SpecialistCatalogTests(unittest.TestCase):
                 "276",
                 "Astra 6.3",
                 "Terra 6.1",
+                "scene.plan",
+                "plan_receipt",
                 "visual_parts",
                 "art_request",
                 "clarify",

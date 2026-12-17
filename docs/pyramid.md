@@ -14,7 +14,7 @@ The [twelve recipe files](../studio/recipes) cover the 276 category and techniqu
 
 1. Astra chooses the primary treatment, mode, alternatives and timed choices in [techniques.json](direction.md). Use `primary_category` if two selected entries have the same primary name. Specify `visual_parts` for **every** scene. The independent reviewer checks these decisions before any paid artwork call.
 2. Run `python -m studio dependencies "$P"`. Fill the returned files under `plans/`. Name real assets, source coordinates, measurements, frames, easing, proof frames and failure tests. For each numbered step say exactly how Terra should implement it. Specify what viewers should be able to see or hear in each check. A change to the selection or recipe gives the shot a fresh plan path.
-3. Run scene-review, seal techniques and clearance. Follow `next`. Workers fill each `answer.json` execution entry with its output and location. Reviewers fill `checks` from playback against the matching question and Astra's test. Give a timecoded observation in `items`. A revision goes to one listed target with a precise fix and retest. Missing creative direction goes back to Astra.
+3. Submit the director’s `scene.plan` task with `complete`. Run scene-review, seal techniques and clearance. Follow `next`. Workers fill each `answer.json` execution entry with its output and location. Reviewers fill `checks` from playback against the matching question and Astra's test. Give a timecoded observation in `items`. A revision goes to one listed target with a precise fix and retest. Missing creative direction goes back to Astra.
 
 ## Choose a method for each part
 

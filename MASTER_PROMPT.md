@@ -44,7 +44,7 @@ Have narrator use only Gemini 3.8 Flash TTS with the male Charon voice. Generate
 
 ## 4. Direct every scene
 
-Have scene_director follow [scene direction](docs/direction.md) and [visual direction](docs/visuals.md). Read all 12 categories and 276 entries with `python -m studio pyramid`. Consider visual assets, cinematography, visual animation, motion graphics, evidence presentation, documentary scenes, storytelling and narrative, typography and text, editing and composition, transitions, visual styling, and audio and sound design.
+Assign the queued `scene.plan` task after voice approval. Have scene_director follow [scene direction](docs/direction.md) and [visual direction](docs/visuals.md). Read all 12 categories and 276 entries with `python -m studio pyramid`. Consider visual assets, cinematography, visual animation, motion graphics, evidence presentation, documentary scenes, storytelling and narrative, typography and text, editing and composition, transitions, visual styling, and audio and sound design.
 
 For every beat in techniques.json, state the narrative, informational and emotional objectives. Choose compatible individual techniques, cite exact spoken cues and times, and explain what appears, what moves and why. Specify camera, evidence, disclosure, readable holds, continuity, transitions and an alternative. Use only choices that clarify the beat. Avoid filler, repetitive footage, static slides and decorative zooms. A visual primary, visual alternative and a specific `acceptance` test are required. Choose 3D for a meaningful change in viewpoint, depth or contact. Specify the full `spatial` brief with set dimensions, materials, blocking, light sources, lens and focus coordinates. Give 2D workers a settled layout, visual hierarchy, cue-aligned moves and reading hold. Reserve final sound choices for the screenings.
 
@@ -52,7 +52,7 @@ First have Astra declare [visual_parts](docs/pyramid.md) for every mode. Then ru
 
 ## 5. Require independent approval
 
-Run `python -m studio scene-review "$P"`. Give scene_director_reviewer the submitted plan, evidence and actual takes. Check every scene for relevance, factual integrity, timing, legibility, repetition, continuity, emotional fit and retention. Process decisions with `python -m studio seal "$P" techniques`. Return timecoded defects, fixes and acceptance tests to the director. Require corrected treatments, replies by request ID and independent rechecks. Repeat until every scene passes and `python -m studio clearance "$P"` succeeds. Keep visual production blocked while any review is pending.
+Submit the director’s `scene.plan` answer with its selection rationale, listening method and completed dependency files. Run `python -m studio scene-review "$P"`. Give scene_director_reviewer the submitted plan, evidence and actual takes. Check every scene for relevance, factual integrity, timing, legibility, repetition, continuity, emotional fit and retention. Process decisions with `python -m studio seal "$P" techniques`. Return timecoded defects, fixes and acceptance tests to the director. Require corrected treatments, replies by request ID and independent rechecks. Repeat until every scene passes and `python -m studio clearance "$P"` succeeds. Keep visual production blocked while any review is pending.
 
 ## 6. Produce visuals
 

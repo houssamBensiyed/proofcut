@@ -16,6 +16,12 @@ For separate scene and final review forms, report the assigned role, model and a
 
 For jobs with a task hash the coordinator submits the specialist's response with `python -m studio complete PROJECT TASK_HASH`, then runs `next` again. Never fill in an agent's answer on its behalf.
 
+## Required handoffs
+
+After voice approval, assign `scene.plan` to the Astra scene director. The director listens to the approved narration, writes `techniques.json`, runs `dependencies` and fills each generated plan. Record `heard`, `playback_method` and `selection` in the assigned answer. Submit this task before `scene-review`. The independent reviewer must use a different context. Return corrections through the next `scene.plan` assignment and repeat the independent review.
+
+Every Terra worker supplies `plan_receipt` from `job.upstream[job.inputs.planner]` and evidence for each requested field. This includes research, voice recording, music and SFX collection. Describe what was done or observed in your own words. Never copy acceptance tests into evidence. A changed output can create a new task hash and blank form. Always use the latest assignment from `next`. Older projects require `enable` before dispatch.
+
 ## Artwork belongs to Astra's plan
 
 Astra decides the method for every component in `visual_parts`. Use the image model to **generate** a new subject, prop, illustration, texture or background, **edit** a reference with exact preservation constraints, or **reuse** approved registered artwork unchanged. Keep measured geometry, text, data and layout **native**. Use **source** for records, footage and audio. Never fabricate evidence.

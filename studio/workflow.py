@@ -14,6 +14,8 @@ from . import (
 from .plan import digest, local, read, require, save
 from .spotting import checksum
 
+CATALOG_VERSION = digest([direction.CATALOG, list(recipes.BOOK.items())])
+
 
 def enabled(root):
     return (root / "workflow/brief.json").exists()
@@ -50,6 +52,11 @@ def edits(root, name):
     return read(path.parent, path.stem) if path.exists() else []
 
 
+def effective_methods(scene, images):
+    # Reviewer edits supersede the original generation instruction for downstream jobs.
+    return {p["id"]: p["method"] for p in [*scene["visual_parts"], *images]}
+
+
 def ranges(rows):
     return {s["id"]: [s["start"], s["end"]] for s in rows}
 
@@ -81,6 +88,8 @@ class Run:
         self.ids = {}
         self.agents = {}
         self.products = {}
+        self.plans = set()
+        self.narration = {}
         self.techniques = {}
 
     def task(self, name, role, action, needs, *, outputs=(), inputs=None, form=None, kind="work"):
@@ -94,6 +103,26 @@ class Run:
                     for r in inputs["recipes"]
                 },
             }
+        if kind == "review":
+            require(
+                assignments.expected(role) == assignments.ASTRA and role.endswith("_reviewer"),
+                f"{name} needs an independent Astra reviewer",
+            )
+        if kind in ("plan", "implementation_plan", "spot", "scene_plan") or name == "script.write":
+            require(
+                assignments.expected(role) == assignments.ASTRA and not role.endswith("_reviewer"),
+                f"{name} must be planned by Astra",
+            )
+            self.plans.add(name)
+        if assignments.expected(role) == assignments.TERRA:
+            planner = (inputs or {}).get("planner")
+            require(
+                planner in needs
+                and planner in self.plans
+                and "plan_receipt" in (form or {})
+                and (form or {}).get("evidence"),
+                f"Worker {name} needs a direct approved plan and evidence fields",
+            )
         form = {**(form or {}), "agent": assignments.actor_form(role)}
         job = {
             "name": name,
@@ -106,8 +135,15 @@ class Run:
             "form": form or {},
             "corrections": edits(self.root, name),
         }
-        self.ids[name] = digest(job)
-        result = record(self.root, job)
+        # An edited output needs a clean answer. Never reissue the old completed
+        # form or let the previous task hash sign off different bytes.
+        while True:
+            folder = attempt_path(self.root, job)
+            result = record(self.root, job)
+            if result or not (folder / "result.json").is_file():
+                break
+            job = {**job, "replaces": read(folder, "result")["receipt"]}
+        self.ids[name] = folder.name
         if result:
             self.done[name] = result["receipt"]
             answer = result["answer"].copy()
@@ -116,7 +152,6 @@ class Run:
             self.answers[name] = answer
             self.products[name] = result["files"]
             return
-        folder = attempt_path(self.root, job)
         if (folder / "failures.json").exists():
             failures = read(folder, "failures")
             if len(failures) >= 2:
@@ -211,7 +246,11 @@ class Run:
             "researcher",
             "Execute this research plan. Record claim IDs, evidence and gaps.",
             ["research.plan"],
-            inputs=self.answers["research.plan"],
+            inputs={
+                "planner": "research.plan",
+                "implementation_plan": self.answers["research.plan"],
+            },
+            form={"plan_receipt": "", "evidence": dict.fromkeys(self.answers["research.plan"], "")},
             outputs=["research.md"],
         )
         self.review(
@@ -221,6 +260,7 @@ class Run:
             ["research.collect", "research.plan"],
             ["research.md"],
             {"research": [0, 1]},
+            reference={"tests": self.answers["research.plan"]},
         )
         self.task(
             "script.write",
@@ -249,8 +289,9 @@ class Run:
             "voice.record",
             "narrator",
             "Run voice for the directed sections. Use Gemini only. Preserve every take except the exact rejected recording.",
-            ["script.review"],
-            inputs={"directions": "film.json"},
+            ["script.review", "script.write"],
+            inputs={"planner": "script.write", "directions": "film.json"},
+            form={"plan_receipt": "", "evidence": dict.fromkeys(items, "")},
             outputs=takes,
         )
         self.review(
@@ -261,6 +302,29 @@ class Run:
             takes,
             items,
             audio=True,
+            reference={
+                "script": "film.json",
+                "tests": {section["id"]: section["direction"] for section in story["sections"]},
+            },
+        )
+
+        if self.ready or through == "voice":
+            return
+        self.task(
+            "scene.plan",
+            direction.DIRECTOR,
+            "Listen to the approved takes. Select the techniques and visual_parts for each beat in techniques.json. Run dependencies PROJECT and fill every returned plan file. Resolve review requests by ID. Return the selection rationale and listening method.",
+            ["voice.review"],
+            kind="scene_plan",
+            inputs={
+                "script": "film.json",
+                "research": "research.md",
+                "takes": takes,
+                "catalog": CATALOG_VERSION,
+                "plan_directory": "plans/",
+            },
+            outputs=["techniques.json"],
+            form={"heard": False, "playback_method": "", "selection": ""},
         )
 
     def direction(self):
@@ -339,6 +403,14 @@ class Run:
                 outputs=["style.json"],
                 inputs={"build": plans["style"]},
             )
+        from .assets import voice_file
+
+        for section in sections.values():
+            take = relative(root, voice_file(root, section))
+            self.narration[section["id"]] = {
+                "file": take,
+                "sha256": self.products["voice.record"][take],
+            }
         for scene in scenes:
             self.visual(scene, plans["shot/" + scene["id"]], sections[scene["section"]])
 
@@ -390,7 +462,9 @@ class Run:
             "shot": sid,
             "scene": s,
             "section": section,
+            "narration": self.narration[s["section"]],
             "frames": frames,
+            "visual_methods": effective_methods(s, images),
             "cue_frames": [
                 min(frames - 1, max(0, round(c["at"] * 24) - round(s["start"] * 24)))
                 for c in s["choices"]
@@ -539,6 +613,7 @@ class Run:
                 inputs={
                     "shot": sid,
                     "scene": s,
+                    "visual_methods": effective_methods(s, images),
                     "plan": {"assembly": instructions.get("assembly", {})},
                     "finish": instructions["finish"],
                 },
@@ -588,6 +663,7 @@ class Run:
             "build": plan["insert_builds"][recipes.label(key)],
             "shot": sid,
             "layer": layer["id"],
+            "narration": self.narration[scene["section"]],
             "frames": frames,
             "recipes": [work],
             "key": list(key),
@@ -609,7 +685,11 @@ class Run:
         else:
             action = "Prepare the directed source range at 24 fps. Keep original speech for interview material."
             outputs.append("shots/" + layer["id"] + ".json")
-        parts = [p for p in art_direction.images(scene) if p.get("layer") == list(key)]
+        parts = [
+            p
+            for p in art_direction.directed_images(self.root, scene)
+            if p.get("layer") == list(key)
+        ]
         image_task = art if parts else []
         data["parts"] = parts
         start = (round(24 * scene["start"]) + layer["first_frame"]) / 24
@@ -681,8 +761,12 @@ class Run:
                 worker,
                 "Retrieve the requested OpenGameArt alternatives. Run audition for each, return movie paths and work pages per cue. Never select a winner.",
                 [start],
-                inputs=draft,
-                form={"candidates": {c: [] for c in active}},
+                inputs={**draft, "planner": start},
+                form={
+                    "candidates": {c: [] for c in active},
+                    "plan_receipt": "",
+                    "evidence": dict.fromkeys(active, ""),
+                },
                 kind="collect",
             )
             if self.ready:
@@ -699,7 +783,7 @@ class Run:
                 director,
                 "Watch and listen to each in-context comparison. Specify exact winning files, offsets, timing, trim, provenance and fades in complete cue rows.",
                 [collect],
-                inputs={"draft": draft, **self.answers[collect]},
+                inputs={"draft": draft, "candidates": self.answers[collect]["candidates"]},
                 form={
                     "watched": False,
                     "heard": False,
@@ -725,7 +809,16 @@ class Run:
                 ranges([c for c in draft["cues"] if c["id"] in active]),
                 video=True,
                 audio=True,
-                reference={"options": self.answers[collect], "selection": self.answers[select]},
+                reference={
+                    "options": self.answers[collect],
+                    "selection": self.answers[select],
+                    "selected_audio": {
+                        cue["id"]: self.products[select][cue["file"]]
+                        for cue in self.answers[select]["cues"]
+                        if cue["category"] != "rest"
+                    },
+                    "tests": {c["id"]: c["why"] for c in draft["cues"] if c["id"] in active},
+                },
             )
             if self.ready:
                 return
@@ -790,6 +883,7 @@ class Run:
             audio=True,
             reference={
                 "sheet": kind + ".json",
+                "plan": self.answers.get(implement + ".plan", {}),
                 "tests": {
                     **recipes.tests(self.timed_recipes(kind)),
                     **self.answers.get(implement + ".plan", {}).get("tests", {}),
@@ -811,7 +905,7 @@ class Run:
 
     def run(self, through=None):
         self.preproduction(through)
-        if self.ready or through in ("script", "voice"):
+        if self.ready or through in ("script", "voice", "scene.plan"):
             return
         self.direction()
         if self.ready:
@@ -944,7 +1038,7 @@ def gate(root, through, *, contexts=None):
     run.run(through)
     require(
         not run.ready,
-        f"Workflow blocked before {through}. Run next PROJECT for the current assignments.",
+        f"Workflow blocked before {through}. Run next PROJECT for missing or stale assignments.",
     )
     if contexts is not None:
         contexts.update(run.agents)
@@ -1026,16 +1120,8 @@ def clarify(root, task, question):
     )
     require(direction.specific(question), "Describe the missing decision")
     name = job["name"]
-    target = job["inputs"].get("planner") or {
-        "research.collect": "research.plan",
-        "voice.record": "script.write",
-        "music.collect": "music.plan",
-        "sfx.collect": "sfx.plan",
-    }.get(name)
-    require(
-        target in job["upstream"] or (name == "voice.record" and target == "script.write"),
-        "Missing Astra owner",
-    )
+    target = job["inputs"].get("planner")
+    require(target in job["upstream"], "Missing Astra owner")
     change(root, target, {"request": task, "question": question, "worker": name})
 
 
@@ -1239,8 +1325,22 @@ def select(root, job, answer):
 def rejection_key(job):
     data = job["inputs"]
     if job["name"].endswith(".selection-review"):
-        # A different choice from the same audition pool is a real change.
-        return digest([data["media"], data["compare_against"]["selection"]])
+        # Only changes to the chosen sound and audible edit count as a new choice.
+        reference = data["compare_against"]
+        return digest(
+            [
+                [
+                    reference["selected_audio"][cue["id"]],
+                    cue["offset"],
+                    cue["start"],
+                    cue["end"],
+                    cue.get("energy") if job["name"].startswith("music.") else None,
+                    cue.get("trim_db", 0),
+                ]
+                for cue in reference["selection"]["cues"]
+                if cue["category"] != "rest"
+            ]
+        )
     return sorted(data["media"].values())
 
 
@@ -1336,8 +1436,19 @@ def complete(root, task):
 
     assignments.resolve(job["role"], profiles())
     assignments.identity(job, answer, run.agents)
+    if assignments.expected(job["role"]) == assignments.TERRA:
+        require("art_request" not in answer, "Only an Astra shot planner can submit an art_request")
+        require(
+            answer.keys() == job["form"].keys(),
+            "Terra cannot add fields or override the assigned plan",
+        )
     if "art_request" in answer:
         art_direction.request_art(root, job, answer)
+        change(
+            root,
+            "scene.plan",
+            {"request": task, "shot": job["inputs"]["shot"], "art_request": answer["art_request"]},
+        )
         return
     if "execution" in job["form"]:
         dependencies.check(job["form"]["execution"], answer["execution"], "Execution evidence")
@@ -1345,7 +1456,27 @@ def complete(root, task):
     category = job["kind"]
     name = job["name"]
     outputs = list(job["outputs"])
-    if category == "art":
+    if category == "scene_plan":
+        from . import dialogue
+
+        playback(answer, video=False)
+        direction.details(answer, name, "playback_method", "selection")
+        paths = dependencies.forms(root, create=True)
+        implementation = dependencies.forms(root)
+        scenes = read(root, "techniques")
+        outputs.extend(paths.values())
+        for scene in scenes:
+            outputs.extend(dialogue.sources(root, scene))
+            outputs.extend(p["reference"] for p in art_direction.images(scene) if "reference" in p)
+        if (root / "direction/current.json").exists():
+            directory, packet = direction.current(root)
+            if (directory / "result.json").exists():
+                result = read(directory, "result")
+                if result["status"] != "approved":
+                    direction.require_corrections(
+                        scenes, packet["requests"] + result["requests"], implementation
+                    )
+    elif category == "art":
         from . import assets
 
         sid = job["inputs"]["shot"]
@@ -1418,24 +1549,40 @@ def complete(root, task):
         )
         require(len(story["sections"]) >= 2, "Write at least two independently spoken sections")
     elif name == "voice.record":
-        for path in outputs:
-            playable(local(root, path), video=False)
+        for section, path in zip(plan.film(root)["sections"], outputs, strict=True):
+            take = local(root, path)
+            playable(take, video=False)
+            for correction in job["corrections"]:
+                if correction.get("item") == section["id"] and "retake" in correction:
+                    require(
+                        checksum(take) != correction["retake"],
+                        "Replace the rejected narration take",
+                    )
     elif name == "export":
         require(
             checksum(root / "out/Film.mp4") == checksum(root / "out/Effects.mp4"),
             "Export the reviewed mix unchanged",
         )
-        from .review import current
+        from .review import check_current, current
 
-        current(root)
+        _, packet = current(root)
+        require(packet.get("queued"), "Export a current queued master for independent review")
+        check_current(root, packet)
         outputs.append("captions.json")
     elif name == "picture":
+        rows = read(root, "shots")
+        clips = job["inputs"]["clips"]
+        require(
+            [r["id"] for r in rows] == list(clips)
+            and all(r["file"] == clips[r["id"]] and r["offset"] == 0 for r in rows),
+            "Picture must use the approved clips in order at offset zero",
+        )
         spotting.viewing_inputs(root, "music")
-        playable(root / "out/Picture.mp4")
+        playable(root / "out/Picture.mp4", frames=round(plan.film(root)["target_seconds"] * 24))
     elif name in ("music.implement", "sfx.implement"):
         kind = name.split(".")[0]
         plan.locked(root, kind)
-        playable(local(root, outputs[0]))
+        playable(local(root, outputs[0]), frames=round(plan.film(root)["target_seconds"] * 24))
         check_cut(root, kind)
         outputs.append("out/" + kind + "-screening.json")
         if kind == "music":

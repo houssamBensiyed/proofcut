@@ -25,6 +25,7 @@ class Trace(workflow.Run):
     def visuals(self):
         self.context = {k: {} for k in ("picture", "music", "sfx")}
         self.done["style"] = "fixture"
+        self.narration[self.scene["section"]] = {"file": "voice/test.wav", "sha256": "fixture"}
         tree = dependencies.resolve(self.scene)
         for placement in tree.get("assembly", {}).values():
             placement.update(first_frame=0, end_frame=24)
@@ -42,6 +43,10 @@ class Trace(workflow.Run):
         answer = job["form"].copy()
         if job["kind"] == "spot":
             answer["cues"] = plan.read(self.root, name.split(".")[0])
+        if job["kind"] == "select":
+            for cue in answer["cues"]:
+                if cue["category"] != "rest":
+                    self.products[name][cue["file"]] = plan.digest(cue["file"])
         self.answers[name] = answer
 
 
@@ -83,6 +88,11 @@ class Coverage(Project):
                 self.assertEqual([j["role"] for j in active[:3]], roles)
                 planner, worker, reviewer = active[:3]
                 self.assertIn(planner["name"], worker["upstream"])
+                self.assertEqual(worker["inputs"]["planner"], planner["name"])
+                self.assertIn("plan_receipt", worker["form"])
+                self.assertIn(worker["name"], reviewer["inputs"]["targets"])
+                self.assertIn(planner["name"], reviewer["inputs"]["targets"])
+                self.assertIn("playback_method", reviewer["form"])
                 self.assertIn(worker["name"], reviewer["upstream"])
                 self.assertEqual(
                     worker["inputs"]["implementation_plan"], run.answers[planner["name"]]
@@ -97,3 +107,4 @@ class Coverage(Project):
                 self.assertTrue(reviewer["inputs"]["still"] or reviewer["inputs"]["video"])
                 if route in recipes.AUDIO or route == "interview":
                     self.assertTrue(reviewer["inputs"]["audio"] and reviewer["inputs"]["video"])
+                    self.assertIn("synchronized", reviewer["form"])

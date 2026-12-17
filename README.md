@@ -32,7 +32,7 @@ The result is `examples/groove/build/reel/reel.mp4`. The [rendering guide](docs/
 
 ## Model routing and design
 
-Run `python -m studio routes` to inspect the 45 department profiles. Add `--all` for the 828 technique profiles as well. Codex launches the agents. The [coordinator](AGENTS.md#assign-models-before-production) follows `python -m studio next PROJECT` and batches ready tasks by role. Availability, playback access and actual usage depend on your host. New projects use reviewed production by default. Run `python -m studio enable PROJECT` once to migrate an older project.
+Run `python -m studio routes` to inspect the 45 department profiles. Add `--all` for the 828 technique profiles as well. Codex launches the agents. The [coordinator](AGENTS.md#assign-models-before-production) follows `python -m studio next PROJECT` and batches ready tasks by role. Availability, playback access and actual usage depend on your host. New projects use reviewed production by default. Run `python -m studio enable PROJECT` once before dispatching an older project. Resume with `next`. The new `scene.plan` handoff and worker receipt checks require renewed approvals on older productions. Keep previous media and reuse valid cached assets.
 
 The [2D motion skill](.agents/skills/documentary-motion/SKILL.md) covers editorial layout, routes, quantitative graphics and reveal timing. The [Three.js skill](.agents/skills/documentary-three/SKILL.md) covers Fern-inspired reconstructions, real occlusion, staged geometry, lighting and camera motion. [Design sources](docs/design-sources.md) records the adaptations. Both skills are project-local. Music and effects come from OpenGameArt.org with separate search filters, audition tools and credit records.
 

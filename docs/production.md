@@ -54,7 +54,11 @@ python -m studio pyramid
 python -m studio check "$P" --through techniques
 # Astra declares visual_parts on every row as described in docs/pyramid.md.
 python -m studio dependencies "$P"
-# Astra completes all generated implementation forms before submission.
+# Astra fills the generated plans and the scene.plan answer.
+# Use the scene.plan task hash returned by next.
+python -m studio complete "$P" "$SCENE_PLAN_TASK"
+python -m studio next "$P"
+# When the queue requests independent scene review, run
 python -m studio scene-review "$P"
 ```
 
@@ -66,11 +70,11 @@ python -m studio clearance "$P"
 python -m studio dispatch "$P"
 ```
 
-If the seal fails, stop visual production. Send `corrections.csv` to `scene_director`, submit the corrected plan with `scene-review` and have the reviewer check all fixes and scene decisions. Resolve pending checks in the current form. Repeat until clearance succeeds.
+If the seal fails, stop visual production. Send `corrections.csv` to `scene_director`, complete the returned `scene.plan` assignment, run `scene-review` and have the reviewer check all fixes and scene decisions. Resolve pending checks in the current form. Repeat until clearance succeeds.
 
-Dispatch prints one batch per applicable visual role. Send the paths in `briefs` to the indicated model at the stated effort. Each scene job at `workflow/tasks/<task>/job.json` includes only that scene, its spoken section, the exact frame count and local cue frames in choice order. The director owns the build instructions. The execution agent owns the files. In 3D, stage the set first, then have camera and lighting work from it, then return to the same motion_3d worker. For a repair, `python -m studio dispatch "$P" --shot V01` narrows the batch. Send only the affected tasks, then repeat the necessary downstream checks.
+Dispatch prints one batch per applicable visual role. Send the paths in `briefs` to the indicated model at the stated effort. Each scene job at `workflow/tasks/<task>/job.json` includes only that scene, its spoken section, the exact frame count and local cue frames in choice order. The director owns the build instructions. The execution agent owns the files. In 3D, stage the set first, then have camera and lighting work from it, then give the integration task to the role named by the queue. For a repair, `python -m studio dispatch "$P" --shot V01` narrows the batch. Send only the affected tasks, then repeat the necessary downstream checks.
 
-Follow [the motion guide](motion.md). Use separate people or agents for 2D style, composition and animation. The Three.js scene artist hands off to lighting and camera specialists and integrates their work. The footage specialist prepares sourced footage and evidence. Artists request their own artwork during this stage. The editor gathers `shots/ID.json` into `shots.json` in technique order.
+Follow [the motion guide](motion.md). Use separate people or agents for 2D style, composition and animation. The Three.js scene artist hands off to lighting and camera specialists and integrates their work. The footage specialist prepares sourced footage and evidence. Only Astra directs generated or edited artwork. Workers return missing decisions with `clarify`. The editor gathers `shots/ID.json` into `shots.json` in technique order.
 
 Every clip record needs `id`, project-relative `file`, `offset` in seconds, `source`, `license` and `review`. Document composite ingredients too. Each clip must supply at least `round(end * 24) - round(start * 24)` frames after its offset. Source audio is removed. Plan any essential synchronous sound in the later effects pass.
 

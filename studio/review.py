@@ -355,6 +355,9 @@ def evaluate(role, report, packet, contexts=None):
             pending.append("synchronized master playback")
     if report.get("played_final") is not True or not meaningful(report.get("playback_method")):
         pending.append("final playback")
+    if packet.get("queued") and pending:
+        # A missing screening or an invalid reviewer cannot direct a revision.
+        return pending, []
     for name in checks:
         if not meaningful(report.get("checks", {}).get(name)):
             pending.append(name)

@@ -258,7 +258,10 @@ def locked(root, through):
 def seal(root, stage):
     pos = STAGES.index(stage)
     if pos:
+        from .workflow import require_work
+
         locked(root, STAGES[pos - 1])
+        require_work(root, stage + ".implement", stage)
     validate(root, stage, True)
     key = signature(root, stage, submit=True)
     if stage in ("music", "sfx"):

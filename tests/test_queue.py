@@ -82,7 +82,7 @@ class Queue(Project):
                 answer["evidence"] = fill(answer["evidence"])
                 if job["kind"] == "contribution":
                     self.put(job["outputs"][0][:-5], {"fixture": "implementation"})
-                for file in job["inputs"]["proof_files"]:
+                for file in job["inputs"].get("proof_files", []):
                     if not file.startswith("out/proofs/"):
                         continue
                     path = self.root / file
@@ -122,7 +122,13 @@ class Queue(Project):
             if "execution" in answer:
                 answer["execution"] = fill(answer["execution"])
             if "checks" in answer:
-                answer["checks"] = fill(answer["checks"])
+                answer["checks"] = {k: "Observed fixture " + k for k in answer["checks"]}
+            if job["kind"] == "scene_plan":
+                answer.update(
+                    heard=True,
+                    playback_method="Test fixture only",
+                    selection="Harbour shot fixture",
+                )
             if job["kind"] in ("spot", "select"):
                 answer.update(synchronized=True, playback_method="Test fixture only")
             if "items" in answer:
@@ -146,7 +152,7 @@ class Queue(Project):
             plan.save(folder / "answer.json", {**answer, **fields})
         workflow.complete(self.root, task["task"])
 
-    def setup_plan(self):
+    def setup_plan(self, *, submit=True):
         self.audio()
         (self.root / "research.md").write_text("fixture evidence")
         (self.root / "retention.md").write_text("fixture outline")
@@ -178,7 +184,9 @@ class Queue(Project):
         paths = dependencies.forms(self.root, create=True)
         for path in paths.values():
             self.put(path[:-5], fill(self.get(path[:-5])))
-        self.approve_plan()
+        if submit:
+            self.finish("scene.plan")
+            self.approve_plan()
         return paths
 
     def test_entire_catalog_and_mode_boundaries(self):
@@ -216,6 +224,7 @@ class Queue(Project):
                     "opacity": 1,
                 }
             self.put(path[:-5], form)
+        self.finish("scene.plan")
         self.approve_plan()
 
     @staticmethod
@@ -241,6 +250,56 @@ class Queue(Project):
             "canvas": "cutout",
         }
 
+    def test_scene_plan_cannot_be_skipped_even_with_valid_files(self):
+        self.setup_plan(submit=False)
+        with self.assertRaisesRegex(ValueError, "scene.plan"):
+            direction.prepare(self.root)
+        job = self.task("scene.plan")
+        self.assertEqual(job["role"], "scene_director")
+        with self.assertRaisesRegex(ValueError, "Wrong agent"):
+            self.submit(
+                job,
+                agent={"role": job["role"], "model": "gpt-6.1-terra", "context": "fixture-other"},
+            )
+        with self.assertRaisesRegex(ValueError, "listening"):
+            self.submit(job, heard=False)
+        self.submit(job)
+        folder = direction.prepare(self.root)
+        report = self.reviewed(folder)
+        report["agent"]["context"] = "fixture-scene_director"
+        plan.save(folder / "review.json", report)
+        self.assertEqual(workflow.ready(self.root)[0]["role"], direction.REVIEWER)
+        with self.assertRaisesRegex(ValueError, "approval"):
+            plan.seal(self.root, "techniques")
+        report["agent"]["context"] = "new-independent-review"
+        report["scenes"]["V01"].update(
+            decision="revise", fix="Shift the ticket earlier", retest="Hold from 1.5s"
+        )
+        plan.save(folder / "review.json", report)
+        with self.assertRaisesRegex(ValueError, "approval"):
+            plan.seal(self.root, "techniques")
+        reopened = self.task("scene.plan")
+        self.assertNotEqual(job["task"], reopened["task"])
+        with self.assertRaisesRegex(ValueError, "rejected treatment"):
+            self.submit(reopened)
+        scenes = self.get("techniques")
+        scenes[0]["movement"] = "Reveal the ticket by 1.5 seconds"
+        scenes[0]["responses"] = {folder.name[:12] + "/V01": "Moved the reveal"}
+        self.replan(scenes)
+        self.assertTrue(self.task("V01.set.plan"))
+
+    def test_standalone_audio_commands_wait_for_the_worker(self):
+        with self.assertRaisesRegex(ValueError, "music.implement"):
+            sound.mix(self.root, preview=True)
+        with self.assertRaisesRegex(ValueError, "sfx.implement"):
+            sound.mix(self.root)
+        self.setup_plan()
+        with self.assertRaisesRegex(ValueError, "music.implement"):
+            plan.seal(self.root, "music")
+        with self.assertRaisesRegex(ValueError, "voice.record"):
+            assets.narrate(self.root)
+        self.post.assert_not_called()
+
     def test_scene_screening_requires_the_astra_reviewer_and_listening(self):
         self.setup_plan()
         folder, _ = direction.current(self.root)
@@ -261,6 +320,8 @@ class Queue(Project):
         job = self.get(planner["folder"] + "/job")
         self.assertEqual(job["role"], "t01_3d_reconstructions_planner")
         self.assertEqual(job["inputs"]["visual_methods"], {"main": "native"})
+        take = job["inputs"]["narration"]
+        self.assertEqual(take["sha256"], spotting.checksum(self.root / take["file"]))
         self.assertIn(".codex/AGENTS.md", (self.root / planner["instructions"]).read_text())
         with self.assertRaisesRegex(ValueError, "approved visual_methods"):
             self.submit(planner, visual_methods={"main": "generate"})
@@ -413,6 +474,11 @@ class Queue(Project):
             assets.artwork(self.root, generate=True, shot="V03")
             assets.artwork(self.root, generate=True, shot="V03")
             self.finish("V03.art")
+        next_frame = self.task("V03.frame.plan")
+        self.assertEqual(
+            self.get(next_frame["folder"] + "/job")["inputs"]["visual_methods"],
+            {"bag": "edit", "tag": "generate"},
+        )
         self.assertEqual(self.post.call_count, 3)
         url, headers, body = self.post.call_args.args
         self.assertTrue(url.endswith("/images/edits"))
@@ -710,6 +776,70 @@ class Queue(Project):
         self.assertGreater(np.max(full[lo:hi]), 0.05)
         np.testing.assert_array_equal(full[lo:hi], sound.capture(self.root, f, lo, hi))
 
+    def test_research_handoff_and_changed_files_need_a_fresh_answer(self):
+        self.finish("research.plan")
+        first = self.task("research.collect")
+        path = self.root / "research.md"
+        path.write_text("First source")
+        with self.assertRaisesRegex(ValueError, "exact Astra plan"):
+            self.submit(first, plan_receipt="unapproved")
+        with self.assertRaisesRegex(ValueError, "Terra cannot"):
+            self.submit(first, decision="approve")
+        self.put(first["folder"] + "/answer", self.get(first["folder"] + "/job")["form"])
+        with self.assertRaisesRegex(ValueError, "Terra cannot"):
+            self.submit(first, draft={"cues": []})
+        self.put(first["folder"] + "/answer", self.get(first["folder"] + "/job")["form"])
+        self.submit(first)
+        self.finish("research.review")
+        path.write_text("Different source")
+        with self.assertRaisesRegex(ValueError, "stale"):
+            workflow.complete(self.root, first["task"])
+        second = self.task("research.collect")
+        self.assertNotEqual(first["task"], second["task"])
+        self.assertEqual(self.get(second["folder"] + "/answer")["plan_receipt"], "")
+        self.submit(second)
+        self.assertEqual(self.task("research.review")["model"], "gpt-6.3-astra")
+
+    def test_review_and_work_must_report_observations_instead_of_plan_text(self):
+        self.setup_plan()
+        planner = self.task("style.plan")
+        keys = self.get(planner["folder"] + "/job")["form"]["decisions"]
+        copied = {k: f"Fixture tests {k}" for k in keys}
+        with self.assertRaisesRegex(ValueError, "separate observable test"):
+            self.submit(planner, decisions=copied)
+        self.submit(planner)
+        self.put("style", {"ink": "black"})
+        worker = self.task("style")
+        with self.assertRaisesRegex(ValueError, "actual evidence"):
+            self.submit(worker, evidence=copied)
+        self.submit(worker)
+        inspector = self.task("style.inspect")
+        with self.assertRaisesRegex(ValueError, "actual checks"):
+            self.submit(inspector, checks=copied)
+        self.submit(inspector)
+
+    def test_audio_rejection_compares_the_audible_choice(self):
+        cue = {
+            "id": "M01",
+            "start": 0,
+            "end": 2,
+            "offset": 0,
+            "category": "ambient",
+            "energy": "low",
+        }
+        selection = {"cues": [cue]}
+        ref = {"selection": selection, "selected_audio": {"M01": "original"}}
+        job = {"name": "music.selection-review", "inputs": {"compare_against": ref}}
+        key = workflow.rejection_key(job)
+        selection["playback_method"] = "Another player"
+        cue.update(why="Changed explanation", file="renamed.wav")
+        self.assertEqual(key, workflow.rejection_key(job))
+        cue["offset"] = 4
+        self.assertNotEqual(key, workflow.rejection_key(job))
+        cue["offset"] = 0
+        ref["selected_audio"]["M01"] = "different"
+        self.assertNotEqual(key, workflow.rejection_key(job))
+
     def test_review_can_reopen_the_research_brief(self):
         original = self.task("research.plan")
         self.finish("research.plan")
@@ -756,6 +886,8 @@ class Queue(Project):
         self.put(path, form)
         with self.assertRaisesRegex(ValueError, "stale"):
             plan.locked(self.root, "techniques")
+        self.assertEqual(self.task("scene.plan")["role"], "scene_director")
+        self.finish("scene.plan")
         self.assertEqual(self.task("finishing_editor")["role"], "finishing_editor")
 
     def render_receipt(self):

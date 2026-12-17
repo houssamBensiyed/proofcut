@@ -313,9 +313,6 @@ def mux(root, name, stem, concat=False):
 
 
 def preview(root):
-    from .workflow import require_work
-
-    require_work(root, "music.implement", "music")
     mix(root, True)
     mux(root, "Scored", "score-preview")
     from .workflow import cut_record
@@ -328,9 +325,6 @@ def effects(root):
     from .workflow import cut_record, gate
 
     gate(root, "music")
-    from .workflow import require_work
-
-    require_work(root, "sfx.implement", "sfx")
     mix(root)
     mux(root, "Effects", "mix")
     save(root / "out/sfx-screening.json", cut_record(root, "sfx"))

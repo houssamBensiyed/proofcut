@@ -14,7 +14,7 @@ python -m studio init "$P" --topic "The Berlin Airlift" --minutes 12
 python -m studio next "$P"
 ```
 
-New productions start with the queue enabled. For an existing production, back up its work, run `python -m studio enable "$P"` once and start with `next`. Existing files stay in place. Submit their actual work through the new approvals. Legacy projects without `workflow/brief.json` retain the prior commands and seals until migration. Keep the text examples unchanged.
+New productions start with the queue enabled. For an existing production, back up its work, run `python -m studio enable "$P"` once and start with `next`. Existing files stay in place. Submit their actual work through the new approvals. Legacy projects without `workflow/brief.json` retain their files and offline inspection commands. Run `enable` before dispatching agents. Keep the text examples unchanged.
 
 1. Run `next`. For each ready assignment give the specified role the project path, its actual host ID, the printed instructions file, job folder, relevant guide and referenced evidence or media. Batch ready jobs for the same role. Run independent branches concurrently. Avoid sending the whole conversation, application code or other shots to a review agent.
 2. A job folder contains `job.json` with inputs, dependencies, expected outputs and any corrections. The assigned role writes exactly those outputs and fills `answer.json` if present. Treat the job and all submitted receipts as read-only. Use paths relative to the production. The coordinator must never fill a reviewer’s answers.
@@ -27,7 +27,7 @@ If a worker encounters a technical failure, record `python -m studio fail "$P" T
 
 Astra plans the research. Terra verifies it in research.md. Astra checks it, writes film.json and retention.md, then independently reviews the script and voice direction. Terra runs the Gemini voice command. Astra listens to each actual take. For changed words or delivery direction return to script.write. Keep unchanged takes. For a voice.record correction run voice with --only and that section’s ID. The CLI archives the rejected audio before the new request. Leave all other takes in place.
 
-Astra splits the spoken sections into scenes in [techniques.json](direction.md). Inspect a branch before choosing it, then generate the actual planning forms.
+After `voice.review`, assign `scene.plan` to the Astra scene director. Astra splits the spoken sections into scenes in [techniques.json](direction.md). Inspect a branch before choosing it, then generate the actual planning forms.
 
 ```sh
 python -m studio pyramid --mode 3d --choice 03 "3D reconstruction" --choice 02 "Rack focus"
@@ -46,7 +46,7 @@ The [resolver](../studio/dependencies.py) combines each mode with [individually 
 
 Typography, parallax and masks activate when selected. Use standard for a focus pull, mapped textures or skinning. For deep focus specify the intended sharp range and disabled blur. Give Astra the printed form paths under plans/. The director fills each field with concrete instructions, including measurements, frame numbers, subjects, named assets, source windows and observable tests. Blank or placeholder fields block scene review. Plan artwork and any external sources here. Escalate missing source decisions to the director.
 
-Run scene-review, submit independent decisions with seal techniques and require clearance. The seal covers the plans and reference hashes. Keep completed forms. Use exact 24 fps frame counts at offset zero. Retain recorded speech on interview source clips. Follow the [component and artwork workflow](pyramid.md). Complete execution entries for the assigned steps, review all component proofs before assembly, then screen every finished shot. Use the clips mapping in the picture job.
+The director fills `heard`, `playback_method` and `selection` in the task answer. Submit `scene.plan` with `complete`. This records the selected scenes, all generated implementation files, reference images and recorded excerpts. Changes to these inputs reopen the director assignment. Run scene-review, submit independent decisions with seal techniques and require clearance. The seal covers the plans and reference hashes. Keep completed forms. Use exact 24 fps frame counts at offset zero. Retain recorded speech on interview source clips. Follow the [component and artwork workflow](pyramid.md). Complete execution entries for the assigned steps, review all component proofs before assembly, then screen every finished shot. Use the clips mapping in the picture job.
 
 ## Review and correction
 
@@ -56,7 +56,7 @@ For approval set decision to approve. For revise set item to the affected ID, na
 
 ## Music and effects
 
-Use [the sound guide](sound.md) for cue fields, measurements and commands. Each pass has separate direction, collection, selection, implementation and review.
+Use [the sound guide](sound.md) for cue fields, measurements and commands. Each pass has separate direction, collection, selection, implementation and review. Sealing and mixing require the corresponding `.implement` assignment. A rejected sound choice requires different audio or a different audible edit. Renaming a file or rewriting a comparison cannot resolve the rejection.
 
 1. The Astra director watches and hears Picture.mp4 for music or the approved Scored.mp4 for effects. Fill the screening form linked by viewing/KIND.json and the plan answer. Include complete draft cue rows, proposed local file paths, offsets and precise search instructions. Describe intentional silence too. Python writes the draft to KIND.json.
 2. Terra uses find-audio and audition with the directed OpenGameArt sources. Include --sfx for effects. For each active cue, supply at least two distinct in-context excerpts in answer.candidates. Each entry has movie set to the relative out/auditions/…mp4 path and source set to the matching OpenGameArt work page URL. Preserve the files and local source records.

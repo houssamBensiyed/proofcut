@@ -388,7 +388,11 @@ def audition(root, cue, filename, offset, *, sfx=False):
 
 
 def mix(root, preview=False):
-    locked(root, "music" if preview else "sfx")
+    from .workflow import require_work
+
+    stage = "music" if preview else "sfx"
+    require_work(root, stage + ".implement", stage)
+    locked(root, stage)
     out = root / "out"
     out.mkdir(exist_ok=True)
     f = film(root)

@@ -66,6 +66,9 @@ def validate_answer(root, job, answer):
 
     from .workflow import playable
 
+    def normalized(value):
+        return " ".join(value.casefold().split())
+
     def check_map(field):
         template = job["form"][field]
         actual = answer.get(field)
@@ -76,8 +79,21 @@ def validate_answer(root, job, answer):
             else f"Supply every {field} entry",
         )
         direction.details(actual, field, *template)
-        values = {" ".join(v.lower().split()) for v in actual.values()}
+        values = {normalized(v) for v in actual.values()}
         require(len(values) == len(actual), f"Give distinct {field} for every dependency")
+        if field in ("checks", "evidence"):
+            reference = job["inputs"].get("compare_against") or {}
+            plan = job["inputs"].get("implementation_plan") or reference.get("plan", {})
+            sources = (plan.get("decisions", {}), plan.get("tests", {}), reference.get("tests", {}))
+            require(
+                all(
+                    normalized(value) != normalized(source[k])
+                    for k, value in actual.items()
+                    for source in sources
+                    if isinstance(source.get(k), str)
+                ),
+                f"Supply actual {field} instead of repeating the plan",
+            )
 
     if "visual_methods" in job["form"] or "visual_methods" in answer:
         require(
@@ -88,7 +104,13 @@ def validate_answer(root, job, answer):
         direction.details(answer, job["name"], "sequence", "constraints", "proof")
         for field in ("decisions", "tests"):
             check_map(field)
-        require(answer["decisions"] != answer["tests"], "Provide observable tests separately")
+        require(
+            all(
+                normalized(answer["decisions"][key]) != normalized(expected)
+                for key, expected in answer["tests"].items()
+            ),
+            "Provide a separate observable test for each decision",
+        )
     if "evidence" in job["form"]:
         check_map("evidence")
         data = job["inputs"]
@@ -96,7 +118,7 @@ def validate_answer(root, job, answer):
             answer.get("plan_receipt") == job["upstream"][data["planner"]],
             "Acknowledge the exact Astra plan receipt",
         )
-        for filename in data["proof_files"]:
+        for filename in data.get("proof_files", []):
             path = local(root, filename)
             if filename.endswith(".png"):
                 with Image.open(path) as image:
@@ -221,7 +243,7 @@ def unit(run, name, worker, action, needs, data, outputs, kind, dept, items, aud
     checks = leaves(data)
     if "shot" in data:
         parts = data.get("parts", []) if scene is None else scene.get("visual_parts", [])
-        methods = {part["id"]: part["method"] for part in parts}
+        methods = data.get("visual_methods") or {part["id"]: part["method"] for part in parts}
         if methods:
             data = {**data, "visual_methods": methods}
             checks.update(

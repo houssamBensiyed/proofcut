@@ -42,8 +42,7 @@ class Cinema(Project):
             engine.production(self.root, "V02", "proof")
         self.audio()
         self.approve_plan()
-        jobs = routing.dispatch(self.root, ["V02"])
-        brief = self.get(jobs["motion_2d"]["briefs"][0].removesuffix(".json"))
+        brief = routing.legacy_briefs(self.root, ["V02"])["V02"]
         self.assertEqual(brief["render"]["recipe"], "shots/V02.motion.json")
         engine.production(self.root, "V02", "check")
         with self.assertRaisesRegex(ValueError, "stale"):

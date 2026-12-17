@@ -3,7 +3,7 @@
 import tomllib
 from pathlib import Path
 
-from .plan import film, locked, read, require, save
+from .plan import film, locked, read, require
 
 PLANNERS = {"scene_director", "scene_director_reviewer"}
 DEPARTMENTS = {
@@ -85,30 +85,36 @@ def dispatch(root, only=None):
     """One file per scene and one assignment per role, even for a long film."""
     from . import workflow
 
+    require(
+        workflow.enabled(root),
+        "Run enable PROJECT before dispatch. Legacy briefs are for inspection only.",
+    )
     locked(root, "techniques")
-    if workflow.enabled(root):
-        batches = {}
-        for item in workflow.ready(root, only):
-            if "task" in item:
-                role = item["role"]
-                batches.setdefault(
-                    role,
-                    {
-                        "model": item["model"],
-                        "effort": item["effort"],
-                        "profile": item["profile"],
-                        "briefs": [],
-                    },
-                )["briefs"].append(item["folder"] + "/job.json")
-        return batches
-    routes = profiles()
+    batches = {}
+    for item in workflow.ready(root, only):
+        if "task" in item:
+            role = item["role"]
+            batches.setdefault(
+                role,
+                {
+                    "model": item["model"],
+                    "effort": item["effort"],
+                    "profile": item["profile"],
+                    "briefs": [],
+                },
+            )["briefs"].append(item["folder"] + "/job.json")
+    return batches
+
+
+def legacy_briefs(root, only=None):
+    """Read an old project's approved shot specifications without issuing work."""
+    locked(root, "techniques")
     sections = {s["id"]: s for s in film(root)["sections"]}
     scenes = read(root, "techniques")
     if only:
         require(set(only) <= {s["id"] for s in scenes}, "Unknown shot in dispatch")
     version = read(root, "locks/techniques")["signature"]
-    folder = root / "out" / "dispatch" / version
-    batches = {}
+    briefs = {}
     for scene in scenes:
         sid = scene["id"]
         if only and sid not in only:
@@ -134,11 +140,5 @@ def dispatch(root, only=None):
                 "proof": ["python", "-m", "studio", "render", str(root), sid, "--proof"],
                 "encode": ["python", "-m", "studio", "render", str(root), sid],
             }
-        path = folder / f"{sid}.json"
-        if not path.exists() or read(folder, sid) != brief:
-            save(path, brief)
-        for role in BRANCHES[scene["mode"]]:
-            batches.setdefault(role, {**routes[role], "briefs": []})["briefs"].append(
-                str(path.relative_to(root))
-            )
-    return batches
+        briefs[sid] = brief
+    return briefs

@@ -90,7 +90,7 @@ Category 12 and audio-driven transitions describe intent. The music specialist s
 
 ## Submit and return decisions
 
-The coordinator runs the following commands after section takes are available. The first command also works on the text-only example. It checks names, fields, time bounds and quoted phrases. It cannot judge whether a visual is meaningful or a word lands at the proposed time.
+After take approval the queue assigns `scene.plan` to the Astra director. The director completes the generated plans and records `selection`, `heard` and `playback_method` in the task answer. The coordinator uses `complete` with that task hash before requesting independent review. The first command also works on the text-only example. It checks names, fields, time bounds and quoted phrases. It cannot judge whether a visual is meaningful or a word lands at the proposed time.
 
 ```sh
 P=projects/airlift
@@ -133,7 +133,7 @@ python -m studio status "$P"
 
 - **Returned** — The seal fails. Send the timecoded `corrections.csv` to the original director. Each row identifies the worker, scene, section, defect, fix and acceptance test. Keep the original decision intact. Changing the verdict on the same rejected plan cannot clear it.
 - **Pending** — The seal fails. Give the reviewer the missing materials or checks. Complete the current form. Never fill it in for the reviewer.
-- **Revised** — The director changes the treatment and writes a reply in that scene, for example `"responses": {"679564d63ca4/V03": "Kept the ticket and introduced the passenger list as a question."}`. Use the actual ID from the CSV. Submit again with `scene-review`. The reviewer checks every scene on the new version and records findings under each generated `rechecks` key. Return continuing defects again. Keep prior responses and verify earlier fixes throughout the correction rounds.
+- **Revised** — The director changes the treatment and writes a reply in that scene, for example `"responses": {"679564d63ca4/V03": "Kept the ticket and introduced the passenger list as a question."}`. Use the actual ID from the CSV. Complete the new `scene.plan` task and submit again with `scene-review`. The reviewer checks every scene on the new version and records findings under each generated `rechecks` key. Return continuing defects again. Keep prior responses and verify earlier fixes throughout the correction rounds.
 - **Approved** — When every scene passes, the seal succeeds. Run `python -m studio clearance "$P"` before assigning [visual production](motion.md).
 
 Changes to the submitted script, takes, research file, catalog or scene plan require a new review. An edited review invalidates a prior seal. The studio checks version and role records. The coordinator is responsible for assigning a genuinely independent reviewer and providing playback. The [final-film reviews](review.md) still check the actual encoded result.
