@@ -97,6 +97,12 @@ After export, look in the project’s `out/` directory.
 
 Run `python -m studio verify "$P"` after the [independent screenings](docs/review.md). The verdict applies to the files reviewed. Delivery stays local unless you request publication.
 
+## Check for missed delegations
+
+Run `python -m studio audit "$P"` at any point. It compares all ready work with the launches the coordinator recorded, including assignments omitted from a shot batch. Check `missing_launch` first. A missing entry can mean the agent was skipped or the coordinator forgot to record its launch.
+
+The project keeps a timestamped history in `workflow/delegations.jsonl` and the latest queue snapshot in `workflow/delegation-audit.json`. See [how to investigate a gap](docs/workflow.md#delegation-audit).
+
 ## Production guides
 
 - [Coordinator instructions](AGENTS.md) and [specialist handoffs](docs/specialists.md)

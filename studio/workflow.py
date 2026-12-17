@@ -5,6 +5,7 @@ from . import (
     assembly,
     assignments,
     cycles,
+    delegation,
     dependencies,
     direction,
     plan,
@@ -1078,25 +1079,14 @@ def gate(root, through, *, contexts=None):
     return digest(run.done)
 
 
-def ready(root, only=None):
+def describe_ready(root, run):
+    """Compute the entire frontier without writing specialist handoffs."""
     from .codex import spawn
     from .routing import profiles
 
-    require(enabled(root), "Legacy project. Run enable PROJECT to start reviewed production.")
     routes = profiles()
-    run = Run(root)
-    run.run()
-    if only:
-        require(set(only) <= {s["id"] for s in read(root, "techniques")}, "Unknown shot")
     result = []
-    shared = only and any(s["mode"] == "2d" and s["id"] in only for s in read(root, "techniques"))
     for job in run.ready:
-        if (
-            only
-            and not (job.get("name", "").split(".")[0] == "style" and shared)
-            and job.get("name", "").split(".")[0] not in only
-        ):
-            continue
         role = job["role"]
         entry = {"role": role, **assignments.resolve(role, routes), "action": job["action"]}
         if job["kind"] == "command":
@@ -1110,10 +1100,6 @@ def ready(root, only=None):
                 "pending and resume after quota returns or a key is added."
             )
         folder = attempt_path(root, job)
-        save(folder / "job.json", job)
-        assignments.handoff(folder, job)
-        if job["form"] and not (folder / "answer.json").exists():
-            save(folder / "answer.json", job["form"])
         result.append(
             {
                 **entry,
@@ -1126,6 +1112,33 @@ def ready(root, only=None):
         )
     for item in result:
         item["spawn"] = spawn(root, item)
+    return result
+
+
+def ready(root, only=None):
+    require(enabled(root), "Legacy project. Run enable PROJECT to start reviewed production.")
+    run = Run(root)
+    run.run()
+    selected = set(only or [])
+    if only:
+        scenes = read(root, "techniques")
+        require(selected <= {s["id"] for s in scenes}, "Unknown shot")
+        if any(s["mode"] == "2d" and s["id"] in selected for s in scenes):
+            selected.add("style")
+    entries = describe_ready(root, run)
+    delegation.snapshot(root, run, entries)
+    result = []
+    for job, item in zip(run.ready, entries, strict=True):
+        if selected and item.get("name", "").split(".")[0] not in selected:
+            continue
+        result.append(item)
+        if job["kind"] == "command":
+            continue
+        folder = attempt_path(root, job)
+        save(folder / "job.json", job)
+        assignments.handoff(folder, job)
+        if job["form"] and not (folder / "answer.json").exists():
+            save(folder / "answer.json", job["form"])
     return result
 
 
@@ -1207,6 +1220,16 @@ def fail(root, task, reason):
     require(direction.specific(reason), "Describe the failure")
     failures = read(folder, "failures") if (folder / "failures.json").exists() else []
     save(folder / "failures.json", [*failures, reason])
+    from .codex import task_name
+
+    delegation.append(
+        root,
+        "failed",
+        task_name=task_name(root, job["role"], task, bool(failures)),
+        name=job["name"],
+        task=task,
+        role=job["role"],
+    )
 
 
 def change(root, target, request):
@@ -1730,6 +1753,16 @@ def complete(root, task):
     }
     save(folder / (result["receipt"] + ".json"), result)
     save(folder / "result.json", result)
+    delegation.append(
+        root,
+        "completed",
+        task_name=task_name(root, job["role"], task, (folder / "failures.json").exists()),
+        task=task,
+        name=name,
+        role=job["role"],
+        context=answer["agent"]["context"],
+        receipt=result["receipt"],
+    )
 
 
 def cut_record(root, kind):

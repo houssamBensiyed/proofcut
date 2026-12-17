@@ -12,6 +12,7 @@ from test_studio import Project
 from studio import (
     assembly,
     assets,
+    delegation,
     dependencies,
     direction,
     export,
@@ -221,6 +222,61 @@ class Queue(Project):
             self.finish("scene.plan")
             self.approve_plan()
         return paths
+
+    def test_audit_distinguishes_preparation_launch_and_completion(self):
+        report = delegation.audit(self.root)
+        self.assertEqual([row["name"] for row in report["missing_launch"]], ["research.plan"])
+        task = self.task("research.plan")
+        actor = task_agent(task)
+        label = task["spawn"]["task_name"]
+        with self.assertRaises(ValueError):
+            delegation.launched(self.root, label, "/root/unrelated", "task_name")
+        for _ in range(2):
+            delegation.launched(self.root, label, actor["context"], "task_name")
+        report = delegation.audit(self.root)
+        self.assertFalse(report["missing_launch"])
+        self.assertEqual(report["awaiting_result"][0]["context"], actor["context"])
+        self.submit(task, agent=actor)
+        report = delegation.audit(self.root)
+        self.assertEqual(report["missing_launch"][0]["name"], "research.collect")
+        self.assertEqual(report["current_receipts"], 1)
+        self.assertFalse(report["discrepancies"] or report["unlogged_receipts"])
+        self.assertEqual(len(delegation.journal(self.root).read_text().splitlines()), 4)
+        with self.assertRaises(ValueError):
+            delegation.launched(self.root, label, actor["context"], "task_name")
+
+    def test_audit_keeps_missing_launch_visible_after_answer(self):
+        self.finish("research.plan")
+        report = delegation.audit(self.root)
+        self.assertEqual(report["discrepancies"][0]["issue"], "no_launch_record")
+        self.assertEqual(report["discrepancies"][0]["name"], "research.plan")
+        delegation.journal(self.root).unlink()
+        self.assertEqual(
+            delegation.audit(self.root)["unlogged_receipts"][0]["name"], "research.plan"
+        )
+
+    def test_audit_includes_assignments_omitted_from_shot_batch(self):
+        self.setup_plan()
+        batch = workflow.ready(self.root, ["V01"])
+        for item in batch:
+            actor = task_agent(item)
+            delegation.launched(
+                self.root, item["spawn"]["task_name"], actor["context"], "task_name"
+            )
+        report = delegation.audit(self.root)
+        missing = {row["name"] for row in report["missing_launch"]}
+        self.assertTrue(missing)
+        self.assertEqual(
+            missing, {r["name"] for r in workflow.ready(self.root)} - {r["name"] for r in batch}
+        )
+        self.assertEqual(len(report["awaiting_result"]), len(batch))
+
+    def test_audit_checks_returned_context(self):
+        task = self.task("research.plan")
+        delegation.launched(self.root, task["spawn"]["task_name"], "host-123", "host_id")
+        self.submit(task)
+        report = delegation.audit(self.root)
+        self.assertEqual(report["discrepancies"][0]["issue"], "context_mismatch")
 
     def test_name_only_host_can_resume_research_without_claiming_confirmation(self):
         task = self.task("research.plan")

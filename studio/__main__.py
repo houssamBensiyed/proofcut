@@ -5,7 +5,17 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import assets, dependencies, direction, opengameart, plan, recipes, routing, workflow
+from . import (
+    assets,
+    delegation,
+    dependencies,
+    direction,
+    opengameart,
+    plan,
+    recipes,
+    routing,
+    workflow,
+)
 
 
 def init(root, args):
@@ -51,6 +61,8 @@ def main():
         "assemble": "Composite the approved visual components of one scene",
         "enable": "Start reviewed production in an existing project",
         "dependencies": "Prepare the director's implementation forms for selected scenes",
+        "audit": "Report ready tasks without launches and delegation discrepancies",
+        "launched": "Record the context returned by the host for a ready assignment",
         "next": "Print ready assignments in dependency order",
         "complete": "Validate a ready assignment and record its outputs",
         "apply-plan": "Write the exact render files specified by the assigned Astra planner",
@@ -90,6 +102,10 @@ def main():
             g.add_argument("--proof", dest="mode", action="store_const", const="proof")
             g.add_argument("--check", dest="mode", action="store_const", const="check")
             p.set_defaults(mode="render")
+        if cmd == "launched":
+            p.add_argument("task_name")
+            p.add_argument("context")
+            p.add_argument("--source", required=True, choices=("host_id", "task_name"))
         if cmd == "complete":
             p.add_argument("task", nargs="+")
         if cmd in ("fail", "clarify", "return-task", "apply-plan"):
@@ -221,6 +237,17 @@ def main():
                 print("Run python -m studio next", root)
             case "dependencies":
                 print(json.dumps(dependencies.forms(root, create=True, only=args.shot), indent=2))
+            case "launched":
+                delegation.launched(root, args.task_name, args.context, args.source)
+            case "audit":
+                report = delegation.audit(root)
+                print(json.dumps(report, indent=2))
+                if (
+                    report["missing_launch"]
+                    or report["discrepancies"]
+                    or report["unlogged_receipts"]
+                ):
+                    sys.exit(1)
             case "next":
                 jobs = workflow.ready(root)
                 print(json.dumps({"ready": jobs, "finished": not jobs}, indent=2))

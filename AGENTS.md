@@ -16,6 +16,12 @@ Read the [Codex agent instructions](.codex/AGENTS.md) and use the [specialist ha
 4. Independent Astra 6.3 inspects the rendered output. Require actual synchronized playback for audiovisual assignments. Require specific evidence, timecoded corrections, new output and a fresh independent check. Never count meters, code, contact sheets or separately heard audio as synchronized playback.
 5. Submit the returned task hash using `complete`. Keep unresolved assignments pending. Never replace a blocked production step with a separate script and call it an approved production. Do not copy decisions between versions or invent model identities.
 
+## Account for every delegation
+
+Immediately after each successful host launch, run `python -m studio launched PROJECT SPAWN_TASK_NAME CONTEXT --source host_id`. Use the ready entry’s exact `spawn.task_name` as the first identifier. For a canonical name, use its full host-returned path as CONTEXT and `--source task_name`. Use the same context in the answer. Include each specialist in a batch and each command or review from `next`. Never mark a prepared request as launched.
+
+Run `python -m studio audit PROJECT` after each batch, on resume and before delivery. Reconcile missing launches against the live host before dispatching more work. Track pending results, report unresolved discrepancies and preserve the log. Never infer a launch from a completed form. Run the normal production checks independently.
+
 ## Assign models before production
 
 Prefer Terra 6.1 for coordination. If the host fixes the main model, use the current session to run the queue and dispatch the pinned specialists. Follow the [Python production queue](docs/workflow.md) throughout. Run `python -m studio routes` once and compare the profiles with host capabilities. Use fresh contexts and explicit models. Keep unavailable assignments pending. No model substitution or simulated viewing.

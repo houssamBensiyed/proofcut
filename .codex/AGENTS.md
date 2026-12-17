@@ -10,6 +10,12 @@ Use the ready entry’s `spawn` object as the arguments to the host’s `spawn_a
 
 Keep the generated form’s fields intact. Leave empty `checks` empty and write observations in `items`. A blocked check stays pending. Use only the current form and current media for a rescreening.
 
+## Account for every delegation
+
+Immediately after each successful host launch, run `python -m studio launched PROJECT SPAWN_TASK_NAME CONTEXT --source host_id`. Use the ready entry’s exact `spawn.task_name` as the first identifier. For a canonical name, use its full host-returned path as CONTEXT and `--source task_name`. Use the same context in the answer. Include each specialist in a batch and each command or review from `next`. Never mark a prepared request as launched.
+
+Run `python -m studio audit PROJECT` after each batch, on resume and before delivery. Reconcile missing launches against the live host before dispatching more work. Track pending results, report unresolved discrepancies and preserve the log. Never infer a launch from a completed form. Run the normal production checks independently.
+
 ## Astra plans, Terra implements, independent Astra reviews
 
 1. **Astra 6.3 plans.** Astra owns research direction, all scriptwriting and rewrites, scene selection and treatment. Consider all twelve categories. For each selected technique follow its own dependency tree. Specify the implementation sequence, resources, exact parameters, cue times, holds, constraints and observable acceptance test for every leaf. For 3D include subjects, geometry, materials, environment, blocking, camera, lens, focus, lighting and depth of field. For 2D include subjects, backgrounds, registration, layer order, typography, motion paths and easing. Keep other techniques specific to their own dependencies. A clear scene brief still requires a detailed implementation plan.

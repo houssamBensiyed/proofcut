@@ -73,3 +73,27 @@ Use [the sound guide](sound.md) for cue fields, measurements and commands. Each 
 5. For a timing or level change, target music.implement or sfx.implement and add a complete corrected cues array to the review answer. Keep the selected assets and scene overlaps. To replace a sound or change which scenes contain a cue, target music.plan or sfx.plan for renewed spotting. Effects review can return music. A score change invalidates the effects pass. Rebuild, watch and listen again.
 
 After approval, Astra issues export.plan. Terra aligns captions, runs export and submits the export task. The exporter copies the reviewed Effects.mp4 to Film.mp4, creates the voice-only master and prepares [independent final review](review.md). For a final return use `python -m studio return-task "$P" V01.camera REQUEST_ID` with the current fixes.csv. Use music.plan or sfx.plan for sound requests. Route the first upstream defect, then follow next. Preserve the other outstanding requests for rechecks on the new cut. Only verify can report a final pass.
+
+## Delegation audit
+
+The queue records each newly ready assignment before filtering by shot. A `ready` event means a specialist is needed. A `launched` event records what the coordinator observed in the host. Only the host can confirm that an agent actually started.
+
+After each successful launch, use the exact `spawn.task_name` from the ready entry and the host-returned context. Choose one command according to the identifier the host supplied.
+
+```sh
+python -m studio launched "$P" "$SPAWN_TASK_NAME" "$HOST_ID" --source host_id
+python -m studio launched "$P" "$SPAWN_TASK_NAME" "$FULL_TASK_PATH" --source task_name
+```
+
+Run `python -m studio audit "$P"` after dispatch, when resuming and before delivery. The command rebuilds the current queue and refreshes `workflow/delegation-audit.json`. The snapshot also refreshes on `next`, `status` and queued `dispatch`. The chronological log is `workflow/delegations.jsonl`. Keep both with the private production.
+
+| Finding | What to do |
+| --- | --- |
+| `missing_launch` | Compare the named job and role against the host’s running agents. Record the actual context if already launched. Otherwise dispatch it when capacity allows. |
+| `awaiting_result` | Check the launched agent’s progress before starting another copy. |
+| `discrepancies` | Inspect the timestamp, task name and reported contexts. A result or failure without a launch record, a mismatched identity or an unrecorded command leaving the queue needs investigation. |
+| `unlogged_receipts` | Verify the original records. Older projects may have valid receipts from before logging began. |
+
+The audit exits with status 1 for missing launches, discrepancies or unlogged receipts. Pending results alone are expected while agents work. Historical findings persist even when the next stage starts. A superseded task may have been invalidated by an upstream change. A command leaving the queue does not prove a review passed. Check the review form and verdict separately.
+
+The audit covers the work the queue requires at each stage it observes. It cannot discover an assignment missing from the workflow definition, independently authenticate host activity or certify playback. Keep the production gates and final `verify` check in place.
