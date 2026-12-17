@@ -5,7 +5,6 @@ import csv
 import io
 import json
 import os
-import shutil
 import tempfile
 import tomllib
 import unittest
@@ -15,6 +14,7 @@ from pathlib import Path
 from unittest import mock
 
 import numpy as np
+from project_fixture import write_project
 
 from studio import assets, direction, plan, sound, spotting
 from studio.export import captions, chapters
@@ -32,7 +32,7 @@ class Project(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name) / "test"
-        shutil.copytree(REPO / "examples/harbour", self.root)
+        write_project(self.root)
         for d in ["voice", "audio", "out", "shots", "icons"]:
             (self.root / d).mkdir(exist_ok=True)
         net = mock.patch(
@@ -144,7 +144,7 @@ class Planning(Project):
             self.assertEqual(role["name"], p.stem)
             self.assertTrue(role["description"] and role["developer_instructions"])
 
-    def test_text_only_example_and_briefs(self):
+    def test_timeline_validation_and_briefs(self):
         self.assertAlmostEqual(plan.validate(self.root), 29 / 30)
         plan.briefs(self.root)
         with (self.root / "out/music.csv").open(encoding="utf-8-sig") as f:
@@ -253,7 +253,7 @@ class Animation(unittest.TestCase):
 class NarrationQuota(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory())) / "project"
-        shutil.copytree(REPO / "examples/harbour", self.root)
+        write_project(self.root)
         self.enterContext(
             mock.patch.dict(os.environ, {"GEMINI_API_KEY": "test-primary"}, clear=True)
         )

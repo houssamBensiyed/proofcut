@@ -2,11 +2,12 @@
 
 import base64
 import os
-import shutil
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+
+from project_fixture import write_project
 
 from studio import assets, layers, plan
 
@@ -16,7 +17,7 @@ class SceneArtwork(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name) / "film"
-        shutil.copytree(Path(__file__).resolve().parents[1] / "examples/harbour", self.root)
+        write_project(self.root)
         self.spec = [
             {
                 "id": "bag",

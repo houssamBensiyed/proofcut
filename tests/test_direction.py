@@ -266,7 +266,7 @@ class Direction(Project):
     def test_cues_are_verbatim_words_and_disclosure_is_required(self):
         scene = self.get("techniques")[1]
         section = self.get("film")["sections"][1]
-        scene["choices"][0]["cue"] = "harb"
+        scene["choices"][0]["cue"] = "midp"
         with self.assertRaisesRegex(ValueError, "quote"):
             direction.validate_scene(scene, section)
         scene["choices"][0]["cue"] = "No"

@@ -6,8 +6,10 @@ The [scene reviewer](direction.md) checks proposed treatments before production.
 
 Run these commands from the repository root after completing [production](production.md).
 
+Set `SLUG` to the production folder name.
+
 ```sh
-P=projects/airlift
+P="projects/${SLUG:?Set SLUG to the project folder name}"
 python -m studio export "$P"
 python -m studio status "$P"
 ```
@@ -70,20 +72,6 @@ Each flag creates a mandatory inspection item. The scanner uses downscaled lumin
 Keep the cut ID, assigned reviewer and all item IDs unchanged. In queued productions fill `agent` using the [dispatch record](specialists.md#record-the-dispatch). Set `synchronized` only after playing the actual master with its soundtrack in sync. Use a fresh reviewer context, separate from planning and execution. Set `played_final` to true only after actual playback, describe the method in `playback_method`, and give each entry in `checks` a concrete observation. Keep `decision` pending while evidence is missing.
 
 For each item, enter the exact master time in `at`, unique evidence and a decision of `pass` or `revise`. For a tone item, include `heard_tone` and `fit_to_words`. A revision needs a specific `fix` and a measurable `retest`. Leave both blank on a pass. Use the overview item to flag whole-film continuity problems or omissions. For a recheck include the worker's reply in `worker_response` and describe what changed in the new playback.
-
-An illustrative rejected music observation might look like this.
-
-```json
-{
-  "decision": "revise",
-  "at": 18.42,
-  "evidence": "The final piano chord resolves while the narrator is still asking who boarded.",
-  "heard_tone": "Certainty and relief",
-  "fit_to_words": "The passenger's identity is still unknown. The chord suggests an answer too soon.",
-  "fix": "Hold the unresolved texture until the question ends. Bring in the softer motif on the next sentence with a one-second overlap.",
-  "retest": "Replay 16–23 seconds in mono. The question should remain open through the last word with no break in the bed."
-}
-```
 
 ## Send fixes and verify the revision
 

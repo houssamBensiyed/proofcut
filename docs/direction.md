@@ -40,7 +40,7 @@ Name the simplest useful alternative. Test both against evidence, what changes a
 
 ## Direct a scene
 
-The coordinator supplies `scene_director` with `research.md`, `film.json` and the actual section takes. The director owns `techniques.json`. Read the full [three-scene example](../examples/harbour/techniques.json) alongside [its script](../examples/harbour/film.json).
+The coordinator supplies `scene_director` with `research.md`, `film.json` and the actual section takes. The director owns `techniques.json`.
 
 1. Listen to the section in sequence. Write what changes in the viewer's knowledge and feeling. Separate fact, inference and uncertainty.
 2. Find the categories that serve that change. Compare individual techniques and consider a plausible alternative. Choose the simplest combination that makes the point clear.
@@ -64,7 +64,7 @@ Use a consecutive array of scenes spanning the film. Split at narration section 
 | `spatial` | Required only for mode `3d`. Supply the six fields below. |
 | `responses` | On a return, map each full correction ID to the change made. |
 
-A 3D selection and `mode: 3d` must agree. Choose at least one of `01 / 3D reconstructions`, `03 / 3D reconstruction`, `03 / 3D animation` or `04 / 3D object showcases`. A low-poly styling choice alone does not request a 3D build. Give each `spatial` field a distinct instruction. Use [V01](../examples/harbour/techniques.json) as a worked handoff.
+A 3D selection and `mode: 3d` must agree. Choose at least one of `01 / 3D reconstructions`, `03 / 3D reconstruction`, `03 / 3D animation` or `04 / 3D object showcases`. A low-poly styling choice alone does not request a 3D build. Give each `spatial` field a distinct instruction.
 
 - `depth_reason` identifies the sightline, contact, distance or change of scale that justifies the cost.
 - `geometry` establishes metres, axes, anchor coordinates and measured versus illustrative dimensions.
@@ -73,27 +73,18 @@ A 3D selection and `mode: 3d` must agree. Choose at least one of `01 / 3D recons
 - `lighting` specifies sources, direction, fill, shadow and exposure intent.
 - `camera` gives opening and closing vantage, lens, occlusion, focus target and hold.
 
-Each item in `choices` has a two-digit category, exact technique label, verbatim phrase from that section, absolute time inside the scene, concrete application and individual justification. For example, the planned route in the harbour story carries no passenger identity.
-
-```json
-{
-  "category": "04",
-  "technique": "Route animation",
-  "cue": "where the ferry was going",
-  "at": 14,
-  "how": "Follow a dotted line labelled Planned destination to an unnamed harbour.",
-  "why": "The ferry symbol explains the ticket's destination without tracing a person's travel."
-}
-```
+Each item in `choices` names the two-digit `category` and exact `technique`. Quote the narration verbatim in `cue` and set `at` to the absolute time of that phrase inside the scene. Describe the visible action in `how` and explain what the viewer learns in `why`.
 
 Category 12 and audio-driven transitions describe intent. The music specialist still watches the finished narrated picture before selecting tracks. The SFX specialist watches the scored cut before choosing effects. Follow the [screening order](sound.md).
 
 ## Submit and return decisions
 
-After take approval the queue assigns `scene.plan` to the Astra director. The director completes the generated plans and records `selection`, `heard` and `playback_method` in the task answer. The coordinator uses `complete` with that task hash before requesting independent review. The first command also works on the text-only example. It checks names, fields, time bounds and quoted phrases. It cannot judge whether a visual is meaningful or a word lands at the proposed time.
+After take approval the queue assigns `scene.plan` to the Astra director. The director completes the generated plans and records `selection`, `heard` and `playback_method` in the task answer. The coordinator uses `complete` with that task hash before requesting independent review. The first command checks names, fields, time bounds and quoted phrases. It cannot judge whether a visual is meaningful or a word lands at the proposed time.
+
+Set `SLUG` to the production folder name.
 
 ```sh
-P=projects/airlift
+P="projects/${SLUG:?Set SLUG to the project folder name}"
 python -m studio check "$P" --through techniques
 python -m studio scene-review "$P"
 ```
@@ -109,20 +100,7 @@ First derive what the words establish and what remains uncertain. Then assess th
 | `integrity` | Check sources, labels and uncertainty. Look for changes in place, date, person, scale or cause. |
 | `continuity` | Check both sides of the cut, repetition, premature answers and the intended sound. |
 
-Use `revise` for an identifiable defect. Specify a problem in `fit`, a concrete replacement in `fix` and an observable acceptance test in `retest`. A valid technique can still tell the wrong story. For example, this review would return an unsuitable proposal for V03.
-
-```json
-{
-  "decision": "revise",
-  "fit": "A stadium crowd cannot establish whether the ferry ticket holder boarded.",
-  "selection": "A wide shot conveys crowd size. This line needs a comparison of two claims.",
-  "integrity": "The sports venue introduces a place absent from the example.",
-  "continuity": "The cut discards the unanswered boarding question in V02.",
-  "fix": "Keep the ticket on the left. Pair it with Purchase and reveal Passenger list? on Perhaps.",
-  "retest": "At the end we can identify what was bought and a possible source, but no passenger.",
-  "rechecks": {}
-}
-```
+Use `revise` for an identifiable defect. Specify a problem in `fit`, a concrete replacement in `fix` and an observable acceptance test in `retest`. A valid technique can still tell the wrong story.
 
 The reviewer returns scene IDs, times and findings to the coordinator. The coordinator processes the decisions, including returns, with the seal command.
 
@@ -133,7 +111,7 @@ python -m studio status "$P"
 
 - **Returned** — The seal fails. Send the timecoded `corrections.csv` to the original director. Each row identifies the worker, scene, section, defect, fix and acceptance test. Keep the original decision intact. Changing the verdict on the same rejected plan cannot clear it.
 - **Pending** — The seal fails. Give the reviewer the missing materials or checks. Complete the current form. Never fill it in for the reviewer.
-- **Revised** — The director changes the treatment and writes a reply in that scene, for example `"responses": {"679564d63ca4/V03": "Kept the ticket and introduced the passenger list as a question."}`. Use the actual ID from the CSV. Complete the new `scene.plan` task and submit again with `scene-review`. The reviewer checks every scene on the new version and records findings under each generated `rechecks` key. Return continuing defects again. Keep prior responses and verify earlier fixes throughout the correction rounds.
+- **Revised** — The director changes the treatment and records the correction under `responses` using the exact request ID from the CSV. Complete the new `scene.plan` task and submit again with `scene-review`. The reviewer checks every scene on the new version and records findings under each generated `rechecks` key. Return continuing defects again. Keep prior responses and verify earlier fixes throughout the correction rounds.
 - **Approved** — When every scene passes, the seal succeeds. Run `python -m studio clearance "$P"` before assigning [visual production](motion.md).
 
 Changes to the submitted script, takes, research file, catalog or scene plan require a new review. An edited review invalidates a prior seal. The studio checks version and role records. The coordinator is responsible for assigning a genuinely independent reviewer and providing playback. The [final-film reviews](review.md) still check the actual encoded result.

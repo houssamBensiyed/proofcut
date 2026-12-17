@@ -1,4 +1,4 @@
-"""Shared cinema jobs for approved shots and isolated example reels."""
+"""Cinema rendering and provenance checks for production shots."""
 
 import json
 import shutil
@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ..plan import ID, digest, local, locked, read, require, save
+from ..render_specs import check_design
 from ..spotting import checksum
 
 HERE = Path(__file__).resolve().parent
@@ -21,6 +22,7 @@ def configuration(root, scene):
     spatial = scene["mode"] == "3d"
     spec = read(root, path + (".scene" if spatial else ".motion"))
     require(spec.get("renderer") == "cinema", "Select the cinema renderer in the shot recipe")
+    check_design(spec)
     cfg = {"spec": spec}
     if spatial:
         cfg.update(camera=read(root, path + ".camera"), lights=read(root, path + ".lights"))
@@ -41,24 +43,12 @@ def signature(root, scene):
         HERE.parent / "motion2d.py",
     ]
     if scene["mode"] == "3d":
-        sources += [HERE / "gl.py", HERE / "saturn.py", *sorted((HERE / "shaders").glob("*"))]
+        sources += [HERE / "gl.py", *sorted((HERE / "shaders").glob("*"))]
         sources += [BASE / "tools" / f for f in ["cinema.mjs", "three-set.mjs", "three-rig.mjs"]]
         sources += sorted((BASE / "tools/designs").glob("*.mjs"))
-    design = cfg["spec"].get("design", "layout")
-    sources.append(
-        HERE
-        / (
-            {
-                "cassini3": "cassini",
-                "cassini2": "cassini",
-                "play": "groove",
-                "return": "groove",
-                "groove": "groove",
-                "playback": "playback",
-            }.get(design, "layout")
-            + ".py"
-        )
-    )
+    sources.append(HERE / "layout.py")
+    if cfg["spec"].get("design") == "playback":
+        sources.append(HERE / "playback.py")
     assets = {name: checksum(local(root, name)) for name in cfg["spec"].get("images", {}).values()}
     return digest(
         {
@@ -70,7 +60,7 @@ def signature(root, scene):
     )
 
 
-def render(root, scene, mode="render", *, example=False):
+def render(root, scene, mode="render"):
     from . import ink, textures
 
     sid = scene["id"]
@@ -80,42 +70,32 @@ def render(root, scene, mode="render", *, example=False):
     require(count > 0, "Shot needs at least one frame")
     spatial = scene["mode"] == "3d"
     label = scene.get("disclosure", "") if spatial else ""
-    require(not spatial or label or example, "Include a reconstruction disclosure")
+    require(not spatial or label, "Include a reconstruction disclosure")
     design = spec.get("design", "layout")
     offset = spec.get("frameOffset", 0)
     require(type(offset) is int and offset >= 0, "Use a nonnegative integer frameOffset")
     if design == "playback" or spec.get("model") == "turntable":
         from .layout import validated_images
 
-        if not example:
-            validated_images(root, spec)
+        validated_images(root, spec)
         if design == "playback":
             require(not spatial and offset + count <= 360, "Signal path must fit frames 0–359")
             require("label" in spec.get("images", {}), "Missing label image")
     key = signature(root, scene)
-    dest = root / ("build/reel" if example else "shots")
+    dest = root / "shots"
     dest.mkdir(exist_ok=True, parents=True)
-    output = local(root, str(dest.relative_to(root) / f"{sid}.mp4"))
+    output = local(root, f"shots/{sid}.mp4")
     receipt = output.with_suffix(".render.json")
     if mode == "render" and output.exists() and receipt.is_file():
         cached = json.loads(receipt.read_text())
         if cached.get("signature") == key and cached.get("clip") == checksum(output):
             print("Reusing", output, flush=True)
             return output
-    if design in ("play", "return", "groove"):
-        from .groove import render as art
-
-        draw = lambda t: art(design, t)
-    elif design == "playback":
+    if design == "playback":
         from .playback import renderer
 
         draw = renderer(local(root, spec["images"]["label"]))
-    elif design in ("cassini2", "cassini3"):
-        from .cassini import render as art
-
-        draw = lambda t: art(design, t)
     else:
-        require(design == "layout", "Unknown graphic design")
         from .layout import layout
 
         draw = layout(root, spec, count, spatial)
@@ -123,12 +103,6 @@ def render(root, scene, mode="render", *, example=False):
         from .gl import check_light, compile_set, renderer
 
         check_light(config["lights"])
-    if design in ("play", "return", "groove", "cassini2", "cassini3"):
-        expected = {"play": 240, "return": 120, "groove": 360, "cassini2": 720, "cassini3": 720}
-        require(
-            count == expected[design] and spatial == (design in {"play", "return", "cassini3"}),
-            "Use the reference timing or choose a custom layout",
-        )
     if mode == "check":
         if spatial:
             compile_set(spec, config["camera"], count)
@@ -138,11 +112,11 @@ def render(root, scene, mode="render", *, example=False):
         work = Path(td)
         textures.fonts(work)
         if not spatial or spec.get("plates"):
-            textures.plates(work, design == "cassini2")
+            textures.plates(work)
         ink.start(work)
         ctx = None
         if spatial:
-            textures.surfaces(work, spec.get("environment") == "saturn")
+            textures.surfaces(work)
             if spec.get("model") == "turntable" and "label" in spec.get("images", {}):
                 shutil.copyfile(local(root, spec["images"]["label"]), work / "label.png")
             raster, ctx = renderer(**config, count=count, assets=work)
@@ -242,77 +216,6 @@ def production(root, sid, mode="render"):
         else:
             render_ready(root, sid)
     return render(root, scene, mode)
-
-
-def reel(root, mode="render", only=None, music=None):
-    require(
-        root in [BASE / "examples/groove", BASE / "examples/cassini"], "Use a bundled example reel"
-    )
-    plans = read(root, "reel")["shots"]
-    selected = [s for s in plans if not only or s["id"] == only]
-    require(selected, "Unknown example shot")
-    files = []
-    for shot in selected:
-        scene = {"id": shot["id"], "start": 0, "end": shot["frames"] / 24, "mode": shot["mode"]}
-        files.append(render(root, scene, mode, example=True))
-    if mode != "render" or only:
-        return
-    target = files[0].parent
-    manifest = target / "concat.txt"
-    manifest.write_text("".join(f"file '{f.name}'\n" for f in files))
-    out = target / "reel.mp4"
-    total = sum(s["frames"] for s in plans) / 24
-    args = [
-        "ffmpeg",
-        "-v",
-        "error",
-        "-y",
-        "-nostdin",
-        "-f",
-        "concat",
-        "-safe",
-        "1",
-        "-i",
-        str(manifest),
-    ]
-    if music:
-        args += [
-            "-stream_loop",
-            "-1",
-            "-i",
-            str(music),
-            "-map",
-            "0:v:0",
-            "-map",
-            "1:a:0",
-            "-af",
-            f"afade=t=in:d=0.6,afade=t=out:st={total - 1.5}:d=1.5,loudnorm=I=-17:TP=-1.5:LRA=9",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "192k",
-            "-ar",
-            "48000",
-        ]
-    args += [
-        "-t",
-        str(total),
-        "-c:v",
-        "libx264",
-        "-crf",
-        "17",
-        "-maxrate",
-        "5100k",
-        "-bufsize",
-        "7M",
-        "-preset",
-        "veryfast",
-        "-movflags",
-        "+faststart",
-        str(out),
-    ]
-    subprocess.run(args, check=True)
-    print(out)
 
 
 def verify_motion(root, scene, shot):

@@ -37,7 +37,7 @@ Read every category, group and technique in the [master pyramid](../studio/pyram
 
 ## Define the shot plan
 
-Use the [scene contract](direction.md) and [complete example](../examples/harbour/techniques.json). Match each chosen technique to a spoken cue, time, action and purpose. Record the evidence limits and compare another plausible treatment. Include a visible `disclosure` for reconstructions or synthetic media, such as “Illustrative reconstruction”. The artist must composite the label into the picture. The exporter records the text for review.
+Use the [scene contract](direction.md). Match each chosen technique to a spoken cue, time, action and purpose. Record the evidence limits and compare another plausible treatment. Include a visible `disclosure` for reconstructions or synthetic media, such as “Illustrative reconstruction”. The artist must composite the label into the picture. The exporter records the text for review.
 
 At 1080p, start with 54–72 px for essential labels and 76–108 px for chapter titles. Keep essential type in the central 80% of the frame, preserve subtitle space and use a strong light-dark contrast. Test on a living room TV at normal viewing distance. Allow enough time to read the complete label aloud after it stops moving. Never rely on color alone.
 
@@ -47,25 +47,9 @@ Use the [layered motion workflow](motion.md) for typography, static composition,
 
 Use the clarity of a Vox-style explanation. Establish a visual reference, introduce one change and show its meaning. Build separate layers for real sources, route geometry, labels, data and optional illustrations. Preserve the viewer's bearings while introducing detail. Animate the information itself.
 
-For a ten-second destination question, start on the edge of a verified ticket, reveal the printed place, match that edge to a map and trace the route. Hold at the destination as the speaker asks who actually boarded. Leave the passenger field empty until a source resolves it. A gentle zoom across one flattened illustration would miss the key point.
+The included map helper animates a path at a distance-based speed with eased starts and stops. It moves a requested transparent icon along the route when one exists. It also reveals individual labels. Supply a licensed 16:9 plate, licensed local TrueType font and verified pixel coordinates at 1920 × 1080. In `shots/ID.motion.json` set `plate`, `font`, route `points`, the `reveal` time interval, `accent` color and `labels`. Each label needs `text`, `xy` and an `at` time in seconds.
 
-The included map helper animates a path at a distance-based speed with eased starts and stops. It moves a requested transparent icon along the route when one exists. It also reveals individual labels. Supply a licensed 16:9 plate, licensed local TrueType font and verified pixel coordinates at 1920 × 1080. For example, save the following illustrative configuration in `shots/V02.motion.json` for a ten-second 2D shot. Replace its placeholder positions and labels with verified geography.
-
-```json
-{
-  "plate": "sources/map.png",
-  "font": "sources/heading.ttf",
-  "points": [[420, 650], [740, 490], [1260, 410]],
-  "reveal": [1.4, 6.2],
-  "accent": "#FFCA58",
-  "labels": [
-    {"text": "Departure", "xy": [300, 730], "at": 0.2},
-    {"text": "Destination", "xy": [1150, 250], "at": 5.8}
-  ]
-}
-```
-
-Run `python -m studio.motion2d "$P" V02` after the techniques handoff and the artist has prepared the route symbol, if any. The output is `shots/V02.mp4`. Use a custom composition for multiple symbols, comparisons or complex source reveals. Review the movement frame by frame for clipping, overlapping labels and false geography.
+Run `python -m studio.motion2d "$P" "$ID"` after the techniques handoff and the artist has prepared the route symbol, if any. The output is `shots/ID.mp4`. Use a custom composition for multiple symbols, comparisons or complex source reveals. Review the movement frame by frame for clipping, overlapping labels and false geography.
 
 ## 3D spatial reconstruction
 
@@ -79,7 +63,7 @@ Build the archive inventory before cutting. Record a stable item URL and identif
 
 Keep the frame's original aspect ratio and essential details. Label period context, later footage, reenactment and uncertainty where the viewer could infer something false. For a document, reveal the real line and preserve its source. Put translations alongside the original. A manufactured record cannot serve as a historical source.
 
-Return the clip, editable work and a [shot record](../examples/harbour/shots.json) to the finishing editor. Include the review of movement, evidence, rights, captions and adjacent transitions.
+Return the clip, editable work and a record in `shots.json` to the finishing editor. Include the review of movement, evidence, rights, captions and adjacent transitions.
 
 ## Inspect the final composite
 

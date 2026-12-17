@@ -1,6 +1,6 @@
 # From question to delivery
 
-Read [AGENTS.md](../AGENTS.md) for ownership. Commands below assume a project path stored in the shell variable `P`. See [the example plans](../examples/harbour) for complete JSON files.
+Read [AGENTS.md](../AGENTS.md) for ownership. Commands below assume a project path stored in the shell variable `P`.
 
 ## Delegate economically
 
@@ -8,9 +8,11 @@ Use the [production queue](workflow.md) for all assignments and approvals. Selec
 
 ## 1. Create a production
 
+Set `SLUG` to a new folder name, `TOPIC` to the full subject and `MINUTES` to the requested runtime.
+
 ```sh
-P=projects/airlift
-python -m studio init "$P" --topic "The Berlin Airlift" --minutes 20
+P="projects/${SLUG:?Set SLUG to the project folder name}"
+python -m studio init "$P" --topic "$TOPIC" --minutes "$MINUTES"
 ```
 
 Keep original research and every media file within the production folder. Preserve the sources behind a claim even if it is later cut. Record the publication, archive identifier or page number, access date and relevant passage. Distinguish documented fact, inference and unresolved accounts. Passage-level citations belong in `research.md` and the section's `evidence` field.
@@ -21,7 +23,7 @@ Give the verified research to `story_editor` on Astra 6.3. The writer owns the n
 
 Start with a concrete observation that produces a question. In the first half minute establish the people, place, stakes and what the viewer will learn. Give a small answer early. Each return to the main question should add a fact that changes the likely answer. State the consequences in ordinary language. Give the ending enough time to distinguish what was proven from what remains uncertain.
 
-For an airlift story, begin with what a household needed to survive the winter. Connect that need to the capacity of a plane, then to the number of landings and the effect of weather. Verify every quantity and use the same time period and units. Let the final comparison answer the original question.
+Verify every quantity and use the same time period and units. Let the final comparison answer the original question.
 
 - Budget roughly 125–140 words per spoken minute. Time pauses and evidence holds separately. Use the measured performance to set the final length.
 - Use short sentences. Introduce a person by their role and repeat the name after a scene change. Write numbers as you want them pronounced.
@@ -116,7 +118,7 @@ Have Astra watch and listen to Effects.mp4 and submit independent approval befor
 
 Run `python -m studio enable "$P"` once for legacy projects. Follow next from the start and reuse verified files.
 
-For projects created with the earlier sound-first workflow, retain the script, voice takes, licensed sources and usable finished shots. For each old treatment, replace free-form technique names with exact catalog entries, add objectives, source and continuity notes, timed choices, a visual alternative, an acceptance test and a spatial brief for each 3D shot as shown in the [example](../examples/harbour/techniques.json). Submit the migrated plan for independent scene review and a fresh seal before rebuilding picture. Reassess the existing music against the narrated movie, seal it and run preview. Reassess effects against the scored movie. Re-render 3D shots with the current runner for a render record. Reuse only OpenGameArt cues with current source records and an audition comparison. Replace other cues before sealing. Old approvals cannot substitute for the two new screenings. The earlier `icons` command and technique-level `icons` list remain supported for compatibility. Use shot-level artwork for new props and parts.
+For projects created with the earlier sound-first workflow, retain the script, voice takes, licensed sources and usable finished shots. For each old treatment, replace free-form technique names with exact catalog entries, add objectives, source and continuity notes, timed choices, a visual alternative, an acceptance test and a spatial brief for each 3D shot following the [scene contract](direction.md). Submit the migrated plan for independent scene review and a fresh seal before rebuilding picture. Reassess the existing music against the narrated movie, seal it and run preview. Reassess effects against the scored movie. Re-render 3D shots with the current runner for a render record. Reuse only OpenGameArt cues with current source records and an audition comparison. Replace other cues before sealing. Old approvals cannot substitute for the two new screenings. The earlier `icons` command and technique-level `icons` list remain supported for compatibility. Use shot-level artwork for new props and parts.
 
 ## 6. Caption and export a review candidate
 

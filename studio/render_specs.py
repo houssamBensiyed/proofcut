@@ -78,6 +78,11 @@ def check_camera(spec, cinema):
                 )
 
 
+def check_design(spec):
+    require(spec.get("design", "layout") in ("layout", "playback"), "Unknown graphic design")
+    require(not spec.get("environment"), "Specify lighting in the shot's lights file")
+
+
 def validate(job, specs):
     """A planner must supply the actual renderer values for exactly the assigned files."""
     expected = form(job["inputs"]["deliverables"])
@@ -98,11 +103,7 @@ def validate(job, specs):
                 spec.get("renderer", "standard") == scene.get("renderer", "standard"),
                 "Renderer differs from approved direction",
             )
-            require(
-                spec.get("design") not in ("cassini2", "cassini3", "play", "return", "groove")
-                and spec.get("environment") != "saturn",
-                "Bundled reels have fixed staging or lighting. Use an original production layout.",
-            )
+            check_design(spec)
         if filename.endswith(".scene.json"):
             require(
                 sum(bool(spec.get(k)) for k in ("objects", "model", "file")) == 1,

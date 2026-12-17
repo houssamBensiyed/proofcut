@@ -29,9 +29,7 @@ Read your approved brief and [file format](../../../docs/motion.md). The brief g
 - **motion_2d** writes one track for each moving component. Apply the primary change and secondary timing specified by Astra. For a quiet explanation try 8–12 frames for emphasis, 16–28 for relocation, 3–5 between related starts. Hold at least as long as it takes to read the complete settled label aloud. Let weight and distance set timing. Keep straight comparisons free of bounce. Use linear travel for measured time and smooth easing for a reveal. Repeat the starting pose at the last waiting frame. Every key resets omitted properties. Derive every displayed quantity, position and mask from the current frame. Never invent intermediate observations between discrete data points.
 - **Cut** on a shared physical edge, aligned word or resolved movement. Carry a landmark through the medium change. A plain cut works when the subject changes. Keep music and Foley provisional until their screenings.
 
-### Worked edit
-
-In [V02](../../../examples/harbour/techniques.json) the top edge of the ivory ticket carries across the cut. Keep the ticket still while the planned route draws from frame 96. Stop at the destination before 182. At 182 shift attention to the unfilled boarding field and keep the question open. In V03 retain the left edge, add the purchase on the same baseline, then reveal the possible list at frame 180. The right side must still read as a question at 239. See the editable [layout](../../../examples/harbour/shots/V03.frame.json) and [tracks](../../../examples/harbour/shots/V03.motion.json).
+### Check the rendered shot
 
 Run `python -m studio.motion2d "$P" "$ID"`. Compare the first, densest, settled and exit frames. Play once muted at living-room size, then with the spoken line and subtitles. Can you point to what changed, name the unit and state the limitation before the cut? Check transformed text bounds, halos, one-frame jumps, reading time and agreement with evidence. Independent reviewers watch the encoded master and send a layer ID, time, specific replacement and observable retest to the owner. Leave unseen checks pending.
 

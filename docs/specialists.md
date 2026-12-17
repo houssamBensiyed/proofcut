@@ -61,7 +61,7 @@ Astra fills `answer.json.render_specs` for exactly the paths in the planning for
 - **Set.** Supply the named objects and materials, a registered model or a project GLB. Identify source dimensions, silhouette landmarks and the closest material detail. Give a new model an exact construction plan. Existing GLBs, plates and named images are checked by content as well as path.
 - **Camera.** Give frame, position, look target and vertical field of view on each key. Start at frame zero. On standard shots explicitly set `focus`, `aperture` and `maxblur` on every key. Use zero aperture and zero blur for deep focus. Cinema uses sharp optics and supports local cuts. Choose standard for focus pulls.
 - **Lights.** Specify exposure and the light rig. Standard needs each source's type, position, color and intensity. Cinema needs direction, span, key color and fill. Check contact shadows and edge separation on the moving subject.
-- **Proof.** State the framing, lighting, exact time and expected visible result, including how to inspect a set before the final camera and lights exist. Keep temporary proof setups outside the final shot files. A preset with baked timeline or lighting such as the Saturn study cannot stand in for these choices.
+- **Proof.** State the framing, lighting, exact time and expected visible result, including how to inspect a set before the final camera and lights exist. Keep temporary proof setups outside the final shot files. Specify timing and lighting for the actual shot.
 - **2D.** Give exact layer order, type, anchors, timing and motion data for the selected renderer. For a generated or edited asset, retain the directed image binding. Never replace a missing asset with a drawing.
 
 Terra receives the confirmed objects under `job.inputs.implementation_plan.render_specs`. From the checkout run the following with the **worker's** current hash.
@@ -99,24 +99,9 @@ The light rig can proceed independently after set approval. The 3D render planne
 
 ## Deciding how to make a component
 
-Astra chooses the method in [the scene inventory](pyramid.md). During each shot plan, fill the generated `visual_methods` map with the exact method for every assigned ID in `inputs.visual_methods`. For example, use `{"bag":"edit","date":"native"}` for an edited satchel and a typeset date. Explain the binding and expected result in the corresponding decision and test. Every worker and reviewer gets the same method and checks.
+Astra chooses the method in [the scene inventory](pyramid.md). During each shot plan, fill the generated `visual_methods` map with the exact method for every assigned ID in `inputs.visual_methods`. Explain the binding and expected result in the corresponding decision and test. Every worker and reviewer gets the same method and checks.
 
-If a shot needs new artwork, a reference edit or registered reuse, the implementation planner can stop before issuing instructions. Keep the generated form and actual agent fields. Add one complete visual part under `art_request` in the plan's `answer.json`. For example, a 2D layout planner can request a new prop with the following addition.
-
-```json
-{
-  "art_request": {
-    "id": "bag",
-    "kind": "prop",
-    "method": "generate",
-    "subject": "A passenger's satchel",
-    "purpose": "Identify the same passenger across two departures",
-    "why": "The worn strap and stitching need to remain recognizable",
-    "canvas": "cutout",
-    "prompt": "Front view of a square, worn tan satchel, tarnished brass catch and one stitched repair on the left strap. Diffuse light from upper left. No text or shadow. Transparent margin on all sides."
-  }
-}
-```
+If a shot needs new artwork, a reference edit or registered reuse, the implementation planner can stop before issuing instructions. Keep the generated form and actual agent fields. Add one complete visual part under `art_request` in the plan's `answer.json`. Identify the part with `id`, `kind` and `method`. Describe its `subject`, `purpose` and `why` it belongs in the shot. Generated artwork needs a `canvas` and `prompt`.
 
 For an edit also supply `reference` and `preserve`. Use a separate ID for artwork accompanying a record, measurement or native mesh. On a recorded scene include a placement or name an animated insert. For a 3D reconstruction use mapped artwork on genuine geometry. Review [the full method rules](pyramid.md) before submitting.
 

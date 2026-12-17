@@ -53,10 +53,6 @@ def renderer(spec, camera, lights, count, assets, size=(1920, 1080)):
     def shader(name):
         return (SHADERS / name).read_text()
 
-    planet = spec.get("environment") == "saturn"
-    if planet:
-        sky = program(QUAD, shader("planet.fs"))
-        skyobj = ctx.vertex_array(sky, [])
     surface = program(shader("surface.vs"), shader("surface.fs"))
     post = program(QUAD, shader("final.fs"))
     finish = ctx.vertex_array(post, [])
@@ -75,22 +71,10 @@ def renderer(spec, camera, lights, count, assets, size=(1920, 1080)):
         surface, [(buf, "3f 3f 2f f 3f 2f", "p", "nm", "tc", "mat", "rgb", "material")]
     )
     occlusion = ctx.vertex_array(depth, [(buf, "3f 44x", "p")])
-    slots = [(surface, "foil", (512, 512), "foil", 1)]
-    if planet:
-        slots.extend(
-            [
-                (sky, "rings", (8192, 1), "rings", 1),
-                (sky, "clouds", (2048, 1024), "sat", 3),
-                (sky, "stars", (3072, 1536), "stars", 1),
-            ]
-        )
-    textures = []
-    for i, (prog, key, sz, name, ch) in enumerate(slots):
-        tex = ctx.texture(sz, ch, (assets / (name + ".raw")).read_bytes())
-        tex.build_mipmaps()
-        tex.use(i)
-        prog[key] = i
-        textures.append(tex)
+    foil = ctx.texture((512, 512), 1, (assets / "foil.raw").read_bytes())
+    foil.build_mipmaps()
+    foil.use(0)
+    surface["foil"] = 0
     label_path = assets / "label.png"
     if label_path.is_file():
         with Image.open(label_path) as source:
@@ -103,7 +87,6 @@ def renderer(spec, camera, lights, count, assets, size=(1920, 1080)):
     label_texture.use(5)
     surface["labelImage"] = 5
     surface["hasLabel"] = label_path.is_file()
-    textures.append(label_texture)
     shadow = ctx.depth_texture((2048, 2048))
     shadow.filter = (gl.LINEAR, gl.LINEAR)
     shadow.repeat_x = shadow.repeat_y = False
@@ -139,14 +122,8 @@ def renderer(spec, camera, lights, count, assets, size=(1920, 1080)):
                 vao.render(first=first, vertices=length)
 
         t = index / 24
-        opts = {}
-        if planet:
-            from .saturn import environment
-
-            opts = environment(t * 30 / (count / 24), size[1])
-        direction = opts.get("direction", lights["direction"])
-        visible = opts.get("visible", True)
-        if visible and previous != (direction, worlds):
+        direction = lights["direction"]
+        if previous != (direction, worlds):
             previous = (direction, worlds)
             axis = unit(np.array(direction, dtype=float))
             right = unit(np.cross(axis, [0, 1, 0] if abs(axis[1]) < 0.99 else [1, 0, 0]))
@@ -161,26 +138,18 @@ def renderer(spec, camera, lights, count, assets, size=(1920, 1080)):
             shadow_pass.clear()
             ctx.enable(gl.DEPTH_TEST)
             submit(depth, occlusion)
-        target = aa if visible else stage
-        target.use()
-        target.clear(*spec.get("background", [0.022, 0.028, 0.046]))
-        ctx.disable(gl.DEPTH_TEST)
-        if planet:
-            for key, val in opts["uniforms"].items():
-                sky[key] = val
-            skyobj.render(vertices=3)
-        if visible:
-            ctx.enable(gl.DEPTH_TEST)
-            surface["mvp"].write(np.asarray(vp, dtype="f"))
-            surface["eye"] = tuple(eye)
-            submit(surface, model)
-            ctx.copy_framebuffer(stage, aa)
+        aa.use()
+        aa.clear(*spec.get("background", [0.022, 0.028, 0.046]))
+        ctx.enable(gl.DEPTH_TEST)
+        surface["mvp"].write(np.asarray(vp, dtype="f"))
+        surface["eye"] = tuple(eye)
+        submit(surface, model)
+        ctx.copy_framebuffer(stage, aa)
         ctx.disable(gl.DEPTH_TEST)
         frame.use()
         color.use(6)
         color.build_mipmaps(0, 5)
         post["clock"] = t
-        post["flash"] = opts.get("flash", 0.0)
         finish.render(vertices=3)
         return (
             np.frombuffer(frame.read(components=4), dtype=np.uint8)

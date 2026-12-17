@@ -1,4 +1,4 @@
-"""Editorial signal-path illustration for the documentary demo."""
+"""Draw a signal path using a registered record label and a shared shot clock."""
 
 from math import sin
 
@@ -121,7 +121,7 @@ def render(image, t):
         g.txt("STYLUS MOTION", 1430, 765, 30, "mono", I, inset, al=0.5)
 
     # Clear hierarchy sits above the diagram, with brief vertical crossfades.
-    g.label("02    /    SIGNAL PATH", 190, 150, A, size=26)
+    g.label("SIGNAL PATH", 190, 150, A, size=26)
     g.label("ILLUSTRATION", 1730, 150, I, al=1, size=26)
     for j in range(11):
         g.line(1720 if j % 5 == 0 else 1725, 190 + j * 17, 1730, 190 + j * 17, I, 1, 0.45)

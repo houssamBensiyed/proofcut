@@ -58,7 +58,6 @@ def main():
         "fail": "Report a technical failure and request retry or recovery",
         "return-task": "Reopen a job for a specific final review correction",
         "effects": "Render the full scored picture with effects for Astra playback",
-        "reel": "Render a bundled visual study through the production cinema renderer",
         "render": "Render one approved cinema shot",
         "dispatch": "Batch approved scene briefs by worker, optionally for specific shots",
         "scene-review": "Submit a complete scene plan for independent preproduction review",
@@ -84,14 +83,9 @@ def main():
     }.items():
         p = sub.add_parser(cmd, help=helptext)
         p.add_argument("project", type=Path)
-        if cmd == "assemble":
+        if cmd in ("assemble", "render"):
             p.add_argument("shot")
-        if cmd in ("render", "reel"):
-            if cmd == "render":
-                p.add_argument("shot")
-            else:
-                p.add_argument("--shot")
-                p.add_argument("--music", type=Path)
+        if cmd == "render":
             g = p.add_mutually_exclusive_group()
             g.add_argument("--proof", dest="mode", action="store_const", const="proof")
             g.add_argument("--check", dest="mode", action="store_const", const="check")
@@ -218,13 +212,10 @@ def main():
                 from .assembly import assemble
 
                 assemble(root, args.shot)
-            case "render" | "reel":
-                from .cinema.engine import production, reel
+            case "render":
+                from .cinema.engine import production
 
-                if args.cmd == "render":
-                    production(root, args.shot, args.mode)
-                else:
-                    reel(root, args.mode, args.shot, args.music)
+                production(root, args.shot, args.mode)
             case "enable":
                 workflow.enable(root)
                 print("Run python -m studio next", root)

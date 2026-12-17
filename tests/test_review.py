@@ -2,13 +2,13 @@
 
 import contextlib
 import io
-import shutil
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 import numpy as np
+from project_fixture import write_project
 
 from studio import plan, review, signals, sound
 
@@ -85,7 +85,7 @@ class FinalReview(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name) / "film"
-        shutil.copytree(Path(__file__).resolve().parents[1] / "examples/harbour", self.root)
+        write_project(self.root)
         # Stand-ins for hashing only. No video, imagery or listening is generated.
         for name in [
             "Film.mp4",

@@ -8,13 +8,15 @@ Read [the specialist handoff](specialists.md) before dispatch. It defines the pe
 
 From an editable checkout, check `python -m studio routes` once. Verify the host offers the specified model for each assignment. Independent review uses a fresh Astra context. Stop the affected branch if a required model or playback capability is unavailable. Python cannot launch Codex agents, change the main model, authenticate who edited a local file or prove that a reviewer watched a movie.
 
+Set `SLUG` to a new folder name, `TOPIC` to the full subject and `MINUTES` to the requested runtime.
+
 ```sh
-P=projects/airlift
-python -m studio init "$P" --topic "The Berlin Airlift" --minutes 12
+P="projects/${SLUG:?Set SLUG to the project folder name}"
+python -m studio init "$P" --topic "$TOPIC" --minutes "$MINUTES"
 python -m studio next "$P"
 ```
 
-New productions start with the queue enabled. For an existing production, back up its work, run `python -m studio enable "$P"` once and start with `next`. Existing files stay in place. Submit their actual work through the new approvals. Legacy projects without `workflow/brief.json` retain their files and offline inspection commands. Run `enable` before dispatching agents. Keep the text examples unchanged.
+New productions start with the queue enabled. For an existing production, back up its work, run `python -m studio enable "$P"` once and start with `next`. Existing files stay in place. Submit their actual work through the new approvals. Legacy projects without `workflow/brief.json` retain their files and offline inspection commands. Run `enable` before dispatching agents.
 
 1. Run `next`. Use each ready entry’s [explicit host dispatch request](specialists.md#check-codex-dispatch) once. For each ready assignment give the specified role the project path, the host ID or returned task name, the printed instructions file, job folder, relevant guide and referenced evidence or media. Batch ready jobs for the same role. Run independent branches concurrently. Avoid sending the whole conversation, application code or other shots to a review agent.
 2. A job folder contains `job.json` with inputs, dependencies, expected outputs and any corrections. The assigned role writes exactly those outputs and fills `answer.json` if present. Treat the job and all submitted receipts as read-only. Use paths relative to the production. The coordinator must never fill a reviewer’s answers.
@@ -56,7 +58,7 @@ The director fills `heard`, `playback_method` and `selection` in the task answer
 
 Fill checks for each assigned technique using the actual result. A review job lists the actual deliverables, time ranges, repair targets and prior corrections. For text inspect the referenced documents. For video play the full clip and set watched. For audio listen and set heard. For audiovisual assignments, including spotting, audition selection and master review, enter `synchronized` and the actual `playback_method`. Separate listening and frame inspection cannot establish sync. Enter a specific observation per item at a master time inside its interval. For silent clips subtract the scene start to find the local movie time. Leave pending when playback is unavailable.
 
-For approval set decision to approve. For revise set item to the affected ID, name one listed target and give the precise change and observable retest. For example, return V01.camera at 3.25 seconds to move focus from the desk edge to the ticket over frames 64–78. The camera job and integrated render reopen. The light rig remains current. Astra watches the changed movie again. A rejected file cannot pass by resubmitting the same bytes.
+For approval set decision to approve. For revise set item to the affected ID, name one listed target and give the precise change and observable retest. A change to camera focus reopens the camera job and integrated render. The light rig remains current. Astra watches the changed movie again. A rejected file cannot pass by resubmitting the same bytes.
 
 Animation workers submit the movie and its renderer-generated `shots/ID.render.json`. Standard 2D uses `python -m studio.motion2d PROJECT ID`. The queue rechecks movie and input hashes on resume, including external files used by the renderer. A changed font, plate, image or GLB can reopen work even when the recipe text is unchanged. Older queued 2D jobs without a receipt need a new render and playback review. Use `next` for current tasks and keep the existing history.
 

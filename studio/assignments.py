@@ -150,7 +150,7 @@ def handoff(folder, job):
     if "render_specs" in job.get("form", {}):
         lines.append(
             "Astra owns render_specs. Supply the full renderer JSON object for every named path. "
-            "Use the current shot and its references. Exclude bundled reel staging. "
+            "Base the staging on the current shot and its references. "
             "Specify the proof setup and observable rejection criteria. "
             "Never ask Terra to fill missing values. See docs/specialists.md."
         )

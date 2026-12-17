@@ -1,4 +1,4 @@
-# Documentary Studio agent instructions
+# Proofcut agent instructions
 
 Follow the [repository instructions](../AGENTS.md) and the [specialist handoff](../docs/specialists.md). This file applies to the department profiles and all [276 technique teams](../docs/technique-coverage.md) under [agents/techniques](agents/techniques). When maintaining the studio, run the offline checks below. Start production only on a production request.
 
@@ -22,7 +22,7 @@ For jobs with a task hash the coordinator submits the specialist's response with
 
 ## Enforce creative decisions
 
-For new films and project demos start with `research.plan`. The queue releases Astra’s `scene.plan` after narration approval. The coordinator supplies the brief and evidence. Never lock a director to an existing example or assemble a substitute demo around a blocked queue. Run a bundled reel only for an explicit example request or a renderer test.
+For new films and project demos start with `research.plan`. The queue releases Astra’s `scene.plan` after narration approval. The coordinator supplies the brief and evidence. Let the director choose staging for the current story. Keep blocked work pending until its dependencies are resolved.
 
 When the form includes `render_specs`, Astra supplies each complete [renderer object](../docs/specialists.md#lock-render-settings) and specifies the proof setup. Terra runs `python -m studio apply-plan PROJECT TASK_HASH` for its current worker task. No ad hoc changes to geometry, shaders, lighting, lens, type, styling, assets or timing. Do not edit shared renderer code to change a shot. Stop for conflicting instructions and use `clarify`. Add `--dependency V01.camera` when the problem is in that direct input. Use the fresh assignment after Astra resolves it.
 

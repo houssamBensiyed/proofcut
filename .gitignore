@@ -23,6 +23,7 @@ __pycache__/
 *.gif
 *.svg
 *.png
+!/docs/proofcut.png
 *.blend*
 .ruff_cache/
 .DS_Store
@@ -31,4 +32,3 @@ node_modules/
 *.gltf
 *.exr
 *.hdr
-/examples/*/build/

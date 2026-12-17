@@ -4,6 +4,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from PIL import Image
 from test_studio import Project
@@ -60,12 +61,16 @@ class Cinema(Project):
         self.put("shots/V02.motion", spec)
         with self.assertRaisesRegex(ValueError, "art_scene"):
             engine.render(self.root, scene, "check")
-        engine.render(self.root, scene, "check", example=True)
-        key = engine.signature(self.root, scene)
-        for invalid in (-1, 3.5, True, 241):
-            self.put("shots/V02.motion", dict(spec, frameOffset=invalid))
-            with self.assertRaisesRegex(ValueError, "frameOffset|frames"):
-                engine.render(self.root, scene, "check", example=True)
+        spec["art_scene"] = "V02"
+        self.put("shots/V02.motion", spec)
+        label = {"file": "red.png", "reference_only": False}
+        with mock.patch("studio.assets.layer_index", return_value={"label": label}):
+            engine.render(self.root, scene, "check")
+            key = engine.signature(self.root, scene)
+            for invalid in (-1, 3.5, True, 241):
+                self.put("shots/V02.motion", dict(spec, frameOffset=invalid))
+                with self.assertRaisesRegex(ValueError, "frameOffset|frames"):
+                    engine.render(self.root, scene, "check")
         self.assertNotEqual(key, engine.signature(self.root, scene))
 
     def test_motion_and_input_validation(self):
@@ -96,8 +101,8 @@ class Cinema(Project):
         camera["keys"][0]["fov"] += 1
         self.put("shots/V01.camera", camera)
         self.assertNotEqual(key, three.inputs(self.root, a)[0])
-        with self.assertRaisesRegex(ValueError, "bundled"):
-            engine.reel(self.root)
+        with self.assertRaisesRegex(ValueError, "disclosure"):
+            engine.render(self.root, dict(a, disclosure=""), "check")
 
     def test_halftone_image(self):
         with tempfile.TemporaryDirectory() as folder:

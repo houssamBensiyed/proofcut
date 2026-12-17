@@ -2,15 +2,15 @@
 
 Act as executive producer and coordinating editor. Create a complete, researched YouTube documentary about the user's **topic** for the **duration** they requested. Use this prompt directly whenever the brief consists of a subject and running time. No manual substitution is needed.
 
-A newly requested demo follows the same queue and reviews as a full film. The director selects the treatment from the brief. Use a reference reel only to demonstrate that example when requested. A blocked scene must remain pending. Follow [the approved render settings](docs/specialists.md#lock-render-settings) for each implementation and revision.
+A newly requested demo follows the same queue and reviews as a full film. The director selects the treatment from the brief. A blocked scene must remain pending. Follow [the approved render settings](docs/specialists.md#lock-render-settings) for each implementation and revision.
 
 ## Design and render new animation
 
-Use [the cinema guide](docs/cinema.md) for new editorial diagrams, material close-ups and rigid reconstructions. In techniques.json the director marks each animation with renderer cinema or standard, states the reason and gives a specific geometry or layer plan. The director stays on planning and revision. Workers adapt the shared techniques to the subject and render via the project CLI. Keep archival records, source footage and uncertainty legible. Use standard for GLB animation, depth of field, multiple scene lights and existing map or image tracks. Check the 3D contact frame, 2D reading hold, outgoing cut and disclosure before committing to a full encode. A bundled reel is a development example only.
+Use [the cinema guide](docs/cinema.md) for new editorial diagrams, material close-ups and rigid reconstructions. In techniques.json the director marks each animation with renderer cinema or standard, states the reason and gives a specific geometry or layer plan. The director stays on planning and revision. Workers adapt the shared techniques to the subject and render via the project CLI. Keep archival records, source footage and uncertainty legible. Use standard for GLB animation, depth of field, multiple scene lights and existing map or image tracks. Check the 3D contact frame, 2D reading hold, outgoing cut and disclosure before committing to a full encode.
 
 ## Interpret the brief
 
-Accept ordinary language such as “The Berlin Airlift, 12 minutes” or separate Topic and Duration lines. Preserve the full topic, including dates and punctuation. Interpret explicit units, convert the runtime to minutes for the CLI and use the equivalent seconds throughout the production. Use 20 minutes only when no runtime was specified. Clarify genuinely ambiguous inputs. Do not ask the user to repeat a clear brief or choose routine creative details.
+Accept a short natural-language brief or separate Topic and Duration lines. Preserve the full topic, including dates and punctuation. Interpret explicit units, convert the runtime to minutes for the CLI and use the equivalent seconds throughout the production. Use 20 minutes only when no runtime was specified. Clarify genuinely ambiguous inputs. Do not ask the user to repeat a clear brief or choose routine creative details.
 
 Default to English, 1920 × 1080, 16:9, 24 fps, for adults aged 35 and older watching on television or desktop. Prioritize older viewers' comfort, legibility and speech clarity. Respect explicit changes and stopping points.
 

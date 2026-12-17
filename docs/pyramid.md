@@ -30,52 +30,15 @@ The [implementation planner](specialists.md#deciding-how-to-make-a-component) co
 
 A 2D illustrated subject goes through the image model or reuses registered art. Never approximate it with coded pictograms. Keep a measured 3D subject volumetric. Use directed image edits for its UV artwork or labels, with native geometry, lighting and camera. Use a transparent `cutout` for free-standing subjects or a `plate` for an opaque background. A generation may specify `size` as `1024x1024`, `1536x1024` or `1024x1536`. Edits retain the source dimensions. Preserve authentic records separately and disclose illustrative material.
 
-Here is a partial scene inventory for a return to a previously illustrated bag.
+For moving pieces, specify `parts` on the master with an instruction and normalized pivot for each part. See [moving parts](motion.md#prepare-moving-parts). The master can itself be an edit. Each extraction uses that same master. The worker runs `python -m studio artwork "$P" --shot "$ID"` to list pending instructions, then uses GPT Image and imports the named result, or uses the authorized API path with `--generate`. That flag processes the directed operation, including edits. Reference hashes, prompts and canvas settings determine reuse. Do not edit the output files in place.
 
-```json
-{
-  "visual_parts": [
-    {
-      "id": "bag", "kind": "subject", "method": "edit", "canvas": "cutout",
-      "subject": "Tan leather satchel from the first shot",
-      "purpose": "Show the instant before the flap opens",
-      "why": "The viewer must recognize the same damaged strap",
-      "reference": "sources/satchel.png",
-      "prompt": "Lift only the brass latch into its unlocked position. Keep a transparent margin.",
-      "preserve": "Front view, dimensions, stitching, worn strap, hinge coordinates, light and color."
-    },
-    {
-      "id": "date", "kind": "text", "method": "native",
-      "subject": "Verified date", "purpose": "Orient the viewer in time",
-      "why": "The date must exactly match the record",
-      "implementation": "Set 1947 in the approved label style at [300,220]. Hold frames 36 through 92."
-    }
-  ]
-}
-```
-
-For moving pieces, specify `parts` on the master with an instruction and normalized pivot for each part. See [the complete example](motion.md). The master can itself be an edit. Each extraction uses that same master. The worker runs `python -m studio artwork "$P" --shot V02` to list pending instructions, then uses GPT Image and imports the named result, or uses the authorized API path with `--generate`. That flag processes the directed operation, including edits. Reference hashes, prompts and canvas settings determine reuse. Do not edit the output files in place.
-
-Bind the names from `out/V02.layers.json` to the actual frame layers, Three.js texture map or cinema images. For a cinema insert, `art_scene` is the owning shot ID. Use `layer` with the category and technique pair on art belonging to an animated insert. For a static overlay over any mode, put a `placement` object on the part instead. The queue checks the required bindings. Inspect edges, alignment, identity, contact, text integrity and disclosure during playback.
+Bind the names from `out/ID.layers.json` to the actual frame layers, Three.js texture map or cinema images. For a cinema insert, `art_scene` is the owning shot ID. Use `layer` with the category and technique pair on art belonging to an animated insert. For a static overlay over any mode, put a `placement` object on the part instead. The queue checks the required bindings. Inspect edges, alignment, identity, contact, text integrity and disclosure during playback.
 
 ## Repair the actual returned image
 
-When a reviewed result needs a pixel change, Astra targets the shot's `.art` job. Include this information with the timecoded review. A final master review can also supply `image_edit` on the affected visual review item.
+When a reviewed result needs a pixel change, Astra targets the shot's `.art` job. Use `decision` of `revise` with the job ID in `target`, the needed `fix` and a measurable `retest`. Under `image_edit` provide the registered `id`, the requested change in `prompt` and the properties to `preserve`. A final master review can also supply `image_edit` on the affected visual review item.
 
-```json
-{
-  "decision": "revise", "target": "V02.art",
-  "fix": "Remove the halo on the moving clasp at frame 48.",
-  "retest": "Inspect frames 36–60 on dark leather for a clean edge and stable pivot.",
-  "image_edit": {
-    "id": "bag.clasp",
-    "prompt": "Remove the white fringe along the left edge of the isolated brass clasp.",
-    "preserve": "The exact canvas, alpha elsewhere, pivot, scale, contour, metal reflections and placement."
-  }
-}
-```
-
-The queue supplies the reviewed PNG and its checksum. A piece repair leaves its siblings cached. A whole-master repair targets `bag` and invalidates its dependent pieces. Send motion, lighting and timing errors to their respective jobs. Rebuild affected outputs and watch them again.
+The queue supplies the reviewed PNG and its checksum. A piece repair leaves its siblings cached. Editing a master invalidates its dependent pieces. Send motion, lighting and timing errors to their respective jobs. Rebuild affected outputs and watch them again.
 
 ## Combine techniques and screen the result
 
@@ -92,4 +55,4 @@ Count from frame zero at 24 fps. End is exclusive. Use x, y, width and height on
 - Astra plans a pause in narration for recorded speech. Supply a scene `speech` array with entries such as `{"clip":["06","Witness interviews"],"start":28,"end":29,"offset":0.5,"trim_db":0}`. Use absolute film seconds, offset into the prepared clip and trim within ±3 dB. For an external recording replace `clip` with the project-relative `file` and a `source` locator. Give a `source_mute_reason` for an intentionally silent interview. The picture, auditions and both mixes use the approved speech stem.
 - Carry music and SFX directions into the respective OpenGameArt screenings. Astra watches and listens to the entire scored movie and then the effects movie. The [sound review loop](workflow.md#music-and-effects) covers replacements and timing changes.
 
-When migrating, move legacy `icons` and `shots/ID.art.json` decisions into the inventory, archive the old sidecars outside `shots/`, regenerate the forms and obtain a fresh review. The text-only harbour example remains a legacy fixture.
+When migrating, move legacy `icons` and `shots/ID.art.json` decisions into the inventory, archive the old sidecars outside `shots/`, regenerate the forms and obtain a fresh review.

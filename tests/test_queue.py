@@ -160,7 +160,7 @@ class Queue(Project):
                 answer.update(
                     heard=True,
                     playback_method="Test fixture only",
-                    selection="Harbour shot fixture",
+                    selection="Fixture shot selection",
                 )
             if job["kind"] in ("spot", "select"):
                 answer.update(synchronized=True, playback_method="Test fixture only")
@@ -288,7 +288,9 @@ class Queue(Project):
         agent = task_agent(replacement)
         for invalid in ("root", "/root", "agent id", "/root//agent", "editor/agent"):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
-                self.submit(replacement, agent=dict(agent, context=invalid, context_source="host_id"))
+                self.submit(
+                    replacement, agent=dict(agent, context=invalid, context_source="host_id")
+                )
         agent["context"] = "/root/editor/" + replacement["spawn"]["task_name"]
         self.submit(replacement, agent=agent)
         self.assertEqual(self.task("research.collect")["role"], "researcher")
@@ -496,14 +498,15 @@ class Queue(Project):
         )
         self.post.assert_not_called()
 
-    def test_render_specs_block_worker_changes_and_reel_substitution(self):
+    def test_render_specs_block_worker_changes_and_unsupported_designs(self):
         self.setup_plan()
         planner = self.task("V01.set.plan")
         path = "shots/V01.scene.json"
         original = self.get(path[:-5])
-        bad = {"model": "cassini", "design": "cassini3", "environment": "saturn"}
-        with self.assertRaisesRegex(ValueError, "Bundled reels"):
-            self.submit(planner, render_specs={path: bad})
+        with self.assertRaisesRegex(ValueError, "Unknown graphic design"):
+            self.submit(planner, render_specs={path: dict(original, design="unknown")})
+        with self.assertRaisesRegex(ValueError, "lighting"):
+            self.submit(planner, render_specs={path: dict(original, environment="preset")})
         with self.assertRaisesRegex(ValueError, "complete object"):
             self.submit(planner, render_specs={path: {}})
         with self.assertRaisesRegex(ValueError, "assigned render_specs"):
@@ -890,7 +893,7 @@ class Queue(Project):
                 "technique": "Animated maps",
                 "at": 20.5,
                 "cue": "A ticket",
-                "why": "Locate the named harbour",
+                "why": "Locate the route midpoint",
                 "how": "Track the recorded route",
             }
         )
@@ -1232,7 +1235,7 @@ class Queue(Project):
         scene["visual_parts"] = [
             dict(
                 self.subject(),
-                id="harbour",
+                id="backdrop",
                 kind="background",
                 canvas="plate",
                 size="1536x1024",
@@ -1247,7 +1250,7 @@ class Queue(Project):
             raw = buf.getvalue() if job["canvas"] == "plate" else self.fixture_png("red")
             assets.store_art(self.root, job, raw, "test-only")
         index = assets.layer_index(self.root, "V02")
-        plate = index["harbour"]["file"]
+        plate = index["backdrop"]["file"]
         with self.assertRaisesRegex(ValueError, "plate_crop"):
             layers.background_plate(self.root, {"plate": plate})
         with self.assertRaisesRegex(ValueError, "in-bounds"):
@@ -1262,7 +1265,7 @@ class Queue(Project):
         self.assertEqual(motion2d.route_icon(self.root, scene, route), index["bag"]["file"])
         art_direction.check_bindings(self.root, scene)
         self.put("shots/V02.motion", dict(route, plate="different.png"))
-        with self.assertRaisesRegex(ValueError, "harbour"):
+        with self.assertRaisesRegex(ValueError, "backdrop"):
             art_direction.check_bindings(self.root, scene)
 
     def test_native_map_tracks_external_font_and_recipe(self):

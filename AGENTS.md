@@ -2,7 +2,7 @@
 
 ## Start from a short brief
 
-When the user supplies a documentary topic and duration, even just “The Berlin Airlift, 12 minutes”, start the full [master prompt](MASTER_PROMPT.md) automatically. Read it and the [documentary skill](.agents/skills/documentary/SKILL.md) before production. Treat the short brief as a request to run all eleven phases with the separate specialist agents below. Use the requested runtime throughout. No skill tag or extra confirmation is needed. Honor explicit limits such as planning only. Do not start production for questions, explicitly requested example reels, repository maintenance or tests. A request for a new documentary demo using the project follows the production queue, however short it is. Assigned specialists perform only their delegated task.
+When the user supplies a documentary topic and duration, start the full [master prompt](MASTER_PROMPT.md) automatically. Read it and the [documentary skill](.agents/skills/documentary/SKILL.md) before production. Treat the short brief as a request to run all eleven phases with the separate specialist agents below. Use the requested runtime throughout. No skill tag or extra confirmation is needed. Honor explicit limits such as planning only. Do not start production for questions, repository maintenance or tests. A request for a new documentary demo using the project follows the production queue, however short it is. Assigned specialists perform only their delegated task.
 
 Work as the coordinating editor. Read the user's brief and the relevant guides. Resume an existing production where appropriate. Keep all media, research, manifests and review history under `projects/<slug>/`. Use environment secrets and never paste credentials into files or tool output. Setup, tests and documentation work require no paid calls or generated pictures.
 
@@ -27,7 +27,7 @@ Prefer Terra 6.1 for coordination. If the host fixes the main model, use the cur
 
 ### Original scenes and strict execution
 
-Give Astra the story, constraints and references. Let Astra select the shot. Never preselect a bundled reel for a new film or build a parallel preview to bypass a pending production task. If production stops, report the last completed assignment and the missing check. Describe a model as confirmed only when the host explicitly confirms it and the current receipt records `model_source=confirmed`.
+Give Astra the story, constraints and references. Let Astra select the shot. Never build a parallel preview to bypass a pending production task. If production stops, report the last completed assignment and the missing check. Describe a model as confirmed only when the host explicitly confirms it and the current receipt records `model_source=confirmed`.
 
 Follow [the exact render settings procedure](docs/specialists.md#lock-render-settings). Astra supplies every assigned `render_specs` object. Terra runs `python -m studio apply-plan PROJECT TASK_HASH`, builds the directed assets, renders and records evidence. Changes require a new Astra plan. Independent reviewers must reject weak visuals even when the worker followed the plan exactly.
 
@@ -35,7 +35,7 @@ Follow [the exact render settings procedure](docs/specialists.md#lock-render-set
 
 Follow [the technique and artwork guide](docs/pyramid.md) on every shot. Astra defines visual_parts, choosing reuse, reference editing, new generation, source or native construction for each part. Each Astra implementation planner confirms the assigned visual_methods. If a new image, reference edit or reuse is needed, submit an art_request for updated direction, dependency forms and independent clearance before execution. Have Terra execute only the sealed instructions. Require independent proof review of every component before assembly and of every finished shot. Return artwork defects to the relevant .art job with an image_edit instruction and preservation constraints.
 
-Use [the cinema guide](docs/cinema.md) for new editorial diagrams, material close-ups and rigid reconstructions. In techniques.json the director marks each animation with renderer cinema or standard, states the reason and gives a specific geometry or layer plan. The director stays on planning and revision. Workers adapt the shared techniques to the subject and render via the project CLI. Keep archival records, source footage and uncertainty legible. Use standard for GLB animation, depth of field, multiple scene lights and existing map or image tracks. Check the 3D contact frame, 2D reading hold, outgoing cut and disclosure before committing to a full encode. A bundled reel is a development example only.
+Use [the cinema guide](docs/cinema.md) for new editorial diagrams, material close-ups and rigid reconstructions. In techniques.json the director marks each animation with renderer cinema or standard, states the reason and gives a specific geometry or layer plan. The director stays on planning and revision. Workers adapt the shared techniques to the subject and render via the project CLI. Keep archival records, source footage and uncertainty legible. Use standard for GLB animation, depth of field, multiple scene lights and existing map or image tracks. Check the 3D contact frame, 2D reading hold, outgoing cut and disclosure before committing to a full encode.
 
 ## Production order
 
@@ -62,4 +62,4 @@ Use `python -m studio status PROJECT`. Changed research, narration or treatments
 
 ## When editing the studio
 
-Keep examples text-only. Run `python -m unittest discover -s tests -v`, `python -m studio check examples/harbour` and `npm test`. Never commit media, credentials, generated imagery or production data.
+Build test inputs in temporary directories. Run `python -m unittest discover -s tests -v`, `python -m studio.specialists --check` and `npm test`. Keep credentials, production data and generated film assets out of Git.

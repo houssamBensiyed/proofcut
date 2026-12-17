@@ -28,17 +28,7 @@ Plan roughly 95–100% scored time. Carry a motif through adjacent beats while i
 
 ## Record each screening
 
-The music form path is in `viewing/music.json` after `picture`. The SFX form path is in `viewing/sfx.json` after `preview`. Edit the file referenced by `form`, inside the production directory. Keep the cut ID and role. Each scene needs a distinct observation. For example, a music entry could read as follows.
-
-```json
-{
-  "watched": true,
-  "at": 18.42,
-  "seen": "The route reaches the harbour but the passenger name is still blank.",
-  "decision": "Carry the unresolved pulse under the question. Ease into the softer piano without a resolving chord.",
-  "cues": ["M01", "M02"]
-}
-```
+The music form path is in `viewing/music.json` after `picture`. The SFX form path is in `viewing/sfx.json` after `preview`. Edit the file referenced by `form`, inside the production directory. Keep the cut ID and role. Each scene needs a distinct observation. Set `watched` only after playback. Under `at` and `seen` record when the relevant event occurs and what is visible. Explain the sound choice under `decision` and list the intersecting IDs in `cues`.
 
 Use master seconds inside the scene. Include every intersecting cue ID in timeline order, including rests and both sides of a crossfade. In the SFX form list overlapping **effect** IDs. If a sound would duplicate the piano or obscure the word, describe that and use an empty array. Each effect in `sfx.json` also points to the active music cue. Watch the complete cut again if the screening changes. Marks remain pending without playback.
 
@@ -103,7 +93,7 @@ The SFX specialist starts here. Watch every scene in `out/Scored.mp4` with narra
 | Effect family | Search terms for OpenGameArt | Place it when |
 | --- | --- | --- |
 | Room and air | quiet interior room tone | A location change needs acoustic continuity |
-| Exterior | distant harbour water light wind | The location is established and documented |
+| Exterior | outdoor ambience light wind | The location is established and documented |
 | Paper | single page turn soft desk | The viewer sees the relevant line uncovered |
 | Mechanical | soft projector start | A projector is actually introduced |
 | Human movement | distant footsteps stone | Distance or arrival matters to the story |
