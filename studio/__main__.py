@@ -53,6 +53,7 @@ def main():
         "dependencies": "Prepare the director's implementation forms for selected scenes",
         "next": "Print ready assignments in dependency order",
         "complete": "Validate a ready assignment and record its outputs",
+        "apply-plan": "Write the exact render files specified by the assigned Astra planner",
         "clarify": "Return a missing decision to the assigned Astra planner",
         "fail": "Report a technical failure and request retry or recovery",
         "return-task": "Reopen a job for a specific final review correction",
@@ -97,8 +98,12 @@ def main():
             p.set_defaults(mode="render")
         if cmd == "complete":
             p.add_argument("task", nargs="+")
-        if cmd in ("fail", "clarify", "return-task"):
+        if cmd in ("fail", "clarify", "return-task", "apply-plan"):
             p.add_argument("task")
+        if cmd == "clarify":
+            p.add_argument(
+                "--dependency", help="Direct input whose assigned render plan needs revision"
+            )
         if cmd in ("fail", "clarify"):
             p.add_argument("reason")
         if cmd == "return-task":
@@ -228,13 +233,17 @@ def main():
             case "next":
                 jobs = workflow.ready(root)
                 print(json.dumps({"ready": jobs, "finished": not jobs}, indent=2))
+            case "apply-plan":
+                from .render_specs import apply
+
+                print(json.dumps(apply(root, args.task)))
             case "complete":
                 for task in args.task:
                     workflow.complete(root, task)
             case "return-task":
                 workflow.return_task(root, args.task, args.request_id)
             case "clarify":
-                workflow.clarify(root, args.task, args.reason)
+                workflow.clarify(root, args.task, args.reason, args.dependency)
             case "fail":
                 workflow.fail(root, args.task, args.reason)
             case "effects":

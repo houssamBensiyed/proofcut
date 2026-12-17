@@ -18,6 +18,7 @@ from studio import (
     motion2d,
     plan,
     recipes,
+    render_specs,
     routing,
     sound,
     spotting,
@@ -36,6 +37,11 @@ class Queue(Project):
     def setUp(self):
         super().setUp()
         workflow.enable(self.root)
+        camera = self.get("shots/V01.camera")
+        for key in camera["keys"]:
+            key.setdefault("focus", 0.46)
+            key["maxblur"] = 0.006
+        self.put("shots/V01.camera", camera)
 
     def task(self, name):
         tasks = {t.get("name", t["role"]): t for t in workflow.ready(self.root)}
@@ -49,6 +55,12 @@ class Queue(Project):
                 if "task" not in task:
                     continue
                 job = self.get(task["folder"] + "/job")
+                if job["kind"] == "implementation_plan" and any(
+                    path.startswith("shots/") and not (self.root / path).is_file()
+                    for path in job["form"].get("render_specs", {})
+                ):
+                    # Leave unrelated work without a pre-authored fixture pending.
+                    continue
                 if job["kind"] in {"implementation_plan", "contribution"} or key.endswith(
                     (".inspect", ".integrated", ".continuity", ".selection-review")
                 ):
@@ -74,6 +86,15 @@ class Queue(Project):
                     constraints="Fixture units in px",
                     proof="Proof at frame 0",
                 )
+                if "render_specs" in job["form"] and "art_request" not in fields:
+                    answer["render_specs"] = {
+                        path: (
+                            {"fixture": "implementation"}
+                            if path.startswith("out/components/")
+                            else self.get(path[:-5])
+                        )
+                        for path in job["form"]["render_specs"]
+                    }
                 if "visual_methods" in job["form"]:
                     answer["visual_methods"] = job["inputs"]["visual_methods"]
                 for key in ["decisions", "tests"]:
@@ -378,6 +399,76 @@ class Queue(Project):
         )
         self.post.assert_not_called()
 
+    def test_render_specs_block_worker_changes_and_reel_substitution(self):
+        self.setup_plan()
+        planner = self.task("V01.set.plan")
+        path = "shots/V01.scene.json"
+        original = self.get(path[:-5])
+        bad = {"model": "cassini", "design": "cassini3", "environment": "saturn"}
+        with self.assertRaisesRegex(ValueError, "Bundled reels"):
+            self.submit(planner, render_specs={path: bad})
+        with self.assertRaisesRegex(ValueError, "complete object"):
+            self.submit(planner, render_specs={path: {}})
+        with self.assertRaisesRegex(ValueError, "assigned render_specs"):
+            self.submit(planner, render_specs={path: original, "other.json": original})
+        self.submit(planner)
+        worker = self.task("V01.set")
+        job = self.get(worker["folder"] + "/job")
+        self.assertIn("3D/reference scale and silhouette", job["form"]["evidence"])
+        self.assertEqual(job["inputs"]["implementation_plan"]["render_specs"][path], original)
+        altered = self.get(path[:-5])
+        altered["objects"].pop()
+        with mock.patch("studio.workflow.playable"):
+            for variant in (altered, dict(original, model="cassini")):
+                self.put(path[:-5], variant)
+                with self.assertRaisesRegex(ValueError, "differs from Astra"):
+                    self.submit(worker)
+            import sys
+
+            result = subprocess.run(
+                [sys.executable, "-m", "studio", "apply-plan", str(self.root), worker["task"]],
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            self.assertIn(path, result.stdout)
+            self.assertEqual(self.get(path[:-5]), original)
+            self.submit(worker)
+            with self.assertRaisesRegex(ValueError, "stale"):
+                render_specs.apply(self.root, worker["task"])
+        review = self.task("V01.set.inspect")
+        self.assertIn(
+            "3D/reference scale and silhouette",
+            self.get(review["folder"] + "/job")["form"]["checks"],
+        )
+
+    def test_locked_camera_lights_and_cinema_focus_limits(self):
+        self.setup_plan()
+        self.finish("V01.set")
+        self.finish("V01.set.inspect")
+        camera = self.task("V01.camera.plan")
+        spec = self.get("shots/V01.camera")
+        with self.assertRaisesRegex(ValueError, "sharp optics"):
+            render_specs.check_camera(spec, cinema=True)
+        del spec["keys"][0]["focus"]
+        with self.assertRaisesRegex(ValueError, "focus, aperture"):
+            self.submit(camera, render_specs={"shots/V01.camera.json": spec})
+        self.submit(camera)
+        self.finish("V01.light.plan")
+        with mock.patch("studio.workflow.playable"):
+            for task, path, field in [
+                ("V01.camera", "shots/V01.camera", "keys"),
+                ("V01.light", "shots/V01.lights", "lights"),
+            ]:
+                worker = self.task(task)
+                spec = self.get(path)
+                spec[field][0]["focus" if field == "keys" else "intensity"] = 3.75
+                self.put(path, spec)
+                with self.assertRaisesRegex(ValueError, "differs from Astra"):
+                    self.submit(worker)
+                render_specs.apply(self.root, worker["task"])
+                self.submit(worker)
+
     def test_only_directed_worker_and_independent_reviewer_can_advance(self):
         self.setup_plan()
         task = self.task("V01.set.plan")
@@ -398,7 +489,8 @@ class Queue(Project):
         self.assertIn("hull", self.get(revised["folder"] + "/job")["corrections"][0]["question"])
         self.submit(revised)
         worker = self.task("V01.set")
-        self.put("shots/V01.scene", {"units": "meters"})
+        self.assertIn("apply-plan", (self.root / worker["instructions"]).read_text())
+        self.assertEqual(render_specs.apply(self.root, worker["task"]), ["shots/V01.scene.json"])
         with self.assertRaisesRegex(ValueError, "exact Astra plan"):
             self.submit(worker, plan_receipt="unapproved")
         self.submit(worker)
@@ -452,6 +544,13 @@ class Queue(Project):
             with mock.patch("studio.workflow.playable"):
                 with self.assertRaisesRegex(ValueError, "tag"):
                     self.finish("V03.render")
+                task = self.task("V03.render")["task"]
+                with self.assertRaisesRegex(ValueError, "direct dependency"):
+                    workflow.clarify(self.root, task, "Missing tag binding", "V01.set")
+                workflow.clarify(self.root, task, "Missing tag binding", "V03.frame")
+                with self.assertRaisesRegex(ValueError, "stale"):
+                    render_specs.apply(self.root, task)
+                self.assertEqual(self.task("V03.frame.plan")["model"], "gpt-6.3-astra")
                 self.put("shots/V03.frame", {"layers": [{"art": "bag"}, {"art": "tag"}]})
                 self.finish("V03.frame")
                 self.motion_receipt("V03")
@@ -700,11 +799,17 @@ class Queue(Project):
         )
         self.replan(scenes)
         token = recipes.token(scene, ("04", "Animated maps"))
+        self.put("shots/" + token + ".motion", diagram())
         task = self.task("V03." + token)
         job = self.get(task["folder"] + "/job")
         self.assertIn("animation", job["inputs"]["build"])
         self.assertNotIn("cinematography", job["inputs"]["build"])
-        self.put("shots/" + token + ".motion", diagram())
+        altered = diagram()
+        altered["layers"][0]["length"] += 10
+        self.put("shots/" + token + ".motion", altered)
+        with self.assertRaisesRegex(ValueError, "differs from Astra"):
+            engine.production(self.root, token, "check")
+        render_specs.apply(self.root, task["task"])
         engine.production(self.root, token, "check")
         with self.assertRaisesRegex(ValueError, "ready"):
             engine.production(self.root, "Lmissing", "check")
@@ -813,8 +918,8 @@ class Queue(Project):
         copied = {k: f"Fixture tests {k}" for k in keys}
         with self.assertRaisesRegex(ValueError, "separate observable test"):
             self.submit(planner, decisions=copied)
-        self.submit(planner)
         self.put("style", {"ink": "black"})
+        self.submit(planner)
         worker = self.task("style")
         with self.assertRaisesRegex(ValueError, "actual evidence"):
             self.submit(worker, evidence=copied)
@@ -991,6 +1096,10 @@ class Queue(Project):
         Image.new("RGB", (320, 180), "white").save(plate)
         self.native_frame("V02", plate="background.png")
         worker = self.task("V02.render")
+        self.put("shots/V02.motion", {"tracks": {}})
+        with self.assertRaisesRegex(ValueError, "differs from Astra"):
+            motion2d.render(self.root, "V02")
+        render_specs.apply(self.root, worker["task"])
         clip = self.root / "shots/V02.mp4"
         clip.write_bytes(b"prior render")
         with mock.patch("studio.workflow.playable"), self.assertRaisesRegex(ValueError, "stale 2D"):
@@ -1001,6 +1110,8 @@ class Queue(Project):
         self.finish("V02.review")
         self.assertFalse(routing.dispatch(self.root, ["V02"]))
         Image.new("RGB", (320, 180), "red").save(plate)
+        self.assertEqual(self.task("V02.frame.plan")["model"], "gpt-6.3-astra")
+        self.finish("V02.frame")
         pending = self.task("V02.render")
         self.assertNotEqual(worker["task"], pending["task"])
         self.assertEqual(self.get(pending["folder"] + "/answer")["plan_receipt"], "")
@@ -1113,8 +1224,9 @@ class Queue(Project):
             set(routing.dispatch(self.root, ["V01"])),
             {"lighting_3d_planner", "t02_rack_focus_planner"},
         )
-        self.put("shots/V01.camera", {"lens": 40})
-        self.put("shots/V01.lights", {"key": 5})
+        camera = self.get("shots/V01.camera")
+        camera["keys"][0]["fov"] = 40
+        self.put("shots/V01.camera", camera)
         self.finish("V01.camera")
         self.finish("V01.light")
         clip = self.root / "shots/V01.mp4"
@@ -1136,9 +1248,17 @@ class Queue(Project):
                 fix="Change field of view at frame 70",
                 retest="Ticket holds center",
             )
-            self.assertEqual(set(routing.dispatch(self.root, ["V01"])), {"t02_rack_focus_worker"})
-            self.put("shots/V01.camera", {"lens": 45})
-            self.finish("V01.camera")
+            self.assertEqual(set(routing.dispatch(self.root, ["V01"])), {"t02_rack_focus_planner"})
+            repair = self.task("V01.camera.plan")
+            corrections = self.get(repair["folder"] + "/job")["corrections"]
+            self.assertIn("frame 70", corrections[-1]["fix"])
+            camera["keys"][0]["fov"] = 45
+            self.submit(repair, render_specs={"shots/V01.camera.json": camera})
+            worker = self.task("V01.camera")
+            with self.assertRaisesRegex(ValueError, "differs from Astra"):
+                self.submit(worker)
+            render_specs.apply(self.root, worker["task"])
+            self.submit(worker)
             with self.assertRaisesRegex(ValueError, "stale Three"):
                 self.finish("V01.render")
             self.render_receipt()
@@ -1151,7 +1271,7 @@ class Queue(Project):
             self.finish("V01.review")
             self.assertFalse(routing.dispatch(self.root, ["V01"]))
             glb.write_bytes(b"replaced desk")
-            self.assertEqual(self.task("V01.render")["model"], "gpt-6.1-terra")
+            self.assertEqual(self.task("V01.set.plan")["model"], "gpt-6.3-astra")
             glb.write_bytes(b"desk")
             self.assertFalse(routing.dispatch(self.root, ["V01"]))
             clip.write_bytes(b"unreviewed")
@@ -1181,8 +1301,7 @@ class Queue(Project):
     def test_full_scored_and_effects_review(self):
         self.setup_plan()
         self.finish("style")
-        for suffix, task in [("scene", "set"), ("camera", "camera"), ("lights", "light")]:
-            self.put("shots/V01." + suffix, {"fixture": True})
+        for task in ("set", "camera", "light"):
             self.finish("V01." + task)
         for sid in ("V02", "V03"):
             self.native_frame(sid)

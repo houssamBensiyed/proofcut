@@ -97,6 +97,22 @@ class Coverage(Project):
                 self.assertEqual(
                     worker["inputs"]["implementation_plan"], run.answers[planner["name"]]
                 )
+                settings = {
+                    path
+                    for path in worker["outputs"]
+                    if path.endswith(
+                        (
+                            ".scene.json",
+                            ".lights.json",
+                            ".camera.json",
+                            ".frame.json",
+                            ".motion.json",
+                        )
+                    )
+                    or path.startswith("out/components/")
+                }
+                self.assertEqual(set(planner["form"].get("render_specs", {})), settings)
+                self.assertNotIn("render_specs", reviewer["inputs"]["compare_against"]["plan"])
                 leaves = planner["form"]["decisions"].keys()
                 self.assertEqual(leaves, planner["form"]["tests"].keys())
                 self.assertEqual(leaves, worker["form"]["evidence"].keys())

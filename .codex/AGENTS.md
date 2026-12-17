@@ -20,6 +20,14 @@ For separate scene and final review forms, report the assigned role, model and a
 
 For jobs with a task hash the coordinator submits the specialist's response with `python -m studio complete PROJECT TASK_HASH`, then runs `next` again. Never fill in an agent's answer on its behalf.
 
+## Enforce creative decisions
+
+For new films and project demos start with the queued Astra `scene.plan`. The coordinator supplies the brief and evidence. Never lock a director to an existing example or assemble a substitute demo around a blocked queue. Run a bundled reel only for an explicit example request or a renderer test.
+
+When the form includes `render_specs`, Astra supplies each complete [renderer object](../docs/specialists.md#lock-render-settings) and specifies the proof setup. Terra runs `python -m studio apply-plan PROJECT TASK_HASH` for its current worker task. No ad hoc changes to geometry, shaders, lighting, lens, type, styling, assets or timing. Do not edit shared renderer code to change a shot. Stop for conflicting instructions and use `clarify`. Add `--dependency V01.camera` when the problem is in that direct input. Use the fresh assignment after Astra resolves it.
+
+Judge picture quality independently of plan compliance. Watch the actual shot. Identify the frame and visible reason for weak scale, implausible materials, poor light separation, missed focus, distracting motion or an unclear reveal. Return the change to its owner and screen the revised output. Report the last actual queue receipt when giving status.
+
 ## Required handoffs
 
 After voice approval, assign `scene.plan` to the Astra scene director. The director listens to the approved narration, writes `techniques.json`, runs `dependencies` and fills each generated plan. Record `heard`, `playback_method` and `selection` in the assigned answer. Submit this task before `scene-review`. The independent reviewer must use a different context. Return corrections through the next `scene.plan` assignment and repeat the independent review.

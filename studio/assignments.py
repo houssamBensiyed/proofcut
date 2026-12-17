@@ -81,6 +81,34 @@ def handoff(folder, job):
             base = data.get("execution_role") if phase == "worker" else f"{dept}_{phase}"
             if base:
                 lines.extend(["## Department constraints", "", instructions(base), ""])
+    if "render_specs" in job.get("form", {}):
+        lines.append(
+            "Astra owns render_specs. Supply the full renderer JSON object for every named path. "
+            "Use the current shot and its references. Exclude bundled reel staging. "
+            "Specify the proof setup and observable rejection criteria. "
+            "Never ask Terra to fill missing values. See docs/specialists.md."
+        )
+    if job["kind"] == "implementation_plan" and any(
+        key.startswith("3D/") for key in job["form"].get("tests", {})
+    ):
+        lines.append(
+            "For this 3D proof specify the camera, lens and lighting or refer to the approved rigs. "
+            "Specify observable failure conditions at the closest view and the narrative reveal."
+        )
+    if data.get("implementation_plan", {}).get("render_specs"):
+        lines.append(
+            f"Run python -m studio apply-plan PROJECT {folder.name} to write the issued JSON. "
+            "Do not edit those files or change the renderer or its sources. Execute the proof "
+            "and record evidence. For a missing or conflicting choice, use clarify and stop."
+        )
+    if job["kind"] == "review" and any(
+        key.startswith("3D/") for key in job["form"].get("checks", {})
+    ):
+        lines.append(
+            "Judge the image against the story and the director's references, even if the recipe "
+            "matches exactly. Identify weak silhouettes, plastic surfaces, missing contact shadows "
+            "or unmotivated camera moves at specific frames. Return an inadequate plan for revision."
+        )
     lines.extend(
         [
             "## Current assignment",

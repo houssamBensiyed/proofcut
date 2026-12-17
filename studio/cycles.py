@@ -2,7 +2,7 @@
 and each has a separate decision, execution trace and observable playback test.
 """
 
-from . import direction, specialists
+from . import direction, render_specs, specialists
 from .plan import digest, local, read, require
 
 # A department owns a concrete output even if the shot has no modifier of that kind.
@@ -43,6 +43,7 @@ def leaves(data):
 
 def brief(run, name, role, needs, inputs, outputs, checks):
     methods = inputs.get("visual_methods")
+    specs = render_specs.form(outputs)
     run.task(
         name,
         role,
@@ -54,6 +55,7 @@ def brief(run, name, role, needs, inputs, outputs, checks):
             "sequence": "",
             "constraints": "",
             "proof": "",
+            **({"render_specs": specs} if specs else {}),
             "decisions": checks,
             "tests": checks,
             **({"visual_methods": dict.fromkeys(methods, "")} if methods else {}),
@@ -102,6 +104,8 @@ def validate_answer(root, job, answer):
         )
     if job["kind"] == "implementation_plan":
         direction.details(answer, job["name"], "sequence", "constraints", "proof")
+        if "render_specs" in job["form"] or "render_specs" in answer:
+            render_specs.validate(job, answer.get("render_specs"))
         for field in ("decisions", "tests"):
             check_map(field)
         require(
@@ -118,6 +122,7 @@ def validate_answer(root, job, answer):
             answer.get("plan_receipt") == job["upstream"][data["planner"]],
             "Acknowledge the exact Astra plan receipt",
         )
+        render_specs.verify(root, job)
         for filename in data.get("proof_files", []):
             path = local(root, filename)
             if filename.endswith(".png"):
@@ -242,6 +247,7 @@ def unit(run, name, worker, action, needs, data, outputs, kind, dept, items, aud
         media = ["out/proofs/" + name + suffix]
         outputs.extend(media)
     checks = leaves(data)
+    checks.update(render_specs.quality_checks(data, outputs))
     if "shot" in data:
         parts = data.get("parts", []) if scene is None else scene.get("visual_parts", [])
         methods = data.get("visual_methods") or {part["id"]: part["method"] for part in parts}
@@ -291,7 +297,9 @@ def unit(run, name, worker, action, needs, data, outputs, kind, dept, items, aud
     reference = {
         "department": dept,
         "tests": approved["tests"],
-        "plan": approved,
+        # Reviewers judge the rendered result against the decisions and tests.
+        # Do not send the full implementation data back through every screening.
+        "plan": {k: v for k, v in approved.items() if k != "render_specs"},
         "execution_receipt": run.ids[name],
         "outputs": run.products[name],
         "techniques": work,

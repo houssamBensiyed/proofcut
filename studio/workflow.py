@@ -9,6 +9,7 @@ from . import (
     direction,
     plan,
     recipes,
+    render_specs,
     spotting,
 )
 from .plan import digest, local, read, require, save
@@ -160,6 +161,10 @@ class Run:
             "form": form or {},
             "corrections": edits(self.root, name),
         }
+        if kind == "implementation_plan" and "render_specs" in form:
+            # A correction addressed to the operator may require new creative values.
+            # Reissue the owning Astra plan before releasing any revised implementation.
+            job["corrections"].extend(edits(self.root, name.removesuffix(".plan")))
         # An edited output needs a clean answer. Never reissue the old completed
         # form or let the previous task hash sign off different bytes.
         while True:
@@ -1141,8 +1146,8 @@ def require_work(root, name, through):
     )
 
 
-def clarify(root, task, question):
-    job, _, _ = pending(root, task)
+def clarify(root, task, question, dependency=None):
+    job, _, run = pending(root, task)
     require(
         assignments.expected(job["role"]) == assignments.TERRA,
         "Only Terra workers can request clarification",
@@ -1151,6 +1156,14 @@ def clarify(root, task, question):
     name = job["name"]
     target = job["inputs"].get("planner")
     require(target in job["upstream"], "Missing Astra owner")
+    if dependency:
+        # A later worker may discover a problem in a previously reviewed input.
+        # Keep the repair on that input's original Astra branch.
+        target = dependency + ".plan"
+        require(
+            dependency in job["upstream"] and run.answers.get(target, {}).get("render_specs"),
+            "Choose a direct dependency with an Astra render plan",
+        )
     change(root, target, {"request": task, "question": question, "worker": name})
 
 
@@ -1158,10 +1171,9 @@ def render_ready(root, sid):
     if enabled(root):
         run = Run(root)
         run.run("visuals")
-        require(
-            any(job.get("name") == sid + ".render" for job in run.ready),
-            f"{sid} rendering must wait for its dependencies. Run next PROJECT.",
-        )
+        job = next((j for j in run.ready if j.get("name") == sid + ".render"), None)
+        require(job, f"{sid} rendering must wait for its dependencies. Run next PROJECT.")
+        render_specs.verify(root, job)
 
 
 def pending(root, task):
@@ -1543,6 +1555,16 @@ def complete(root, task):
     category = job["kind"]
     name = job["name"]
     outputs = list(job["outputs"])
+    if category == "implementation_plan":
+        # Existing references cannot be swapped by the worker. Assets commissioned
+        # in this plan are captured on implementation, before the first inspection.
+        outputs.extend(
+            path
+            for path in render_specs.assets(answer.get("render_specs", {}))
+            if local(root, path).is_file()
+        )
+    elif render_specs.assigned(job):
+        outputs.extend(render_specs.assets(render_specs.assigned(job)))
     if category == "scene_plan":
         from . import dialogue
 

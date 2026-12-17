@@ -32,6 +32,28 @@ For a live run, use a Codex host with the requested models and a shared checkout
 3. The specialist writes its assigned files and fills the existing form. Keep an empty `checks` object empty. Record item observations under `items`. The coordinator runs `complete` with the current task hash, then repeats `next`. A command without a task hash uses its own form and command.
 4. For a first technical failure, record `fail` and use the retry request. The worker reads `failures.json` without repeating successful paid work. The next failure goes to Astra for a recovery plan.
 
+## Lock render settings
+
+Astra fills `answer.json.render_specs` for exactly the paths in the planning form. Each value is the complete JSON object consumed by the worker. Use the [standard renderer](motion.md) or [cinema renderer](cinema.md) as chosen by scene direction. This applies to style, frame, motion, set, light, camera and technique component files, including animation inserts. Media, renderer receipts and proof files are generated separately.
+
+- **Set.** Supply the named objects and materials, a registered model or a project GLB. Identify source dimensions, silhouette landmarks and the closest material detail. Give a new model an exact construction plan. Existing GLBs, plates and named images are checked by content as well as path.
+- **Camera.** Give frame, position, look target and vertical field of view on each key. Start at frame zero. On standard shots explicitly set `focus`, `aperture` and `maxblur` on every key. Use zero aperture and zero blur for deep focus. Cinema uses sharp optics and supports local cuts. Choose standard for focus pulls.
+- **Lights.** Specify exposure and the light rig. Standard needs each source's type, position, color and intensity. Cinema needs direction, span, key color and fill. Check contact shadows and edge separation on the moving subject.
+- **Proof.** State the framing, lighting, exact time and expected visible result, including how to inspect a set before the final camera and lights exist. Keep temporary proof setups outside the final shot files. A preset with baked timeline or lighting such as the Saturn study cannot stand in for these choices.
+- **2D.** Give exact layer order, type, anchors, timing and motion data for the selected renderer. For a generated or edited asset, retain the directed image binding. Never replace a missing asset with a drawing.
+
+Terra receives the confirmed objects under `job.inputs.implementation_plan.render_specs`. From the checkout run the following with the **worker's** current hash.
+
+```sh
+python -m studio apply-plan "$P" "$TASK_HASH"
+```
+
+The command writes only the listed JSON files. It does not create the media, complete the job or approve anything. Build the directed assets and proofs, run the assigned renderer, and record evidence. The queue checks the submitted data against Astra’s objects. A correct receipt alone cannot authorize a changed value. File order and whitespace are immaterial, while added fields, substitutions and omissions fail.
+
+For a conflict, use `clarify` before continuing. When a renderer discovers an error in a direct input, identify that input explicitly. For example, `python -m studio clarify "$P" "$TASK_HASH" "The lens track crosses the subject on frame 64" --dependency V01.camera` reopens the camera plan. The worker cannot redirect an unrelated assignment. A review correction to an assigned recipe reopens its Astra planner automatically, even if the reviewer named the worker. Run `next` again.
+
+Independent Astra reviewers compare the actual rendered frames in motion with the narrative intent and references. Reject a poor design even if its settings match. A matched recipe cannot establish taste, asset fidelity or playback. Record specific observations and timecoded corrections. Check the new proof and the resulting shot before release.
+
 ## From a plan to an approved component
 
 For a camera with a rack focus, the queue issues the following sequence after the set proof passes.

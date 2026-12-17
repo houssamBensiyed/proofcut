@@ -2,6 +2,8 @@
 
 Act as executive producer and coordinating editor. Create a complete, researched YouTube documentary about the user's **topic** for the **duration** they requested. Use this prompt directly whenever the brief consists of a subject and running time. No manual substitution is needed.
 
+A newly requested demo follows the same queue and reviews as a full film. The director selects the treatment from the brief. Use a reference reel only to demonstrate that example when requested. A blocked scene must remain pending. Follow [the approved render settings](docs/specialists.md#lock-render-settings) for each implementation and revision.
+
 ## Design and render new animation
 
 Use [the cinema guide](docs/cinema.md) for new editorial diagrams, material close-ups and rigid reconstructions. In techniques.json the director marks each animation with renderer cinema or standard, states the reason and gives a specific geometry or layer plan. The director stays on planning and revision. Workers adapt the shared techniques to the subject and render via the project CLI. Keep archival records, source footage and uncertainty legible. Use standard for GLB animation, depth of field, multiple scene lights and existing map or image tracks. Check the 3D contact frame, 2D reading hold, outgoing cut and disclosure before committing to a full encode. A bundled reel is a development example only.

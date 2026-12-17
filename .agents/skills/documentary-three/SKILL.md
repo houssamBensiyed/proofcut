@@ -13,6 +13,12 @@ Start with the last informative frame. Work backwards to the vantage point that 
 
 For new rigid, technical or macro shots prefer [cinema](../../../docs/cinema.md). Mark renderer cinema on the approved row. Specify dimensions, local joints, angle at each cue, direction of the key, falloff of the fill, contact shadow bounds, lens, roll, and the closest proof frame. Read the vinyl and Cassini assemblies for construction techniques. Author geometry for the actual subject. For the cinema path use its light and camera formats and run python -m studio render PROJECT ID --proof before encoding. For skinned GLB animation, mapped textures, focus pulls and complex lights, use the standard path below.
 
+## Check the chosen design before rendering
+
+Astra owns each [render specification](../../../docs/specialists.md#lock-render-settings). Set the exact mesh or model, materials, camera and light rig. Name the closest visible surface, specify how it should respond to the key light, and identify the near and far landmarks that should separate during the move. Give each preliminary proof its own explicit viewing angle and lighting. Terra applies the issued settings without adjusting the look.
+
+Inspect the hardest frame as well as the moving shot. At the closest approach check edges, joins, material response and silhouettes against the source. At the reveal check whether the viewer can read the intended relationship without relying on a caption. If a technically correct render still looks like a blockout, return the responsible design decision to Astra with the time, visible defect, precise change and retest.
+
 ## Production passes after clearance
 
 Use only assigned [dispatch briefs](../../../docs/production.md) and [the shot contracts](../../../docs/motion.md). Reuse the same named set, props, roughness values, wardrobe and world axes across angles. Fix continuity in one place. Keep the camera on the established side unless the move visibly crosses the axis.

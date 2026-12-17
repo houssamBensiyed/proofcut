@@ -228,15 +228,17 @@ def production(root, sid, mode="render"):
         if scene is None:
             run = Run(root)
             run.run("visuals")
-            scene = next(
-                (
-                    j["inputs"].get("virtual")
-                    for j in run.ready
-                    if j["kind"] == "insert" and j["inputs"]["layer"] == sid
-                ),
+            from ..render_specs import verify
+
+            job = next(
+                (j for j in run.ready if j["kind"] == "insert" and j["inputs"]["layer"] == sid),
                 None,
             )
-            require(scene, "Choose a ready animated component or scene")
+            require(
+                job and job["inputs"].get("virtual"), "Choose a ready animated component or scene"
+            )
+            verify(root, job)
+            scene = job["inputs"]["virtual"]
         else:
             render_ready(root, sid)
     return render(root, scene, mode)

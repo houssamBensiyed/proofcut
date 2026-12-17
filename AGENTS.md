@@ -2,7 +2,7 @@
 
 ## Start from a short brief
 
-When the user supplies a documentary topic and duration, even just “The Berlin Airlift, 12 minutes”, start the full [master prompt](MASTER_PROMPT.md) automatically. Read it and the [documentary skill](.agents/skills/documentary/SKILL.md) before production. Treat the short brief as a request to run all eleven phases with the separate specialist agents below. Use the requested runtime throughout. No skill tag or extra confirmation is needed. Honor explicit limits such as planning only. Do not start production for questions, examples, repository maintenance or tests. Assigned specialists perform only their delegated task.
+When the user supplies a documentary topic and duration, even just “The Berlin Airlift, 12 minutes”, start the full [master prompt](MASTER_PROMPT.md) automatically. Read it and the [documentary skill](.agents/skills/documentary/SKILL.md) before production. Treat the short brief as a request to run all eleven phases with the separate specialist agents below. Use the requested runtime throughout. No skill tag or extra confirmation is needed. Honor explicit limits such as planning only. Do not start production for questions, explicitly requested example reels, repository maintenance or tests. A request for a new documentary demo using the project follows the production queue, however short it is. Assigned specialists perform only their delegated task.
 
 Work as the coordinating editor. Read the user's brief and the relevant guides. Resume an existing production where appropriate. Keep all media, research, manifests and review history under `projects/<slug>/`. Use environment secrets and never paste credentials into files or tool output. Setup, tests and documentation work require no paid calls or generated pictures.
 
@@ -24,6 +24,12 @@ Select Terra 6.1 as the coordinator and follow the [Python production queue](doc
 - Terra 6.1 executes exact briefs, gathers directed sources, renders, runs checks and packages the result. It has no authority to make creative changes or approve work. Route missing instructions back to Astra. Only use OpenGameArt.org for music and effects.
 - Use `python -m studio next PROJECT` to determine what is ready. Assign only those jobs. Batch related IDs per role, send only the relevant paths and reuse cached artifacts. On technical failures use the fail command. Never let the coordinator fill a review form.
 - Use [2D motion design](.agents/skills/documentary-motion/SKILL.md) for explanatory graphics and [Three.js reconstruction](.agents/skills/documentary-three/SKILL.md) for spatial scenes. Load each relevant guide once per batch.
+
+### Original scenes and strict execution
+
+Give Astra the story, constraints and references. Let Astra select the shot. Never preselect a bundled reel for a new film or build a parallel preview to bypass a pending production task. If production stops, report the last completed assignment and the missing check. Describe a role as verified only when its dispatch and current task receipt support that claim.
+
+Follow [the exact render settings procedure](docs/specialists.md#lock-render-settings). Astra supplies every assigned `render_specs` object. Terra runs `python -m studio apply-plan PROJECT TASK_HASH`, builds the directed assets, renders and records evidence. Changes require a new Astra plan. Independent reviewers must reject weak visuals even when the worker followed the plan exactly.
 
 ### Design and render new animation
 
