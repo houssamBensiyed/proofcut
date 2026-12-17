@@ -28,9 +28,17 @@ Astra decides the method for every component in `visual_parts`. Use the image mo
 
 An Astra implementation planner can return an `art_request` for a needed image before execution. Reopen direction, refresh the dependency forms and obtain independent clearance before production resumes. Terra must apply the approved prompt, canvas, reference and placement exactly. Never replace a directed image with a drawing or change the prompt. Inspect the actual PNGs and their use in the rendered shot. For a correction to existing artwork request a targeted `image_edit` with the exact reference and details to preserve.
 
+## Render and resume
+
+For a 3D render, use the approved set, light rig and camera together. For 2D, use the approved style and frame. When a story beat or transition modifies the shot, its specialist supplies a separate component and proof. Wait for its independent inspection before integration.
+
+On each animation render task submit the renderer's own movie and `shots/ID.render.json`. Standard 2D uses `python -m studio.motion2d PROJECT ID`, cinema uses `python -m studio render PROJECT ID` and standard 3D uses `npm run render:3d -- PROJECT ID`. Never write receipts by hand. If a font, plate, image, GLB, recipe or renderer changes, use the current assignment from `next`. Require independent review of the updated output before continuing. For a layered 2D background that needs cropping, Astra specifies the exact `plate_crop` in source pixels. Terra applies that crop. Keep route plates stationary and move only the directed cutout.
+
 ## Sound and delivery
 
 Use Gemini Charon for narration. Astra listens to the takes. After picture approval, Astra directs music and selects auditioned OpenGameArt.org tracks. Terra gathers the directed options and implements the approved choices. Require independent selection review and Astra playback of the scored picture. Repeat for SFX against the approved score using OpenGameArt.org. Play the effects cut with narration, music and effects together. Require actual synchronized playback for each audiovisual review. Return placement, gain and timing problems to the responsible worker and screen the revised cut again. Plan, execute and independently review the exported masters before verification.
+
+Run each audition on the current picture and draft. Preserve its file, source offset, cue window, trim and music energy at selection. Revising a different cue leaves the original rejection open. Send timing or gain adjustments back through the scored or effects screening with the corrected cue rows. Require a new synchronized screening of the resulting mix.
 
 ## Maintaining the profiles
 

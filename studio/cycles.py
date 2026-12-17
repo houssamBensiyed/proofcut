@@ -155,6 +155,7 @@ def build(
     outputs,
     kind="work",
     department=None,
+    integrate=False,
     items=None,
     audio=False,
     final=False,
@@ -166,8 +167,8 @@ def build(
         return
     dept = department or DEPARTMENT[worker]
     work = inputs.get("recipes", [])
-    # The last assembly, picture and sound commands are mechanical integration.
-    split = 0 if department in ("picture", "music", "sfx") else 1
+    # A modifier can supply a reviewed contribution without owning the movie.
+    split = 0 if integrate or department in ("picture", "music", "sfx") else 1
     owner, extras = work[:split], work[split:]
     needs = list(needs)
     components = {}

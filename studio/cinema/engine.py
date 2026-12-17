@@ -314,8 +314,9 @@ def reel(root, mode="render", only=None, music=None):
 
 
 def verify_motion(root, scene, shot):
-    """Keep legacy clips valid while detecting changed or removed cinema recipes."""
+    """Check both animation paths while retaining unqueued legacy footage."""
     from ..three import fresh
+    from ..workflow import enabled
 
     sid = scene["id"]
     name = f"shots/{sid}"
@@ -335,4 +336,14 @@ def verify_motion(root, scene, shot):
             and shot["offset"] == 0
             and fresh(root, sid, signature(root, scene)),
             f"Missing or stale 2D render for {sid}. Run python -m studio render PROJECT {sid}",
+        )
+    elif enabled(root) or optional(".render").get("renderer") == "standard":
+        from ..motion2d import standard_signature
+
+        require(
+            shot["file"] == name + ".mp4"
+            and shot["offset"] == 0
+            and optional(".render").get("renderer") == "standard"
+            and fresh(root, sid, standard_signature(root, scene)),
+            f"Missing or stale 2D render for {sid}. Run python -m studio.motion2d PROJECT {sid}",
         )

@@ -25,7 +25,7 @@ For a camera with a rack focus, the queue issues the following sequence after th
 | `V01.camera.inspect` | `t02_rack_focus_reviewer` on Astra | Watch the proof. Compare sightlines, focal transfer, timing and holds to every test |
 | `V01.camera.integrated` | Same reviewer role | Watch the final rendered shot. Check the focus and framing against actual lighting and surfaces |
 
-The light rig can proceed independently after set approval. A camera-only rejection preserves the approved lighting. An unrelated technique never needs a planner, worker or reviewer in this shot.
+The light rig can proceed independently after set approval. The 3D render planner receives the approved set, camera and lighting together. For a 2D render the planner receives the style and frame together. Each story or transition modifier supplies a separate implementation file and proof. After inspection the animation team integrates the approved components. The modifier reviewer checks the result in the movie. A camera-only rejection preserves the approved lighting. An unrelated technique never needs a planner, worker or reviewer in this shot.
 
 **Planning.** Start from the director's independently cleared brief. Fill `sequence`, `constraints`, `proof`, and every generated entry in `decisions` and `tests`. Use the exact units, timing, references, placement, inputs and parameter values. Define what is visible or audible at the test time. Include an isolated preview setup if a final camera or light rig is not ready. A planner cannot silently change the sealed treatment. Return such a conflict to scene direction.
 

@@ -119,21 +119,40 @@ def check_text_motion(name, size, origin, pivot, keys, count):
                 )
 
 
+def background_plate(root, frame):
+    """Apply only an explicitly directed crop, in source pixels."""
+    with Image.open(local(root, frame["plate"])) as image:
+        if "plate_crop" in frame:
+            box = frame["plate_crop"]
+            require(
+                isinstance(box, list)
+                and len(box) == 4
+                and all(type(v) is int for v in box)
+                and 0 <= box[0] < box[2] <= image.width
+                and 0 <= box[1] < box[3] <= image.height,
+                "Specify an in-bounds plate_crop [left, top, right, bottom]",
+            )
+            image = image.crop(box)
+        require(
+            image.width * 9 == image.height * 16, "Use a 16:9 background or directed plate_crop"
+        )
+        return image.convert("RGBA").resize(SIZE, Image.Resampling.LANCZOS)
+
+
 def render_layers(root, sid, frame, recipe, count):
     style = read(root, "style")
     layout = frame["layers"]
     tracks = recipe["tracks"]
     verify_tracks(layout, tracks, count)
-    index = layer_index(root, sid)
+    index = layer_index(root, sid) if any("art" in r for r in layout) else {}
     layers = [(r["id"], *prepare_layer(root, r, style, index)) for r in layout]
     for layer, (name, source, origin, pivot) in zip(layout, layers):
         if "text" in layer:
             check_text_motion(name, source.size, origin, pivot, tracks.get(name), count)
     if "plate" in frame:
-        with Image.open(local(root, frame["plate"])) as image:
-            require(image.width * 9 == image.height * 16, "Use a 16:9 background")
-            base = image.convert("RGBA").resize(SIZE, Image.Resampling.LANCZOS)
+        base = background_plate(root, frame)
     else:
+        require("plate_crop" not in frame, "A crop requires a plate")
         base = Image.new("RGBA", SIZE, ImageColor.getrgb(style["colors"][frame["background"]]))
     target = root / "shots" / (sid + ".mp4")
     tmp = target.with_suffix(".partial.mp4")

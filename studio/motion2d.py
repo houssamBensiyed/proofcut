@@ -9,7 +9,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 from .assets import cached, jobs
-from .plan import local, locked, read, require
+from .plan import digest, local, locked, read, require, save
+from .spotting import checksum
 
 SIZE = (1920, 1080)
 
@@ -35,6 +36,84 @@ def trace(points, progress):
     return result
 
 
+def route_icon(root, scene, recipe):
+    """A registered background is stationary. Only a cutout follows the path."""
+    from . import art_direction, workflow
+
+    if workflow.enabled(root):
+        names = {
+            p["id"]
+            for p in art_direction.images(scene)
+            if "layer" not in p and "placement" not in p and p["canvas"] == "cutout"
+        }
+        if not names:
+            return None
+        wanted = [
+            job
+            for job in jobs(root, scene["id"])
+            if any(b["name"] in names for b in job["bindings"])
+        ]
+    else:
+        wanted = jobs(root, scene["id"])
+    require(len(wanted) <= 1, "Author a custom shot for multiple symbols")
+    if wanted:
+        require(cached(root, wanted[0]), "Resolve the requested icon first")
+        require(wanted[0]["file"] != recipe["plate"], "Use a separate icon and map plate")
+        return wanted[0]["file"]
+
+
+def standard_signature(root, scene):
+    """Bind native motion to its actual layer, font, plate and renderer inputs."""
+    from PIL import __version__ as pillow
+
+    from .assets import layer_index
+
+    sid = scene["id"]
+    base = "shots/" + sid
+    recipe = read(root, base + ".motion")
+    require(
+        scene.get("renderer", "standard") == recipe.get("renderer", "standard") == "standard",
+        "Renderer differs from approved direction",
+    )
+    files = {base + ".motion.json"}
+    bindings = {}
+    if "tracks" in recipe:
+        frame = read(root, base + ".frame")
+        style = read(root, "style")
+        files.update([base + ".frame.json", "style.json"])
+        if "plate" in frame:
+            files.add(frame["plate"])
+        names = {layer["art"] for layer in frame["layers"] if "art" in layer}
+        if names:
+            index = layer_index(root, sid)
+            for name in names:
+                require(
+                    name in index and not index[name]["reference_only"], f"Missing layer {name}"
+                )
+                bindings[name] = index[name]
+                files.add(index[name]["file"])
+        for layer in frame["layers"]:
+            if "text" in layer:
+                files.add(style["type"][layer["type"]]["font"])
+    else:
+        files.update([recipe["plate"], recipe["font"]])
+        icon = route_icon(root, scene, recipe)
+        if icon:
+            files.add(icon)
+    return digest(
+        {
+            "shot": [sid, scene["start"], scene["end"]],
+            "files": {name: checksum(local(root, name)) for name in files},
+            "bindings": bindings,
+            "runtime": [
+                pillow,
+                checksum(Path(__file__)),
+                checksum(Path(__file__).with_name("layers.py")),
+            ],
+        }
+    )
+
+
 def render(root, scene_id):
     locked(root, "techniques")
     from .workflow import render_ready
@@ -50,6 +129,22 @@ def render(root, scene_id):
         from .cinema.engine import render as cinema_render
 
         return cinema_render(root, scene)
+    from .three import fresh
+
+    signature = standard_signature(root, scene)
+    if fresh(root, scene_id, signature):
+        return
+    _render_standard(root, scene, recipe, frames)
+    require(standard_signature(root, scene) == signature, "Render inputs changed during encoding")
+    clip = local(root, f"shots/{scene_id}.mp4")
+    save(
+        clip.with_suffix(".render.json"),
+        {"renderer": "standard", "signature": signature, "frames": frames, "clip": checksum(clip)},
+    )
+
+
+def _render_standard(root, scene, recipe, frames):
+    scene_id = scene["id"]
     if "tracks" in recipe:
         from .layers import render_layers
 
@@ -68,20 +163,9 @@ def render(root, scene_id):
     require(all(0 <= x < 1920 and 0 <= y < 1080 for x, y in route), "Route outside frame")
     trace(route, 0)
     icon = None
-    from . import art_direction, workflow
-
-    wanted = jobs(root, scene_id)
-    if workflow.enabled(root):
-        names = {
-            p["id"]
-            for p in art_direction.images(scene)
-            if "layer" not in p and "placement" not in p
-        }
-        wanted = [job for job in wanted if any(b["name"] in names for b in job["bindings"])]
-    require(len(wanted) <= 1, "Author a custom shot for multiple symbols")
-    if wanted:
-        require(cached(root, wanted[0]), "Resolve the requested icon first")
-        with Image.open(local(root, wanted[0]["file"])) as im:
+    icon_file = route_icon(root, scene, recipe)
+    if icon_file:
+        with Image.open(local(root, icon_file)) as im:
             icon = im.convert("RGBA")
             icon.thumbnail((144, 144), Image.Resampling.LANCZOS)
     font = ImageFont.truetype(str(local(root, recipe["font"])), 56)

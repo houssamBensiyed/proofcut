@@ -240,14 +240,18 @@ def check_bindings(root, scene, layer=None, render_id=None):
             used.add("label")
     elif mode == "3d":
         used = set(spec.get("textures", {}).values())
-    elif "points" in spec and "tracks" not in spec:
-        require(
-            len(names) == 1 and not index[next(iter(names))]["reference_only"],
-            "Map paths support one approved icon",
-        )
-        used = names
     else:
-        used = {item.get("art") for item in read(root, base + ".frame")["layers"]}
+        route = "points" in spec and "tracks" not in spec
+        frame = spec if route else read(root, base + ".frame")
+        plates = {p["id"] for p in images(scene) if p["canvas"] == "plate"}
+        used = {name for name in names & plates if index[name]["file"] == frame.get("plate")}
+        if route:
+            from .motion2d import route_icon
+
+            icon = route_icon(root, scene, spec)
+            used.update(name for name in names - plates if index[name]["file"] == icon)
+        else:
+            used.update(item.get("art") for item in frame["layers"])
     require(names <= used, f"Bind all directed artwork in {base}: {sorted(names - used)}")
 
 

@@ -42,6 +42,12 @@ Follow [workflow.md](docs/workflow.md) for the commands, generated forms and rep
 5. sfx_director plans against the approved scored cut and selects the exact effects. sfx_marker collects and implements. sfx_reviewer watches and listens to Effects.mp4 with all three audio layers. Return timing and balance issues for precise worker repairs and repeat playback.
 6. Export both masters and follow [final review](docs/review.md). Run verify. Reopen failed tasks by ID. Report only current results. Keep delivery local unless publication was requested.
 
+## Keep reviews tied to the delivered media
+
+Keep story and transition work in its own reviewed components. The animation team integrates those components into the shot. Terra runs the assigned renderer and submits both the clip and its generated `shots/ID.render.json`. For standard 2D run `python -m studio.motion2d PROJECT ID`. Use Astra's explicit crop for a generated background. Keep a route's stationary plate separate from its moving cutout. If a render input changes, follow the fresh assignment from `next` and have independent Astra check the resulting movie again.
+
+For both music and SFX, audition each excerpt against the current directed draft and picture. Astra selects the actual auditioned edit. A rejected choice must change at the named cue. Return timing and balance changes through the review of the mixed cut, then screen that cut again.
+
 ## When work changes
 
 Use `python -m studio status PROJECT`. Changed research, narration or treatments require a new independent scene review and techniques seal. Changed footage or animation requires a new narrated picture and both sound passes. A score change requires a new scored screening and effects pass. An effects-only edit requires the SFX seal, mix, export and final reviews. Retain existing review history.

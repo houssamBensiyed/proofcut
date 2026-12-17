@@ -12,7 +12,7 @@ Use the [cinema renderer](cinema.md) for custom graphic layers, procedural mater
 | --- | --- | --- |
 | style_2d | Audience, period, evidence, technique plan | `style.json`, `style-notes.md` |
 | frame_2d | Style and the specific shot purpose | `shots/ID.frame.json` and assigned artwork jobs in any mode |
-| motion_2d | Approved layout and registered layers | `shots/ID.motion.json`, rendered clip and shot record |
+| motion_2d | Approved layout and registered layers | `shots/ID.motion.json`, rendered clip and `shots/ID.render.json` |
 | motion_3d | Reconstruction brief and set dimensions | `shots/ID.scene.json`, optional GLB, registered textures, integrated render and shot record |
 | lighting_3d | Blocked geometry, scale and reveal | `shots/ID.lights.json` |
 | camera_3d | Timed blocking, viewing direction and focus target | `shots/ID.camera.json` |
@@ -78,7 +78,7 @@ The project keeps the original, layer files and provenance under `art/`. Changin
 }
 ```
 
-**Composition.** The frame designer plans how the viewer discovers the detail in the shot. Position each registered part with the same canvas origin and width. Coordinates are 1920 × 1080 pixels. Use one approved role per text layer. An optional licensed `plate` can replace the flat background. An example `shots/V02.frame.json` follows.
+**Composition.** The Astra planner specifies how the viewer discovers the detail. Terra implements that layout. Position each registered part with the same canvas origin and width. Coordinates are 1920 × 1080 pixels. Use one approved role per text layer. A directed `plate` can replace the flat background. Use the exact registered path for an image model background. If the source aspect ratio differs, Astra specifies a 16∶9 `plate_crop` as `[left, top, right, bottom]` in source pixels. For a 1536 × 1024 source, `[0, 80, 1536, 944]` keeps the central 864 rows. Terra must request clarification for a missing crop. An example `shots/V02.frame.json` follows.
 
 ```json
 {
@@ -93,7 +93,7 @@ The project keeps the original, layer files and provenance under `art/`. Changin
 }
 ```
 
-**Animation.** The animator uses the technique and actual spoken cue to choose frame times. This detail shot isolates the release of the clasp. Leave the bag fixed while it turns. Use a separate shot with a real depth axis when the flap must swing toward the camera. In `shots/V02.motion.json`, start each animated track at frame zero.
+**Animation.** Astra chooses frame times from the spoken cue and the technique. Terra implements those times. This detail shot isolates the release of the clasp. Leave the bag fixed while it turns. Use a separate shot with a real depth axis when the flap must swing toward the camera. In `shots/V02.motion.json`, start each animated track at frame zero.
 
 ```json
 {
@@ -105,6 +105,8 @@ The project keeps the original, layer files and provenance under `art/`. Changin
 ```
 
 Run `python -m studio.motion2d "$P" V02` after completing the artwork. The renderer interpolates translation in pixels, rotation in degrees about the layer pivot, scale and opacity. Unspecified values on each key reset to defaults. The last key holds. Check the moving shot at full speed, then inspect individual frames with the caption area visible. The [map utility](visuals.md) also supports progressive routes on an authored plate.
+
+Both native paths write `shots/ID.render.json` with the input signature and movie digest. Keep the clip at offset zero. A map needs a full 16∶9 plate of at least 1920 × 1080. A registered plate stays fixed. Only a separate approved cutout can travel along the route. When `next` reopens a render after an input change, rerun the renderer and submit the new assignment for independent playback review.
 
 For measured horizontal marks and separators use a layer with `"rule": [width, height]`, `"color": "accent"` and an `xy` origin. The optional `wipe` track value reveals a fraction from the left, 0 to 1, without scaling the layer. The compositor checks transformed type against TV-safe bounds before encoding. See the [V03 frame](../examples/harbour/shots/V03.frame.json) and [motion](../examples/harbour/shots/V03.motion.json). Supply the three DejaVu fonts listed in [style.json](../examples/harbour/style.json) under the production's `sources/`, or use the chosen licensed type system and recheck the fit.
 

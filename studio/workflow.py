@@ -61,6 +61,28 @@ def ranges(rows):
     return {s["id"]: [s["start"], s["end"]] for s in rows}
 
 
+def verify_render(root, job):
+    """Recheck external dependencies on resume as well as on submission."""
+    data = job["inputs"]
+    if job["kind"] == "insert" and "virtual" in data:
+        from .cinema.engine import signature
+        from .three import fresh
+
+        require(
+            fresh(root, data["layer"], signature(root, data["virtual"])), "Stale component render"
+        )
+    elif job["name"].endswith(".render"):
+        from . import three
+        from .cinema.engine import verify_motion
+
+        scene = data["scene"]
+        shot = {"file": "shots/" + data["shot"] + ".mp4", "offset": 0}
+        if scene["mode"] == "3d":
+            three.verify(root, scene, shot)
+        elif scene["mode"] == "2d":
+            verify_motion(root, scene, shot)
+
+
 def record(root, job):
     folder = attempt_path(root, job)
     if not (folder / "result.json").is_file():
@@ -74,7 +96,8 @@ def record(root, job):
     try:
         if files(root, result["files"]) != result["files"]:
             return None
-    except (ValueError, OSError):
+        verify_render(root, job)
+    except (ValueError, OSError, KeyError, TypeError):
         return None
     return result
 
@@ -483,6 +506,7 @@ class Run:
                 "Execute the directed steps in order. Keep supplied assets, cue frames and acceptance tests.",
                 needs,
                 outputs=[base + x for x in suffixes],
+                integrate=label == "render" and host not in selected,
                 audio=label == "clip" and recipes.BOOK[host]["route"] == "interview",
                 inputs={
                     **common,
@@ -525,7 +549,7 @@ class Run:
             last = part(
                 "render",
                 "motion_3d",
-                [light, camera],
+                [build, light, camera],
                 [".mp4", ".render.json"],
                 instructions["finish"],
                 [k for k in base_keys if k not in light_keys + camera_keys + set_keys],
@@ -552,8 +576,8 @@ class Run:
             last = part(
                 "render",
                 "motion_2d",
-                [frame],
-                [".motion.json", ".mp4"],
+                ["style", frame],
+                [".motion.json", ".mp4", ".render.json"],
                 {
                     k: v
                     for k, v in instructions.items()
@@ -759,7 +783,7 @@ class Run:
             self.task(
                 collect,
                 worker,
-                "Retrieve the requested OpenGameArt alternatives. Run audition for each, return movie paths and work pages per cue. Never select a winner.",
+                "Retrieve the requested OpenGameArt alternatives. Run audition against the current draft for each, return movie paths and work pages per cue. Never select a winner.",
                 [start],
                 inputs={**draft, "planner": start},
                 form={
@@ -781,7 +805,7 @@ class Run:
             self.task(
                 select,
                 director,
-                "Watch and listen to each in-context comparison. Specify exact winning files, offsets, timing, trim, provenance and fades in complete cue rows.",
+                "Watch and listen to each in-context comparison. Choose the exact auditioned files and offsets. Keep draft timing, trim and energy. Supply provenance and comparisons in complete cue rows.",
                 [collect],
                 inputs={"draft": draft, "candidates": self.answers[collect]["candidates"]},
                 form={
@@ -1259,10 +1283,12 @@ def validate_cues(root, kind, cues):
 
 def candidates(root, job, answer):
     from .opengameart import WORK
+    from .sound import audition_key
 
     kind = job["name"].split(".")[0]
     cut = spotting.viewing(root, kind, complete=False)
     choices = answer["candidates"]
+    draft = {q["id"]: q for q in job["inputs"]["cues"]}
     require(choices.keys() == job["form"]["candidates"].keys(), "Compare each active cue")
     names = []
     for cue, rows in choices.items():
@@ -1278,8 +1304,11 @@ def candidates(root, job, answer):
             )
             local(root, path)
             report = read(root, path[:-4])
+            proposal = dict(draft[cue], file=report["file"], offset=report["offset"])
+            key = audition_key(kind, cut, proposal, report["audio_hash"])
             require(
-                report["kind"] == kind
+                path == f"out/auditions/{key}.mp4"
+                and report["kind"] == kind
                 and report["cut"] == cut
                 and report["cue"] == cue
                 and report["audio_hash"] == checksum(local(root, report["file"]))
@@ -1303,9 +1332,16 @@ def select(root, job, answer):
         "Keep the planned cue IDs",
     )
     names = []
-    for q in cues:
+    for q, draft in zip(cues, job["inputs"]["draft"]["cues"], strict=True):
+        require(
+            (q["category"] == "rest") == (draft["category"] == "rest")
+            and q["start"] == draft["start"]
+            and q["end"] == draft["end"]
+            and q.get("trim_db", 0) == draft.get("trim_db", 0)
+            and (kind != "music" or q.get("energy") == draft.get("energy")),
+            "Keep the auditioned timing, trim and energy. Return changes to sound direction.",
+        )
         if q["category"] == "rest":
-            require(q["id"] not in choices, "Do not silently drop a planned cue")
             continue
         options = [(row["source"], read(root, row["movie"][:-4])) for row in choices[q["id"]]]
         require(
@@ -1322,7 +1358,7 @@ def select(root, job, answer):
     return names
 
 
-def rejection_key(job):
+def rejection_key(job, item=None):
     data = job["inputs"]
     if job["name"].endswith(".selection-review"):
         # Only changes to the chosen sound and audible edit count as a new choice.
@@ -1338,7 +1374,7 @@ def rejection_key(job):
                     cue.get("trim_db", 0),
                 ]
                 for cue in reference["selection"]["cues"]
-                if cue["category"] != "rest"
+                if cue["category"] != "rest" and (item is None or item == cue["id"])
             ]
         )
     return sorted(data["media"].values())
@@ -1362,13 +1398,14 @@ def evaluate(root, job, answer):
             "Resolve outstanding corrections before approval",
         )
         for target in data["targets"]:
-            rejected = [
-                p.get("rejected") for p in edits(root, target) if p.get("screening") == job["name"]
-            ]
-            require(
-                rejection_key(job) not in rejected,
-                "Re-render the rejected result before approval",
-            )
+            for correction in edits(root, target):
+                if correction.get("screening") != job["name"]:
+                    continue
+                require(
+                    correction.get("rejected")
+                    != rejection_key(job, correction.get("rejected_item")),
+                    "Re-render the rejected result before approval",
+                )
         return
     require(
         answer["decision"] == "revise",
@@ -1420,7 +1457,8 @@ def evaluate(root, job, answer):
             **answer,
             "screening": job["name"],
             "request": digest(job),
-            "rejected": rejection_key(job),
+            "rejected": rejection_key(job, answer["item"]),
+            "rejected_item": answer["item"],
         },
     )
 
@@ -1496,13 +1534,7 @@ def complete(root, task):
             frames=data["frames"],
         )
         if "virtual" in data:
-            from .cinema.engine import signature
-            from .three import fresh
-
-            require(
-                fresh(root, data["layer"], signature(root, data["virtual"])),
-                "Stale component render",
-            )
+            verify_render(root, job)
             art_direction.check_bindings(root, scene, data["key"], data["layer"])
     elif category == "assembly":
         data = job["inputs"]
@@ -1592,21 +1624,14 @@ def complete(root, task):
             outputs.extend(["out/narration.wav", "out/music-bed.wav", "out/effects.wav"])
     elif name.endswith((".clip", ".render")):
         data = job["inputs"]
-        from . import three
-        from .cinema.engine import verify_motion
-
         scene = data["scene"]
-        shot = {"file": "shots/" + data["shot"] + ".mp4", "offset": 0}
         art_direction.check_bindings(root, scene)
         playable(
-            root / shot["file"],
+            root / f"shots/{scene['id']}.mp4",
             audio=recipes.BOOK[recipes.layers(scene)[0]]["route"] == "interview",
             frames=data["frames"],
         )
-        if scene["mode"] == "3d":
-            three.verify(root, scene, shot)
-        elif scene["mode"] == "2d":
-            verify_motion(root, scene, shot)
+        verify_render(root, job)
     for path in outputs:
         if path.endswith(".json"):
             read(root, path[:-5])

@@ -15,6 +15,7 @@ from studio import (
     dependencies,
     direction,
     export,
+    motion2d,
     plan,
     recipes,
     routing,
@@ -449,6 +450,7 @@ class Queue(Project):
                     self.finish("V03.render")
                 self.put("shots/V03.frame", {"layers": [{"art": "bag"}, {"art": "tag"}]})
                 self.finish("V03.frame")
+                self.motion_receipt("V03")
                 self.finish("V03.render")
             repair = {
                 "decision": "revise",
@@ -890,6 +892,137 @@ class Queue(Project):
         self.finish("scene.plan")
         self.assertEqual(self.task("finishing_editor")["role"], "finishing_editor")
 
+    def motion_receipt(self, sid):
+        scene = next(row for row in self.get("techniques") if row["id"] == sid)
+        self.put(
+            f"shots/{sid}.render",
+            {
+                "renderer": "standard",
+                "signature": motion2d.standard_signature(self.root, scene),
+                "clip": spotting.checksum(self.root / f"shots/{sid}.mp4"),
+            },
+        )
+
+    def native_frame(self, sid, **overrides):
+        self.put(
+            f"shots/{sid}.frame",
+            {
+                "background": "paper",
+                "layers": [{"id": "bar", "rule": [140, 12], "xy": [360, 400], "color": "ink"}],
+                **overrides,
+            },
+        )
+        self.put(f"shots/{sid}.motion", {"tracks": {"bar": [{"frame": 0}, {"frame": 4, "dx": 96}]}})
+        self.finish(sid + ".frame")
+
+    def test_native_render_tracks_media_and_reopens_only_stale_work(self):
+        from PIL import Image
+
+        self.setup_plan()
+        self.finish("style")
+        plate = self.root / "background.png"
+        Image.new("RGB", (320, 180), "white").save(plate)
+        self.native_frame("V02", plate="background.png")
+        worker = self.task("V02.render")
+        clip = self.root / "shots/V02.mp4"
+        clip.write_bytes(b"prior render")
+        with mock.patch("studio.workflow.playable"), self.assertRaisesRegex(ValueError, "stale 2D"):
+            self.submit(worker)
+        motion2d.render(self.root, "V02")
+        self.assertEqual(self.get("shots/V02.render")["frames"], 240)
+        self.submit(worker)
+        self.finish("V02.review")
+        self.assertFalse(routing.dispatch(self.root, ["V02"]))
+        Image.new("RGB", (320, 180), "red").save(plate)
+        pending = self.task("V02.render")
+        self.assertNotEqual(worker["task"], pending["task"])
+        self.assertEqual(self.get(pending["folder"] + "/answer")["plan_receipt"], "")
+        with self.assertRaisesRegex(ValueError, "stale 2D"):
+            self.submit(pending)
+        motion2d.render(self.root, "V02")
+        self.submit(pending)
+        self.assertEqual(self.task("V02.review")["model"], "gpt-6.3-astra")
+
+    def test_registered_background_and_icon_have_distinct_bindings(self):
+        from PIL import Image
+
+        from studio import art_direction, layers
+
+        self.setup_plan()
+        scenes = self.get("techniques")
+        scene = scenes[1]
+        scene["visual_parts"] = [
+            dict(
+                self.subject(),
+                id="harbour",
+                kind="background",
+                canvas="plate",
+                size="1536x1024",
+                prompt="Soft-focus blue water filling the entire frame",
+            ),
+            self.subject(),
+        ]
+        self.replan(scenes)
+        buf = io.BytesIO()
+        Image.new("RGB", (1536, 1024), "blue").save(buf, format="PNG")
+        for job in assets.jobs(self.root, "V02"):
+            raw = buf.getvalue() if job["canvas"] == "plate" else self.fixture_png("red")
+            assets.store_art(self.root, job, raw, "test-only")
+        index = assets.layer_index(self.root, "V02")
+        plate = index["harbour"]["file"]
+        with self.assertRaisesRegex(ValueError, "plate_crop"):
+            layers.background_plate(self.root, {"plate": plate})
+        with self.assertRaisesRegex(ValueError, "in-bounds"):
+            layers.background_plate(self.root, {"plate": plate, "plate_crop": [0, -1, 1536, 863]})
+        frame = {"plate": plate, "plate_crop": [0, 80, 1536, 944], "layers": [{"art": "bag"}]}
+        self.assertEqual(layers.background_plate(self.root, frame).size, (1920, 1080))
+        self.put("shots/V02.frame", frame)
+        self.put("shots/V02.motion", {"tracks": {}})
+        art_direction.check_bindings(self.root, scene)
+        route = {"plate": plate, "points": [[400, 300], [500, 300]]}
+        self.put("shots/V02.motion", route)
+        self.assertEqual(motion2d.route_icon(self.root, scene, route), index["bag"]["file"])
+        art_direction.check_bindings(self.root, scene)
+        self.put("shots/V02.motion", dict(route, plate="different.png"))
+        with self.assertRaisesRegex(ValueError, "harbour"):
+            art_direction.check_bindings(self.root, scene)
+
+    def test_native_map_tracks_external_font_and_recipe(self):
+        from PIL import Image, ImageFont
+
+        from studio.cinema.engine import verify_motion
+
+        try:
+            font = ImageFont.truetype("DejaVuSans.ttf", 24)
+        except OSError:
+            self.skipTest("No system DejaVu Sans")
+        shutil.copy(font.path, self.root / "label.ttf")
+        Image.new("RGB", (1920, 1080), "blue").save(self.root / "map.png")
+        scene = dict(self.get("techniques")[1], start=0, end=0.25, renderer="standard", icons=[])
+        self.put("techniques", [scene])
+        recipe = {
+            "plate": "map.png",
+            "font": "label.ttf",
+            "reveal": [0, 0.16],
+            "points": [[300, 450], [650, 400]],
+            "labels": [{"text": "Port", "xy": [500, 500], "at": 0}],
+        }
+        self.put("shots/V02.motion", recipe)
+        shot = {"file": "shots/V02.mp4", "offset": 0}
+        with mock.patch("studio.motion2d.locked"), mock.patch("studio.workflow.render_ready"):
+            motion2d.render(self.root, "V02")
+            workflow.playable(self.root / shot["file"], audio=False, frames=6)
+            verify_motion(self.root, scene, shot)
+            with self.assertRaisesRegex(ValueError, "stale 2D"):
+                verify_motion(self.root, scene, dict(shot, offset=2))
+            self.put("shots/V02.motion", dict(recipe, accent="#ef8300"))
+            with self.assertRaisesRegex(ValueError, "stale 2D"):
+                verify_motion(self.root, scene, shot)
+            self.put("shots/V02.motion", recipe)
+            (self.root / "label.ttf").write_bytes(b"other font")
+            with self.assertRaisesRegex(ValueError, "stale 2D"):
+                verify_motion(self.root, scene, shot)
+
     def render_receipt(self):
         from studio import three
 
@@ -904,7 +1037,9 @@ class Queue(Project):
         self.assertEqual(
             set(routing.dispatch(self.root)), {"style_2d_planner", "t01_3d_reconstructions_planner"}
         )
-        self.put("shots/V01.scene", {"units": "meters"})
+        glb = self.root / "desk.glb"
+        glb.write_bytes(b"desk")
+        self.put("shots/V01.scene", {"units": "meters", "file": "desk.glb"})
         self.finish("V01.set")
         self.finish("V01.set.inspect")
         self.assertEqual(
@@ -948,10 +1083,12 @@ class Queue(Project):
             self.finish("V01.render")
             self.finish("V01.review")
             self.assertFalse(routing.dispatch(self.root, ["V01"]))
+            glb.write_bytes(b"replaced desk")
+            self.assertEqual(self.task("V01.render")["model"], "gpt-6.1-terra")
+            glb.write_bytes(b"desk")
+            self.assertFalse(routing.dispatch(self.root, ["V01"]))
             clip.write_bytes(b"unreviewed")
-            self.assertEqual(
-                set(routing.dispatch(self.root, ["V01"])), {"t07_unanswered_questions_worker"}
-            )
+            self.assertEqual(set(routing.dispatch(self.root, ["V01"])), {"motion_3d"})
         with self.assertRaisesRegex(ValueError, "blocked"):
             export.picture(self.root)
 
@@ -976,15 +1113,12 @@ class Queue(Project):
 
     def test_full_scored_and_effects_review(self):
         self.setup_plan()
-        self.put("style", {"ink": "black"})
         self.finish("style")
         for suffix, task in [("scene", "set"), ("camera", "camera"), ("lights", "light")]:
             self.put("shots/V01." + suffix, {"fixture": True})
             self.finish("V01." + task)
         for sid in ("V02", "V03"):
-            self.put("shots/" + sid + ".frame", {"fixture": True})
-            self.put("shots/" + sid + ".motion", {"fixture": True})
-            self.finish(sid + ".frame")
+            self.native_frame(sid)
         clip = self.root / "shots/V01.mp4"
         subprocess.run(
             [
@@ -1007,6 +1141,7 @@ class Queue(Project):
         for sid in ("V01", "V02", "V03"):
             if sid != "V01":
                 shutil.copy(clip, self.root / f"shots/{sid}.mp4")
+                self.motion_receipt(sid)
             self.finish(sid + ".render")
             self.finish(sid + ".review")
         shots = self.get("shots")
@@ -1043,12 +1178,47 @@ class Queue(Project):
                     choices[cid].append(
                         {"movie": str(movie.relative_to(self.root)), "source": cue["source"]}
                     )
-            self.finish(kind + ".collect", candidates=choices)
+            collect = self.task(kind + ".collect")
+            outdated = self.get(collect["folder"] + "/job")
+            outdated["inputs"]["cues"][0]["trim_db"] = -1
+            with self.assertRaisesRegex(ValueError, "Stale audition"):
+                workflow.candidates(self.root, outdated, {"candidates": choices})
+            self.submit(collect, candidates=choices)
             with self.assertRaisesRegex(ValueError, "listening"):
                 self.finish(kind + ".select", watched=True, heard=False)
             with self.assertRaisesRegex(ValueError, "Synchronized"):
                 self.finish(kind + ".select", watched=True, heard=True, synchronized=False)
-            self.finish(kind + ".select", watched=True, heard=True)
+            wrong = self.get(kind)
+            wrong[0]["trim_db"] = -1
+            with self.assertRaisesRegex(ValueError, "auditioned timing"):
+                self.finish(kind + ".select", watched=True, heard=True, cues=wrong)
+            self.finish(kind + ".select", watched=True, heard=True, cues=self.get(kind))
+            if kind == "music":
+                self.finish(
+                    "music.selection-review",
+                    decision="revise",
+                    target="music.select",
+                    item="M01",
+                    fix="Use the alternate for the first line",
+                    retest="Listen again at the opening",
+                )
+                sheet = self.get(kind)
+                sheet[1]["file"] = "audio/M02-alternative.wav"
+                self.finish("music.select", watched=True, heard=True, cues=sheet)
+                with self.assertRaisesRegex(ValueError, "Re-render"):
+                    self.finish("music.selection-review")
+                self.finish(
+                    "music.selection-review",
+                    decision="revise",
+                    target="music.select",
+                    item="M01",
+                    fix="Replace the first excerpt as directed",
+                    retest="Check the opening tone",
+                )
+                sheet[0]["file"] = "audio/M01-alternative.wav"
+                sheet[1]["file"] = "audio/answer.wav"
+                self.finish("music.select", watched=True, heard=True, cues=sheet)
+                self.finish("music.selection-review")
             self.task(kind + ".implement")
             plan.seal(self.root, kind)
             if kind == "music":
@@ -1074,6 +1244,26 @@ class Queue(Project):
                 export.effects(self.root)
                 with self.assertRaisesRegex(ValueError, "blocked"):
                     export.export(self.root)
+                score = spotting.checksum(self.root / "out/Scored.mp4")
+                effects = spotting.checksum(self.root / "out/Effects.mp4")
+                self.finish("sfx.implement")
+                revised = self.get(kind)
+                revised[0]["start"] += 0.125
+                self.finish(
+                    "sfx.review",
+                    decision="revise",
+                    target="sfx.implement",
+                    item="V01",
+                    fix="Move the ticket sound later by three frames",
+                    retest="Verify the contact at 2.625 s in the full mix",
+                    cues=revised,
+                )
+                self.assertEqual(self.task("sfx.implement.plan")["model"], "gpt-6.3-astra")
+                self.assertEqual(self.task("sfx.implement")["model"], "gpt-6.1-terra")
+                plan.seal(self.root, kind)
+                export.effects(self.root)
+                self.assertEqual(score, spotting.checksum(self.root / "out/Scored.mp4"))
+                self.assertNotEqual(effects, spotting.checksum(self.root / "out/Effects.mp4"))
             self.finish(kind + ".implement")
             self.assertEqual(self.task(kind + ".review")["model"], "gpt-6.3-astra")
             with self.assertRaisesRegex(ValueError, "listening"):

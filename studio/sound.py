@@ -287,9 +287,16 @@ def wav(path, x):
             )
 
 
+def audition_key(kind, cut, proposal, source_hash):
+    """Identify the exact directed window and excerpt heard in an audition."""
+    from .plan import digest
+
+    return proposal["id"] + "-" + digest([kind, cut, proposal, source_hash])[:12]
+
+
 def audition(root, cue, filename, offset, *, sfx=False):
     """Compare one proposed source against the same spoken line before committing it."""
-    from .plan import ID, check_asset, digest, score
+    from .plan import ID, check_asset, score
     from .spotting import CUTS, checksum, viewing
 
     kind = "sfx" if sfx else "music"
@@ -304,6 +311,7 @@ def audition(root, cue, filename, offset, *, sfx=False):
     require(ID.fullmatch(cue) and original is not None, "Unknown cue or intentional rest")
     proposal = dict(original, file=filename, offset=offset)
     check_asset(root, proposal, False)
+    source_hash = checksum(local(root, filename))
     a, b = frames(original["start"], original["end"])
     require(0 <= a < b <= round(f["target_seconds"] * RATE), "Invalid cue range")
     if sfx:
@@ -332,7 +340,7 @@ def audition(root, cue, filename, offset, *, sfx=False):
     scale = min(1.0, 0.88 / max(abs(master).max(), 0.001))
     out = root / "out" / "auditions"
     out.mkdir(exist_ok=True, parents=True)
-    key = cue + "-" + digest([kind, cut, proposal, checksum(local(root, filename))])[:12]
+    key = audition_key(kind, cut, proposal, source_hash)
     wav(out / (key + ".wav"), master * scale)
     wav(out / (key + "-mono.wav"), master.mean(axis=1) * scale)
     subprocess.run(
@@ -370,6 +378,7 @@ def audition(root, cue, filename, offset, *, sfx=False):
         ],
         check=True,
     )
+    require(source_hash == checksum(local(root, filename)), "Audio changed during audition")
     save(
         out / (key + ".json"),
         dict(
@@ -378,7 +387,7 @@ def audition(root, cue, filename, offset, *, sfx=False):
             cue=cue,
             file=filename,
             offset=offset,
-            audio_hash=checksum(local(root, filename)),
+            audio_hash=source_hash,
             movie_hash=checksum(out / (key + ".mp4")),
             **report,
         ),
