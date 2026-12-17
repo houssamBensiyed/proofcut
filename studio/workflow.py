@@ -1100,6 +1100,13 @@ def ready(root, only=None):
         if job["kind"] == "command":
             result.append({**entry, **job["inputs"]})
             continue
+        if job["name"] == "voice.record":
+            # Operational guidance belongs outside the hashed job and its existing receipts.
+            entry["action"] += (
+                " The voice command automatically tries the next Gemini key on HTTP 429. "
+                "Continue after a successful switch. If all keys reach quota, keep the task "
+                "pending and resume after quota returns or a key is added."
+            )
         folder = attempt_path(root, job)
         save(folder / "job.json", job)
         assignments.handoff(folder, job)

@@ -29,6 +29,8 @@ The [render settings](specialists.md#lock-render-settings) for original shots co
 
 Astra plans the research. Terra verifies it in research.md. Astra checks it, writes film.json and retention.md, then independently reviews the script and voice direction. Terra runs the Gemini voice command. Astra listens to each actual take. Approval is blocked when a take exceeds its section. For changed words, delivery direction or a timing adjustment return the specific section to `script.write`. Keep unchanged takes. A timing-only repair requires a new script review, a check of the cached files by Terra and fresh independent Astra listening on the revised timeline. A change to an unrelated section leaves the rejection open. For a voice.record correction run voice with --only and that section’s ID. The CLI archives the rejected audio before the new request. Leave all other takes in place.
 
+During `voice.record`, the CLI [switches Gemini keys](production.md#3-time-the-script-and-generate-narration) automatically on HTTP 429. A successful switch stays within the current assignment. If every key reaches quota, report the section ID and leave the task pending. Resume the same command when quota is available. Reserve `fail` for other technical failures.
+
 After `voice.review`, assign `scene.plan` to the Astra scene director. Astra splits the spoken sections into scenes in [techniques.json](direction.md). Inspect a branch before choosing it, then generate the actual planning forms.
 
 ```sh

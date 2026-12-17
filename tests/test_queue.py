@@ -1062,7 +1062,10 @@ class Queue(Project):
         last = assets.voice_file(self.root, right)
         sound.wav(last, tone(10.12))
         original = spotting.checksum(last)
-        self.finish("voice.record")
+        recording = self.task("voice.record")
+        self.assertIn("HTTP 429", recording["action"])
+        self.assertIn("HTTP 429", (self.root / recording["instructions"]).read_text())
+        self.submit(recording)
         initial = self.task("voice.review")
         with self.assertRaisesRegex(ValueError, "runs long"):
             self.submit(initial)

@@ -3,11 +3,13 @@
 import base64
 import csv
 import io
+import json
 import os
 import shutil
 import tempfile
 import tomllib
 import unittest
+import urllib.error
 import wave
 from pathlib import Path
 from unittest import mock
@@ -246,6 +248,89 @@ class Animation(unittest.TestCase):
         self.assertEqual(trace(points, ease(-1))[-1], (100, 100))
         with self.assertRaisesRegex(ValueError, "distinct"):
             trace([[0, 0], [0, 0]], 0.5)
+
+
+class NarrationQuota(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())) / "project"
+        shutil.copytree(REPO / "examples/harbour", self.root)
+        self.enterContext(
+            mock.patch.dict(os.environ, {"GEMINI_API_KEY": "test-primary"}, clear=True)
+        )
+        self.open = self.enterContext(mock.patch("urllib.request.urlopen"))
+        self.log = self.enterContext(mock.patch("sys.stderr", new_callable=io.StringIO))
+
+    @staticmethod
+    def audio_reply():
+        part = {"type": "audio", "data": base64.b64encode(bytes(9600)).decode()}
+        return io.StringIO(json.dumps({"steps": [{"type": "model_output", "content": [part]}]}))
+
+    @staticmethod
+    def error(status):
+        return urllib.error.HTTPError("https://example.org", status, "private detail", {}, None)
+
+    def test_quota_retries_same_section_in_numeric_order_and_keeps_working_key(self):
+        os.environ.update(
+            GEMINI_API_KEY_10="test-last",
+            GEMINI_API_KEY_2="test-second",
+            GEMINI_API_KEY_3="  ",
+            GEMINI_API_KEY_4="test-second",
+            GEMINI_API_KEY_OTHER="ignored",
+        )
+        self.open.side_effect = [
+            self.audio_reply(),
+            self.error(429),
+            self.error(429),
+            self.audio_reply(),
+            self.audio_reply(),
+        ]
+        assets.narrate(self.root)
+        requests = [call.args[0] for call in self.open.call_args_list]
+        self.assertEqual(
+            [req.get_header("X-goog-api-key") for req in requests],
+            ["test-primary", "test-primary", "test-second", "test-last", "test-last"],
+        )
+        self.assertEqual(requests[1].data, requests[2].data)
+        self.assertEqual(requests[2].data, requests[3].data)
+        self.assertNotEqual(requests[3].data, requests[4].data)
+        self.assertEqual(self.log.getvalue().count("S02"), 2)
+        self.assertNotIn("test-", self.log.getvalue())
+        self.assertEqual(len(list((self.root / "voice").glob("*.wav"))), 3)
+
+    def test_exhaustion_preserves_completed_takes_and_resume_finds_a_new_key(self):
+        os.environ["GEMINI_API_KEY_2"] = "test-second"
+        self.open.side_effect = [self.audio_reply(), self.error(429), self.error(429)]
+        with self.assertRaisesRegex(ValueError, "quota exhausted.*S02") as error:
+            assets.narrate(self.root)
+        self.assertNotIn("test-", str(error.exception))
+        self.assertNotIn("private detail", str(error.exception))
+        self.assertEqual(self.open.call_count, 3)
+        self.assertEqual(len(list((self.root / "voice").iterdir())), 1)
+        self.open.side_effect = [self.audio_reply(), self.audio_reply()]
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY_7": "test-new"}, clear=True):
+            assets.narrate(self.root)
+        self.assertEqual(self.open.call_count, 5)
+        self.assertEqual(len(list((self.root / "voice").glob("*.wav"))), 3)
+
+    def test_only_uses_cached_take_without_credentials(self):
+        os.environ["GEMINI_API_KEY_2"] = "test-second"
+        self.open.side_effect = [self.error(429), self.audio_reply()]
+        assets.narrate(self.root, only="S02")
+        with mock.patch.dict(os.environ, {}, clear=True):
+            assets.narrate(self.root, only="S02")
+            with self.assertRaisesRegex(ValueError, "GEMINI_API_KEY"):
+                assets.narrate(self.root, only="S03")
+        self.assertEqual(self.open.call_count, 2)
+
+    def test_other_errors_do_not_switch_keys(self):
+        os.environ["GEMINI_API_KEY_2"] = "test-second"
+        for status in (400, 401, 403, 500, 503):
+            with self.subTest(status=status):
+                self.open.reset_mock()
+                self.open.side_effect = self.error(status)
+                with self.assertRaisesRegex(ValueError, f"HTTP {status}"):
+                    assets.narrate(self.root, only="S02")
+                self.open.assert_called_once()
 
 
 class Providers(Project):

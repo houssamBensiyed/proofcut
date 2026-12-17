@@ -48,6 +48,8 @@ On each animation render task submit the renderer's own movie and `shots/ID.rend
 
 ## Sound and delivery
 
+The `voice` command handles Gemini HTTP 429 responses within the narrator assignment. Continue on a successful key switch. If all keys reach quota, report the blocked section, keep `voice.record` pending and resume after a reset or a new key. See [narration setup](../docs/production.md#3-time-the-script-and-generate-narration).
+
 Use Gemini Charon for narration. Terra reports file checks and any overrun. Astra listens to all takes before approval. Send timing changes to `script.write`, reuse identical takes and require fresh listening on the revised timeline. A rejected recording sent to `voice.record` still requires new audio. After picture approval, Astra directs music and selects auditioned OpenGameArt.org tracks. Terra gathers the directed options and implements the approved choices. Require independent selection review and Astra playback of the scored picture. Repeat for SFX against the approved score using OpenGameArt.org. Play the effects cut with narration, music and effects together. Require actual synchronized playback for each audiovisual review. Return placement, gain and timing problems to the responsible worker and screen the revised cut again. Plan, execute and independently review the exported masters before verification.
 
 Run each audition on the current picture and draft. Preserve its file, source offset, cue window, trim and music energy at selection. Revising a different cue leaves the original rejection open. Send timing or gain adjustments back through the scored or effects screening with the corrected cue rows. Require a new synchronized screening of the resulting mix.

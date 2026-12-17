@@ -68,7 +68,7 @@ def main():
         "briefs": "Create music and effects shopping sheets",
         "find-audio": "Search OpenGameArt for a music or effects cue after screening",
         "audition": "Compare music under speech or an effect over the score in stereo and mono",
-        "voice": "Generate missing Gemini takes, one request per section",
+        "voice": "Generate missing Gemini takes with automatic key switching on HTTP 429",
         "seal": "Record an approved handoff, with source hashes",
         "picture": "Build the narrated picture cut for music spotting",
         "preview": "Build the scored picture cut for SFX spotting",

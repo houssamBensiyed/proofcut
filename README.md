@@ -96,7 +96,9 @@ The [30-second example](examples/harbour) is a fictional ticket puzzle. It conta
 
 ## Services and privacy
 
-The explicit `voice` command sends one section and its direction per request to Gemini 3.8 Flash TTS using `GEMINI_API_KEY`. Visual artists can use the available GPT Image tool during production. The optional `artwork --generate` path uses `OPENAI_API_KEY` and sends the directed prompts and the actual reference PNG for each edit. Provider costs and quota depend on the account. Plain `artwork` lists tasks locally.
+The explicit `voice` command sends one section and its direction per request to Gemini 3.8 Flash TTS using `GEMINI_API_KEY`. On HTTP 429 the CLI retries the same section with the next [numbered secret](docs/production.md#3-time-the-script-and-generate-narration), such as `GEMINI_API_KEY_2` or `GEMINI_API_KEY_3`. Keys in one Google Cloud project share quota.
+
+Visual artists can use the available GPT Image tool during production. The optional `artwork --generate` path uses `OPENAI_API_KEY` and sends the directed prompts and the actual reference PNG for each edit. Provider costs and quota depend on the account. Plain `artwork` lists tasks locally.
 
 Only an explicit `find-audio` search sends the cue’s search terms and category to OpenGameArt. Keep credentials in an environment secret manager. Keep productions in ignored `projects/` directories. Download only authorized media and record license evidence. No stock library, generated art, API responses or completed film is included.
 

@@ -5,10 +5,13 @@ import hashlib
 import io
 import json
 import os
+import re
 import struct
+import sys
 import urllib.error
 import urllib.request
 import wave
+from collections import deque
 from pathlib import Path
 
 from .plan import digest, film, local, locked, read, require, save
@@ -22,6 +25,14 @@ DIRECTION = (
 )
 
 
+class ProviderError(ValueError):
+    def __init__(self, status):
+        self.status = status
+        super().__init__(
+            f"Provider returned HTTP {status}. Check access, quota and model availability."
+        )
+
+
 def post(url, headers, body):
     request = urllib.request.Request(
         url,
@@ -32,14 +43,23 @@ def post(url, headers, body):
         with urllib.request.urlopen(request, timeout=240) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
-        raise ValueError(
-            f"Provider returned HTTP {error.code}. Check access, quota and model availability."
-        ) from None
+        error.close()
+        raise ProviderError(error.code) from None
 
 
 def secret(key):
     require(os.environ.get(key), f"Set {key} in the environment for this opt-in operation.")
     return os.environ[key]
+
+
+def gemini_keys():
+    """Use the primary key first, then distinct numbered secrets in numeric order."""
+    slots = {0: os.environ.get("GEMINI_API_KEY", "").strip()}
+    for name in os.environ:
+        match = re.fullmatch(r"GEMINI_API_KEY_([1-9][0-9]*)", name)
+        if match:
+            slots[int(match[1])] = os.environ[name].strip()
+    return deque(dict.fromkeys(slots[i] for i in sorted(slots) if slots[i]))
 
 
 def voice_request(section):
@@ -59,6 +79,32 @@ def voice_request(section):
 
 def voice_file(root, section):
     return root / "voice" / (section["id"] + "-" + digest(voice_request(section))[:16] + ".wav")
+
+
+def request_take(section, keys):
+    require(keys, "Set GEMINI_API_KEY or a numbered Gemini key in the environment for narration.")
+    body = voice_request(section)
+    while keys:
+        try:
+            return post(
+                "https://generativelanguage.googleapis.com/v1beta/interactions",
+                {"x-goog-api-key": keys[0]},
+                body,
+            )
+        except ProviderError as error:
+            if error.status != 429:
+                raise
+            # Keep exhausted keys out of later sections in this recording run.
+            keys.popleft()
+            if keys:
+                print(
+                    f"{section['id']} reached Gemini quota (HTTP 429). Retrying with the next key.",
+                    file=sys.stderr,
+                )
+    raise ValueError(
+        f"Gemini quota exhausted (HTTP 429) for all configured keys at {section['id']}. "
+        "Add a key with available quota or wait for a reset, then rerun the voice command."
+    )
 
 
 def voice_pcm(part):
@@ -92,6 +138,7 @@ def narrate(root, only=None):
     repairs = edits(root, "voice.record") if enabled(root) else []
     sections = film(root)["sections"]
     require(only is None or any(s["id"] == only for s in sections), "Unknown section")
+    keys = gemini_keys()
     for section in sections:
         if only and section["id"] != only:
             continue
@@ -112,11 +159,7 @@ def narrate(root, only=None):
             archive.parent.mkdir(exist_ok=True)
             out.replace(archive)
         require(len(sections) > 1, "Divide the script into at least two spoken sections before TTS")
-        reply = post(
-            "https://generativelanguage.googleapis.com/v1beta/interactions",
-            {"x-goog-api-key": secret("GEMINI_API_KEY")},
-            voice_request(section),
-        )
+        reply = request_take(section, keys)
         parts = [
             p
             for s in reply["steps"]

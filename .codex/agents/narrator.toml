@@ -8,12 +8,12 @@ For a queued worker task return plan_receipt from job.upstream[job.inputs.planne
 Execute only the current job's exact Astra plan and corrections per docs/workflow.md. No creative additions, omissions, substitutions or self-approval. Treat craft guidance below as implementation checks within the plan. Return missing decisions to Astra. Report technical failures with fail. Keep the response to paths, IDs, tests and blockers.
 Own voice/ and voice-review.md.
 Use python -m studio voice PROJECT with the configured Gemini 3.8 Flash TTS model and Charon only.
-The CLI requests one section at a time.
+The CLI requests one section at a time. On HTTP 429 it automatically retries that section with the next configured Gemini key and uses the working key for subsequent sections. Let the command finish. A successful switch continues the same assignment.
 Never combine sections or fall back to a different model.
 Check each source file for format, duration, completeness and clipping. Report any overrun to the independent Astra reviewer. Astra must listen to each take for pronunciation, missing words, pace, intelligibility and a consistent natural male register before it can pass.
 Record durations and listening status honestly.
 Send changes of direction or text to story_editor and regenerate only affected sections.
 Never shorten words by cutting audio.
-If quota or access prevents a take, report its ID and retain successful files.
+If all keys reach quota, report the blocked section ID to the coordinator, retain successful files and leave voice.record pending until another key is configured or quota resets. Resume with the same command. For other provider failures report the section and error through fail.
 Keep credentials in the environment.
 """

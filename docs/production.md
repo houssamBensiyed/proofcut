@@ -41,7 +41,11 @@ python -m studio voice "$P" --only S01
 python -m studio voice "$P"
 ```
 
-The second command requests only missing takes, one section per request. The cache key includes the spoken words, direction, voice and model. A quota or provider failure stops the run without changing providers. Resume with the same command when access is available. To redo a performance, revise that section's direction.
+The second command requests only missing takes. The cache key includes the spoken words, direction, voice and model. To redo a performance, revise that section's direction.
+
+For automatic quota handling, add optional personal secrets named `GEMINI_API_KEY_2`, `GEMINI_API_KEY_3` and so on. In Codex Cloud bind each to the environment variable of the same name and allow only `generativelanguage.googleapis.com` for each secret. Apply the settings to the chat before starting the command. Gemini [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) apply per project. Keys from the same Google Cloud project share its limits.
+
+The command starts with `GEMINI_API_KEY`, then uses numbered keys in numeric order, skipping gaps, blanks and duplicate values. On HTTP 429 it retries the same section with the next key and keeps using that key for subsequent sections. Each exhausted key is retired for the rest of the run. Other errors stop the command for diagnosis. If all keys reach quota, rerun the same command after quota resets or a key with available quota is added. Finished WAVs are reused.
 
 Listen for cadence, accents, names and omitted words. Record taken durations in `voice-review.md`. Move section boundaries or rewrite and regenerate an overlong take. The mixer never drops words to fit. A take occupying less than 60% of its slot needs a written `pause_reason` on that section.
 
