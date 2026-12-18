@@ -10,9 +10,9 @@ from . import (
     delegation,
     dependencies,
     direction,
+    library,
     opengameart,
     plan,
-    recipes,
     routing,
     workflow,
 )
@@ -47,32 +47,29 @@ def init(root, args):
 def main():
     parser = argparse.ArgumentParser(prog="python -m studio")
     sub = parser.add_subparsers(dest="cmd", required=True)
-    pyramid = sub.add_parser(
-        "pyramid", help="List all categories, groups and individual production techniques"
-    )
-    pyramid.add_argument(
-        "--mode", choices=dependencies.BASE, help="Show the implementation tree for one mode"
-    )
-    pyramid.add_argument("--choice", action="append", nargs=2, metavar=("CODE", "TECHNIQUE"))
-    routes = sub.add_parser("routes", help="Validate the department and specialist routes")
-    routes.add_argument("--all", action="store_true", help="Include the full on-demand catalog")
-    routes.add_argument("--choice", nargs=2, metavar=("CODE", "TECHNIQUE"))
+    pyramid = sub.add_parser("pyramid", help="Browse scene types, techniques or resource IDs")
+    pyramid.add_argument("code", nargs="?")
+    lib = sub.add_parser("library", help="Manage original pinned visual guides")
+    lib.add_argument("action", choices=("fetch", "check", "list", "read", "coverage"))
+    lib.add_argument("key", nargs="?")
+    sub.add_parser("routes", help="Validate and list every active route")
     for cmd, helptext in {
-        "assemble": "Composite the approved visual components of one scene",
+        "take": "Register a rendered scene and create narrated inspection media",
+        "assemble": "Legacy only. Composite the approved visual components of one scene",
         "enable": "Start reviewed production in an existing project",
-        "dependencies": "Prepare the director's implementation forms for selected scenes",
+        "dependencies": "Legacy only. Prepare the director's implementation forms for selected scenes",
         "audit": "Report ready tasks without launches and delegation discrepancies",
         "launched": "Record the context returned by the host for a ready assignment",
         "next": "Print ready assignments in dependency order",
         "complete": "Validate a ready assignment and record its outputs",
-        "apply-plan": "Write the exact render files specified by the assigned Astra planner",
+        "apply-plan": "Legacy only. Write the exact render files specified by the assigned Astra planner",
         "clarify": "Return a missing decision to the assigned Astra planner",
         "fail": "Report a technical failure and request retry or recovery",
         "return-task": "Reopen a job for a specific final review correction",
         "effects": "Render the full scored picture with effects for Astra playback",
         "render": "Render one approved cinema shot",
-        "dispatch": "Batch approved scene briefs by worker, optionally for specific shots",
-        "scene-review": "Submit a complete scene plan for independent preproduction review",
+        "dispatch": "Batch ready scene assignments by role, optionally for specific shots",
+        "scene-review": "Legacy only. Submit a complete scene plan for independent preproduction review",
         "clearance": "Check current scene approval before producing picture",
         "init": "Start an empty production",
         "check": "Validate editorial decisions without calling a provider",
@@ -106,6 +103,15 @@ def main():
             p.add_argument("task_name")
             p.add_argument("context")
             p.add_argument("--source", required=True, choices=("host_id", "task_name"))
+        if cmd == "take":
+            from .astra import RENDERERS
+
+            p.add_argument("task")
+            p.add_argument("--renderer", choices=sorted(RENDERERS), required=True)
+            p.add_argument("--entry", required=True)
+            p.add_argument("--input", action="append", default=[])
+            p.add_argument("--command")
+            p.add_argument("--offset", type=float, default=0)
         if cmd == "complete":
             p.add_argument("task", nargs="+")
         if cmd in ("fail", "clarify", "return-task", "apply-plan"):
@@ -166,46 +172,13 @@ def main():
     args = parser.parse_args()
     try:
         if args.cmd == "routes":
-            from . import specialists
-
-            routes = {} if args.choice else routing.profiles()
-            keys = [tuple(args.choice)] if args.choice else recipes.BOOK if args.all else []
-            for k in keys:
-                for phase in specialists.PHASES:
-                    routes[specialists.role(k, phase)] = specialists.route(k, phase)
-            print(json.dumps(routes, indent=2))
+            print(json.dumps(routing.profiles(), indent=2))
             return
         if args.cmd == "pyramid":
-            if args.mode:
-                selected = [
-                    {"category": code, "technique": technique}
-                    for code, technique in (args.choice or [])
-                ]
-                print(
-                    json.dumps(
-                        {
-                            "required": dependencies.resolve(
-                                {"mode": args.mode, "choices": selected}
-                            ),
-                            "optional": dependencies.OPTIONS[args.mode],
-                            "workflows": {
-                                recipes.label(k): recipes.BOOK[k]
-                                for k in recipes.keys({"choices": selected})
-                            },
-                        },
-                        indent=2,
-                    )
-                )
-            else:
-                if args.choice:
-                    print(
-                        json.dumps(
-                            {recipes.label(tuple(k)): recipes.BOOK[tuple(k)] for k in args.choice},
-                            indent=2,
-                        )
-                    )
-                else:
-                    direction.describe()
+            print(json.dumps(library.lookup(args.code), indent=2, ensure_ascii=False))
+            return
+        if args.cmd == "library":
+            library.command(args.action, args.key)
             return
         if args.cmd in ("audition", "inspect", "mix", "listen"):
             from . import sound
@@ -221,6 +194,13 @@ def main():
             )
             return
         root = args.project.resolve()
+        if args.cmd in (
+            "scene-review",
+            "dependencies",
+            "assemble",
+            "apply-plan",
+        ) and workflow.enabled(root):
+            raise ValueError("Legacy handoff. Run next PROJECT for Astra assignments.")
         match args.cmd:
             case "listen":
                 print(sound.listen(root, args.file, args.start, args.seconds, args.stereo))
@@ -255,6 +235,23 @@ def main():
                 from .render_specs import apply
 
                 print(json.dumps(apply(root, args.task)))
+            case "take":
+                from .takes import prepare
+
+                print(
+                    json.dumps(
+                        prepare(
+                            root,
+                            args.task,
+                            args.renderer,
+                            args.entry,
+                            args.input,
+                            args.command,
+                            args.offset,
+                        ),
+                        indent=2,
+                    )
+                )
             case "complete":
                 for task in args.task:
                     workflow.complete(root, task)

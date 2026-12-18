@@ -9,6 +9,18 @@ from .signals import inspect_export
 
 # Reviewer, worker, and checks to perform across the final film.
 ROLES = {
+    "visual": (
+        "astra_orchestrator",
+        "astra_scene",
+        (
+            "continuity",
+            "pacing_and_transitions",
+            "evidence_and_disclosure",
+            "caption_alignment",
+            "voice_only_sync",
+            "mixed_master_sync",
+        ),
+    ),
     "music": (
         "music_reviewer",
         "music_marker",
@@ -106,38 +118,24 @@ def assignments(root, flags, previous):
             )
     for event in read(root, "sfx"):
         add("sfx", "effect", event["start"], event["end"], event=event["id"], intent=event["why"])
-    from . import assembly, dependencies, recipes, workflow
+    from .workflow import enabled
 
-    plans = dependencies.forms(root) if workflow.enabled(root) else {}
+    queued = enabled(root)
     for shot in scenes:
-        if plans:
-            build = plans["shot/" + shot["id"]]
-            for layer in assembly.layers(shot, build):
-                key = layer["key"]
-                mode = {"spatial": "3d", "motion": "2d"}.get(recipes.BOOK[key]["route"])
-                if not mode:
-                    continue
-                start = shot["start"] + layer["first_frame"] / 24
-                end = shot["start"] + layer["end_frame"] / 24
-                work = {
-                    "shot": shot["id"],
-                    "component": shot["id"] + "." + layer["id"],
-                    "technique": recipes.label(key),
-                    "acceptance": build["techniques"][recipes.label(key)]["playback"],
-                }
-                add(mode, "insert", start, end, **work)
-                if mode == "3d":
-                    rig = build["insert_builds"][recipes.label(key)]["cinematography"]
-                    for aspect, worker in (("lighting", "lighting_3d"), ("camera", "camera_3d")):
-                        add(
-                            "cinematography",
-                            aspect,
-                            start,
-                            end,
-                            **work,
-                            worker=worker,
-                            direction=rig,
-                        )
+        if queued:
+            add(
+                "visual",
+                "shot",
+                shot["start"],
+                shot["end"],
+                shot=shot["id"],
+                acceptance=shot["acceptance"],
+                entry=shot["entry"],
+                exit=shot["exit"],
+                evidence=shot["evidence"],
+                purpose=shot["why"],
+            )
+            continue
         if shot["mode"] in ("2d", "3d"):
             add(
                 shot["mode"],
@@ -175,7 +173,7 @@ def assignments(root, flags, previous):
             )
     for flag in flags:
         add(
-            flag["role"],
+            "visual" if queued and flag["role"] not in ("music", "sfx") else flag["role"],
             "inspect",
             flag["start"],
             flag["end"],
@@ -185,8 +183,12 @@ def assignments(root, flags, previous):
     for issue in previous:
         # When material has been removed, inspect the replacement and both sides of the cut.
         start = min(issue["start"], max(0, duration - 1))
-        add(issue["role"], "recheck", start, min(duration, issue["end"]), original=issue)
-    return items
+        role = issue["role"]
+        if queued and role not in ("music", "sfx"):
+            role = "visual"
+            issue = {**issue, "worker": "astra_scene"}
+        add(role, "recheck", start, min(duration, issue["end"]), original=issue)
+    return {k: v for k, v in items.items() if k in ("music", "sfx") or (k == "visual") == queued}
 
 
 def template(cut, role, tasks):
@@ -194,6 +196,8 @@ def template(cut, role, tasks):
     rows = {}
     for key, item in tasks.items():
         row = {"decision": "pending", "evidence": "", "at": item["start"], "fix": "", "retest": ""}
+        if role == "visual":
+            row["caption_only"] = False
         if role == "2d":
             row["worker"] = item.get("original", {}).get("worker", "motion_2d")
         if role == "cinematography":
@@ -207,6 +211,7 @@ def template(cut, role, tasks):
         "cut": cut,
         "reviewer": reviewer,
         "played_final": False,
+        **({"played_voice_only": False, "checked_captions": False} if role == "visual" else {}),
         "playback_method": "",
         "checks": {k: "" for k in checks},
         "items": rows,
@@ -286,7 +291,13 @@ def prepare(root):
             )
             require(
                 snapshot["outputs"]["Film.mp4"] != before["Film.mp4"]
-                or (changed_caption and all(r["role"] in ("2d", "3d") for r in previous)),
+                or (
+                    changed_caption
+                    and all(
+                        r["role"] in ("2d", "3d") or r["worker"] == "finishing_editor"
+                        for r in previous
+                    )
+                ),
                 "Outstanding changes require a revised Film.mp4",
             )
     cut = digest([snapshot, parent])
@@ -299,6 +310,7 @@ def prepare(root):
         "previous": parent,
         "fingerprint": snapshot,
         "master": "out/Film.mp4",
+        "voice_only": "out/Voice-only.mp4",
         "duration": total,
         "assignments": tasks,
         "queued": enabled(root),
@@ -355,6 +367,11 @@ def evaluate(role, report, packet, contexts=None):
             pending.append("synchronized master playback")
     if report.get("played_final") is not True or not meaningful(report.get("playback_method")):
         pending.append("final playback")
+    if role == "visual":
+        if report.get("played_voice_only") is not True:
+            pending.append("synchronized voice-only master playback")
+        if report.get("checked_captions") is not True:
+            pending.append("aligned caption inspection")
     if packet.get("queued") and pending:
         # A missing screening or an invalid reviewer cannot direct a revision.
         return pending, []
@@ -374,6 +391,8 @@ def evaluate(role, report, packet, contexts=None):
         if task["kind"] == "recheck":
             needed.append("worker_response")
         assigned = task.get("worker", task.get("original", {}).get("worker", owner))
+        if role == "visual":
+            assigned = "finishing_editor" if row.get("caption_only") is True else owner
         if role == "2d":
             assigned = row.get("worker", assigned)
             require(assigned in ("style_2d", "frame_2d", "motion_2d"), "Unknown 2D repair owner")

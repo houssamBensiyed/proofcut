@@ -1,6 +1,6 @@
 # Design sources
 
-The studio uses two small, repository-local Codex skills. The adapted workflows use the project's actual JSON, Python compositor, Three.js r187, review gates and 24 fps clock. No external agent installer, template collection or runtime service is needed. Load just the relevant skill. These are the GitHub revisions used for the design study.
+The [pinned manifest](../studio/visual_sources.json) makes all five original trees available through `python -m studio library fetch`. Use [selective lookup](astra.md#look-up-a-guide) and read the originals as reference material. The unmodified notices are also in [licenses](licenses). Verify third-party rights separately.
 
 | Upstream | Adaptation |
 | --- | --- |

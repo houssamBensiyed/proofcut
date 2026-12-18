@@ -118,21 +118,11 @@ class Planning(Project):
             "narrator",
             "music_marker",
             "sfx_marker",
-            "scene_director",
-            "scene_director_reviewer",
-            "style_2d",
-            "frame_2d",
-            "lighting_3d",
-            "camera_3d",
-            "cinematography_reviewer",
-            "motion_2d",
-            "motion_3d",
-            "footage_assignator",
+            "astra_orchestrator",
+            "astra_scene",
             "finishing_editor",
             "music_reviewer",
             "sfx_reviewer",
-            "motion_2d_reviewer",
-            "motion_3d_reviewer",
         }
         from studio import routing
 

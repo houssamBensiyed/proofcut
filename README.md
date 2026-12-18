@@ -15,7 +15,7 @@
 
 Give Codex a subject and a running time. Proofcut takes the film through research, writing, narration, shot design, editing, sound and independent review. You get a **1080p film at 24 fps**, a second cut with narration alone, English subtitles, chapters and a record of the sources behind the film.
 
-The **proof** starts with a passage in a source and continues through the review of the finished **cut**. Each assignment records its inputs, who did the work and how the result was checked. If a camera move needs changing, the queue reopens the camera work, the render and the affected reviews. The approved set and lighting can stay in place.
+The **proof** starts with a passage in a source and continues through the review of the finished **cut**. Each assignment records its inputs, who did the work and how the result was checked. If a camera move needs changing, the queue returns the shot to its Astra scene owner and reopens the affected reviews. Independent takes can stay in place.
 
 ## Start a film
 
@@ -33,9 +33,9 @@ Codex keeps the film under `projects/<slug>/`. To resume, give Codex that folder
 | Sound | How the score fits the narrated picture, then how effects fit the scored cut |
 | Delivery | Synchronized playback of the exported film, timecoded corrections and a new review after changes |
 
-Codex launches the specialists. Python prepares assignments, tracks dependencies, renders media and checks the returned files. The host needs access to **Astra 6.3** for creative decisions, writing and independent review, and **Terra 6.1** for execution. Terra is the preferred coordinator. A host with a fixed main model can still dispatch the specialists. Work that needs an unavailable model or synchronized playback stays pending.
+Codex launches the specialists. Python prepares assignments, tracks dependencies, renders media and checks the returned files. The host needs access to **Astra 6.3** for creative decisions, writing and independent review, and **Terra 6.1** for research collection, narration, audio implementation and export. A host with a fixed main model can still dispatch the specialists. Work that needs an unavailable model or synchronized playback stays pending.
 
-The [technique catalog](docs/technique-coverage.md) covers 276 techniques in 63 groups. The [queue](docs/workflow.md) calls only the teams a scene needs. Each team has a planner, a worker and a separate reviewer.
+Two [Astra roles](docs/astra.md) handle picture. The orchestrator directs the film and screens the assembled edit and both masters. Each scene owner designs, codes, renders, inspects and revises one scene. The [catalog](docs/technique-coverage.md) organizes 76 techniques into five scene types. Owners can consult 132 styles and 40 skills, or hold an original source without styling. Check [verification and open work](docs/astra-verification.md) for the limits of the compatibility review.
 
 ## Installation
 
@@ -46,6 +46,14 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e .
 npm ci
+```
+
+Before production, use Git to download the [pinned references](docs/design-sources.md) once. The cache stays local. You can browse the index and run the unit tests without downloading the references.
+
+```sh
+python -m studio library fetch
+python -m studio library check
+python -m studio pyramid
 ```
 
 The [cinema renderer](docs/cinema.md) uses the fonts installed by npm. Its 3D path requires Linux, fontconfig and EGL with OpenGL 3.3. Mesa software rendering works. The [standard Three.js renderer](docs/motion.md#threejs-production) uses Chromium with WebGL2. Set `CHROMIUM_PATH` if the browser is outside your system path.
@@ -83,7 +91,7 @@ python -m studio status "$P"
 python -m studio next "$P"
 ```
 
-For manual setup, follow [Create a production](docs/production.md#1-create-a-production). New projects use the queue automatically. For older projects, read the [migration steps](docs/workflow.md) before enabling the queue.
+For manual setup, follow [Create a production](docs/production.md#1-create-a-production). New projects use the queue automatically. For older projects, read the [migration steps](docs/astra.md#reopen-an-older-film) before enabling the queue.
 
 After export, look in the project’s `out/` directory.
 
@@ -106,7 +114,7 @@ The project keeps a timestamped history in `workflow/delegations.jsonl` and the 
 ## Production guides
 
 - [Coordinator instructions](AGENTS.md) and [specialist handoffs](docs/specialists.md)
-- [Scene direction](docs/direction.md), [visual choices](docs/visuals.md) and [technique dependencies](docs/pyramid.md)
+- [Scene direction](docs/direction.md), [visual choices](docs/visuals.md) and [technique selection](docs/pyramid.md)
 - [Artwork and motion](docs/motion.md), [cinema rendering](docs/cinema.md) and [sound](docs/sound.md)
 - [Production and export](docs/production.md) and [final review](docs/review.md)
 

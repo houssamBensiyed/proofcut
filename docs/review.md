@@ -1,6 +1,6 @@
 # Independent review of the final cut
 
-The [scene reviewer](direction.md) checks proposed treatments before production. These five final reviewers inspect the completed movie. An export is a **review candidate**. Only a successful verification for the current cut completes this quality review. Rights, factual accuracy and final caption alignment still need the finishing editor's release checks.
+The orchestrator reviews the complete narrated sequence and both final encodes. Independent music and effects reviewers check the finished mix. Use the assigned forms for the exact cut.
 
 ## Start a review
 
@@ -16,17 +16,15 @@ python -m studio status "$P"
 
 Export decodes the masters, scans for potential problems and creates a version directory under `reviews/`. Use the directory printed by the command. Its ID is also in `reviews/current.json`. Each version has a shared `manifest.json` and separate response forms.
 
-The coordinator supplies each independent reviewer with the **same** `out/Film.mp4`, current version directory, relevant sources, captions and the plan. Keep the cut fixed during playback. The five reviewers can work in parallel after export. The coordinator gives each only their own response file to edit. Original workers never approve their own work.
+The coordinator supplies each independent reviewer with the **same** `out/Film.mp4`, current version directory, relevant sources, captions and the plan. Keep the cut fixed during playback. The three reviewers can work in parallel after export. The coordinator gives each only their own response file to edit. Scene owners never approve the master.
 
 | Reviewer | Response file | Send repairs to | What to inspect |
 | --- | --- | --- | --- |
 | music_reviewer | `music.json` | music_marker | Every intersection of a cue with spoken narration, rests, transitions, opening, ending and the emotional arc |
 | sfx_reviewer | `sfx.json` | sfx_marker | Every event against the action, speech and current score, including missing or redundant sounds |
-| motion_2d_reviewer | `2d.json` | style_2d, frame_2d or motion_2d | Every 2D shot, visible evidence, type, motion, adjacent cuts and TV readability |
-| motion_3d_reviewer | `3d.json` | motion_3d | Every 3D shot, physical continuity, rendering and visible reconstruction labels |
-| cinematography_reviewer | `cinematography.json` | lighting_3d and camera_3d | Separate lighting and lens observations for every Three.js reconstruction |
+| astra_orchestrator | `visual.json` | astra_scene | Every scene, both sides of each cut, recurring details, motion, data, evidence, disclosures, captions and synchronization on both masters |
 
-Edit the files **inside the version directory**. The similarly named plans in the production root belong to the workers. Music and SFX always have a whole-film review. A visual department without shots, flags or outstanding issues is marked inapplicable automatically.
+Edit files inside the version directory. For visual review, play Film.mp4 and Voice-only.mp4 at normal speed with synchronized sound. Check the aligned English.srt. Record `played_voice_only` and `checked_captions` in addition to the shared viewing fields. Leave unperformed checks pending.
 
 ## Play the film before judging it
 
@@ -54,7 +52,7 @@ Playback access varies across Codex environments. If a reviewer cannot see the m
 
 **Cinematography.** On every 3D shot review lighting and camera separately. For lighting inspect exposure, silhouette, key direction, shadow continuity and flicker across the whole move. For camera check the path, acceleration, field of view, focal plane, depth of field, background separation, horizon and the settled reveal. Report an offending frame and specific correction in each applicable item. A shot can have two different repairs.
 
-For a 2D repair, set `worker` to `style_2d` for global typography or palette, `frame_2d` for layout and layer problems, or `motion_2d` for animation. Keep the assigned `lighting_3d` or `camera_3d` worker for individual cinematography items. The cinematography overview can address either.
+Send visual repairs to the affected scene owner. Use `python -m studio return-task "$P" V01.scene REQUEST_ID` with the actual scene ID and request from the current cut.
 
 ## What the scanner flags
 
@@ -71,7 +69,7 @@ Each flag creates a mandatory inspection item. The scanner uses downscaled lumin
 
 Keep the cut ID, assigned reviewer and all item IDs unchanged. In queued productions fill `agent` using the [dispatch record](specialists.md#record-the-dispatch). Set `synchronized` only after playing the actual master with its soundtrack in sync. Use a fresh reviewer context, separate from planning and execution. Set `played_final` to true only after actual playback, describe the method in `playback_method`, and give each entry in `checks` a concrete observation. Keep `decision` pending while evidence is missing.
 
-For each item, enter the exact master time in `at`, unique evidence and a decision of `pass` or `revise`. For a tone item, include `heard_tone` and `fit_to_words`. A revision needs a specific `fix` and a measurable `retest`. Leave both blank on a pass. Use the overview item to flag whole-film continuity problems or omissions. For a recheck include the worker's reply in `worker_response` and describe what changed in the new playback.
+For each item enter the exact master time in `at`, unique evidence and a decision of `pass` or `revise`. For tone include `heard_tone` and `fit_to_words`. For a recheck include `worker_response`. Give a specific fix and observable retest on revisions. Mark `caption_only` only for a separate subtitle file error. Use `return-task PROJECT export.plan REQUEST_ID` for this case. For on-screen visual errors return the scene containing the reported master timestamp.
 
 ## Send fixes and verify the revision
 
@@ -81,7 +79,7 @@ python -m studio verify "$P"
 
 The command writes `out/review-status.json` and the current version's `fixes.csv`, `requests.json` and `verdict.json`. An incomplete review or outstanding revision returns a nonzero exit. Read the report before continuing. A missing or changed input may instead require a new export.
 
-1. The coordinator uses `return-task` and `next` to forward each request ID, time, evidence, proposed correction and acceptance test to the assigned specialist. Inspect the old cut before editing. The worker replies with the ID, what changed and their own test result.
+1. Use `return-task` and `next` to forward the request ID, time, evidence, correction and acceptance test to the affected scene or sound plan. Inspect the old cut before editing.
 2. Repair the affected visual components and render updated clips first. Rebuild picture after any visual change. Watch the narrated picture, reseal music and run preview before the SFX specialist watches the scored revision. For music-only changes start at the music stage. For effects-only changes start at the SFX stage.
 3. Export a new cut. Identical output and inputs retain the existing review. Changing a rejected decision to pass on the same cut cannot close a recorded request. The new manifest carries outstanding requests into recheck items, including those for removed shots.
 4. Repeat independent playback on the revised master. Check the original defect, both neighboring cuts and any new problem caused by the repair. Run verification again. Preserve all previous version directories.

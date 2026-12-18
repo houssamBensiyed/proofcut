@@ -71,6 +71,8 @@ def standard_signature(root, scene):
     sid = scene["id"]
     base = "shots/" + sid
     recipe = read(root, base + ".motion")
+    require("standard" in scene.get("renderers", ["standard"]), "Standard outside assignment")
+    require(not {"wipe", "wipes"}.intersection(recipe), "Use wipe on layer tracks only")
     require(
         scene.get("renderer", "standard") == recipe.get("renderer", "standard") == "standard",
         "Renderer differs from approved direction",

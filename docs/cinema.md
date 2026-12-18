@@ -13,9 +13,9 @@ npm ci
 
 ## Choose a production path
 
-Astra specifies the claim, evidence limits, scale, frame numbers, build instructions and a muted acceptance check for each beat. In the corresponding `techniques.json` row set `"renderer":"cinema"` for layered editorial graphics, dimensioned solids, custom rigid assemblies and physically staged macro views. Set `"renderer":"standard"` for GLB clips, mapped 3D artwork, depth of field, multiple lights or the legacy routes and layer composer. Existing plans without that field retain their previous behavior. For footage and records omit the field.
+The orchestrator sets the allowed `renderers` in [the scene assignment](astra.md#direct-the-film). Choose `cinema` for layered editorial graphics, dimensioned solids, custom rigid assemblies and physically staged macro views. Choose `standard` for GLB clips, mapped 3D artwork, depth of field or multiple lights. For a native shot allow the chosen native renderer and use the corresponding 2D or 3D mode.
 
-Work from the sealed shot brief. The worker should compare a small set of reference frames, then encode once. Add a `proof` array of extra local frame numbers to the recipe to inspect contact or a fast transition. At 24 fps the frame after the last key must still be intentional.
+Compare reference frames before encoding. Add a `proof` array of extra local frame numbers to inspect contact or a fast transition. At 24 fps the frame after the last key must still be intentional.
 
 ```sh
 python -m studio clearance "$P"
@@ -24,14 +24,16 @@ python -m studio render "$P" "$ID" --proof
 python -m studio render "$P" "$ID"
 ```
 
-The production command writes `shots/ID.mp4` at 1920×1080 and a `shots/ID.render.json` receipt. An unchanged render reuses the clip. Proofs are individual PNGs. The standard 2D and npm 3D entry points also recognize cinema recipes. Use the normal shot record in `shots.json` with offset zero. The picture command checks the clip hash, approved scene and renderer inputs. Rebuild the picture before the sound screenings.
+The production command writes `shots/ID.mp4` at 1920×1080 and a `shots/ID.render.json` receipt. An unchanged render reuses the clip. Proofs are individual PNGs. [Register the take](astra.md#build-and-inspect-a-take) and inspect the narrated result before submission.
 
 ## Design an original graphic
 
-Use an annotated storyboard and a single set of palette and type roles for each film. The frame artist designs the layout. The animator copies the approved composition and actual style values into `shots/ID.motion.json` and adds tracks. Define each layer by `id`, `kind` and `xy`. Use the same ID as the key in `tracks` and place frame numbers in `proof` to inspect critical moments.
+Use an annotated storyboard and a single set of palette and type roles for each film. As scene owner, put the composition, motion tracks and actual style values in `shots/ID.motion.json`. Define each layer by `id`, `kind` and `xy`. Use the same ID as the key in `tracks` and place frame numbers in `proof` to inspect critical moments.
+
+For a shared semantic color, declare its key in the assigned scene’s `tokens` and define the color in `identity.json`. Bind it in the motion recipe with `"palette_tokens":{"accent":"stop"}`. Use `accent` as the mark color. Inspect the resolved color on the encoded frames.
 
 - The origin is top left. Coordinates are local to `xy`. List layers from back to front. The layout checks title bounds at render time. Reserve room for captions and the 3D disclosure. Inspect the actual type at the start, midpoint and end.
-- Each keyed track starts at frame zero. Use `dx`, `dy`, `scale`, `angle` in degrees, `opacity` and `wipe` in [0,1]. Repeat values on hold keys. Omitted properties reset to defaults. A key with `linear:true` gives constant speed to the next key. Otherwise the studio eases in and out.
+- Each keyed track starts at frame zero. Use `dx`, `dy`, `scale`, `angle` in degrees, `opacity` and `wipe` in [0,1]. Wipe is unsupported on text and ellipses. Repeat values on hold keys. Omitted properties reset to defaults. A key with `linear:true` gives constant speed to the next key. Otherwise the studio eases in and out.
 - `text` and `counter` use a baseline anchor, size in pixels, alignment from 0 to 1, optional tracking, and a face from `mono, tall, ital, reg, bold, black`. Color accepts hex or `ink, paper, cream, amber, accent`. The plate can be `ink` or `paper`. The counter uses wipe for interpolation. Use integer endpoints, optional `digits` and a suffix. For discrete events show the observed values at their actual times.
 - `ellipse`, `arc` and `orbit` use full `size:[width,height]` around the center. Arc and orbit support `start` and `sweep` in degrees. Wipe reveals the path and moves the orbit marker. Use `stroke:0` to fill an ellipse. `dimension` uses a centered length. A `rule` grows rightward from the upper left. A `pulse` expands from its radius. `route` traces local points by distance. Add `marker:12` for a moving endpoint.
 - To composite registered artwork, set `art_scene` to this shot ID. Map actual layer names to their current project-relative files under `images`. A layer of kind `image` names the binding in `source` and has an upper left anchor, a pixel size, optional `halftone` pitch in source pixels and a wipe. Preserve the source aspect. Avoid screening archival evidence that needs close reading.
@@ -40,15 +42,15 @@ Use an annotated storyboard and a single set of palette and type roles for each 
 
 ## Stage the geometry
 
-The set artist writes `shots/ID.scene.json` using the same named Three.js objects and local pivot keys as the [standard set](motion.md). The first key of each track is frame zero. Rotations and turns are radians. Use metres consistently across objects, lights and lens keys. Declare `materials` by name. Give each mesh in `objects` a `name`, `shape`, `position` and `material`. For rotating assemblies, define a group at the joint before its children and key its local `turn`.
+Write `shots/ID.scene.json` using the same named Three.js objects and local pivot keys as the [standard set](motion.md). The first key of each track is frame zero. Rotations and turns are radians. Use metres consistently across objects, lights and lens keys. Declare `materials` by name. Give each mesh in `objects` a `name`, `shape`, `position` and `material`. For rotating assemblies, define a group at the joint before its children and key its local `turn`.
 
 Add bevelled boxes, cylinders, ellipsoids, tubes, rings and revolved profiles. Ellipsoid sizes are full diameters. Lathe `profile` is an ordered array of [radius,height] pairs about Y. The renderer supports a generic material color, metalness and roughness. A named finish overrides these with a procedural surface. Choices include foil, gold, copper, brass, chrome, iron, silver, lens, ivory, black, wood, lacquer, dish, vinyl and lamp. A lamp finish is emissive in appearance only. Use the browser path for cast light from multiple fixtures. Layer titles on a reconstruction with the same `layers` and `tracks` fields as a diagram. The approved disclosure is applied automatically.
 
-The lighting artist provides `shots/ID.lights.json`. A key direction points toward the source. Span is the half width of a square shadow volume around center. Frame the contact area closely to preserve shadow resolution.
+Supply `shots/ID.lights.json`. A key direction points toward the source. Span is the half width of a square shadow volume around center. Frame the contact area closely to preserve shadow resolution.
 
 Specify `direction`, `span`, `exposure`, key `color` and `fill`. The optional `center` defaults to the world origin.
 
-The camera artist provides `shots/ID.camera.json`. Each key sets `frame`, `position`, `look` and vertical `fov` in degrees. A single camera path can also use top-level keys. For cuts, each cut starts a new local key sequence. The first cut starts at 0. Roll endpoints are degrees. Glide mixes steady travel with an eased start and stop. This renderer uses sharp optics.
+Supply `shots/ID.camera.json`. Each key sets `frame`, `position`, `look` and vertical `fov` in degrees. A single camera path can also use top-level keys. For cuts, each cut starts a new local key sequence. The first cut starts at 0. Roll endpoints are degrees. Glide mixes steady travel with an eased start and stop. This renderer uses sharp optics.
 
 For more complex objects reuse [the part builders](../tools/designs/parts.mjs). Register reviewed Three.js assemblies in [the compiler](../tools/cinema.mjs). Mark independently moving groups with `userData.moving=true` and derive their complete transform from the local frame. Designers can add an original Python drawing module under `studio/cinema` and register its draw function and source dependencies in `engine.py`. Register the design in `render_specs.check_design` as well. Do not load scripts from project JSON. A new model needs its own surfaces, proportions and motion. Inspect the projection, shadow contact, tracking and readability before judging the result.
 

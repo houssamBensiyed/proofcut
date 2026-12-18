@@ -2,9 +2,8 @@
 
 import re
 import tomllib
-from functools import lru_cache
 
-from . import recipes, routing, specialists
+from . import routing, specialists
 from .direction import REVIEWER, specific
 from .plan import require
 
@@ -26,24 +25,19 @@ AGENT_REPORT = (
 )
 
 
-@lru_cache(maxsize=1)
 def catalog():
-    return {
-        specialists.role(k, phase): (k, phase) for k in recipes.BOOK for phase in specialists.PHASES
-    }
+    return sorted(routing.ASTRA_ROLES | routing.SUPPORT_ROLES)
 
 
 def resolve(role, routes):
-    if role not in catalog() and role in routes:
-        return {**routes[role], "profile": f".codex/agents/{role}.toml"}
-    require(role in catalog(), f"Unknown specialist {role}")
-    return specialists.route(*catalog()[role])
+    require(role in catalog() and role in routes, f"Unknown specialist {role}")
+    require(routes[role]["model"] == expected(role), f"Unexpected model for {role}")
+    return {**routes[role], "profile": f".codex/agents/{role}.toml"}
 
 
 def expected(role):
-    if role in catalog():
-        return TERRA if catalog()[role][1] == "worker" else ASTRA
-    return ASTRA if role in routing.ASTRA_ROLES else TERRA
+    # Historical reports still need their original identity checked. They have no dispatch route.
+    return ASTRA if role in routing.ASTRA_ROLES or role.endswith("_reviewer") else TERRA
 
 
 def actor_form(role):
@@ -130,51 +124,11 @@ def identity(job, answer, previous, *, task_name=None):
 def handoff(folder, job):
     """Materialize a concise prompt without relying on recursive Codex discovery."""
 
-    def instructions(role):
-        if role in catalog():
-            return specialists.profile(*catalog()[role])["developer_instructions"]
-        path = specialists.ROOT / ".codex/agents" / (role + ".toml")
-        return tomllib.loads(path.read_text(encoding="utf8"))["developer_instructions"]
-
     role = job["role"]
-    lines = [f"# {role}", "", instructions(role), ""]
-    # A technique specialist also needs the craft constraints of the actual output.
-    data = job["inputs"]
-    if role in catalog() and job["kind"] != "contribution":
-        dept = data.get("department") or (data.get("compare_against") or {}).get("department")
-        phase = catalog()[role][1]
-        if dept in routing.DEPARTMENTS:
-            base = data.get("execution_role") if phase == "worker" else f"{dept}_{phase}"
-            if base:
-                lines.extend(["## Department constraints", "", instructions(base), ""])
-    if "render_specs" in job.get("form", {}):
-        lines.append(
-            "Astra owns render_specs. Supply the full renderer JSON object for every named path. "
-            "Base the staging on the current shot and its references. "
-            "Specify the proof setup and observable rejection criteria. "
-            "Never ask Terra to fill missing values. See docs/specialists.md."
-        )
-    if job["kind"] == "implementation_plan" and any(
-        key.startswith("3D/") for key in job["form"].get("tests", {})
-    ):
-        lines.append(
-            "For this 3D proof specify the camera, lens and lighting or refer to the approved rigs. "
-            "Specify observable failure conditions at the closest view and the narrative reveal."
-        )
-    if data.get("implementation_plan", {}).get("render_specs"):
-        lines.append(
-            f"Run python -m studio apply-plan PROJECT {folder.name} to write the issued JSON. "
-            "Do not edit those files or change the renderer or its sources. Execute the proof "
-            "and record evidence. For a missing or conflicting choice, use clarify and stop."
-        )
-    if job["kind"] == "review" and any(
-        key.startswith("3D/") for key in job["form"].get("checks", {})
-    ):
-        lines.append(
-            "Judge the image against the story and the director's references, even if the recipe "
-            "matches exactly. Identify weak silhouettes, plastic surfaces, missing contact shadows "
-            "or unmotivated camera moves at specific frames. Return an inadequate plan for revision."
-        )
+    require(role in catalog(), f"Unknown specialist {role}")
+    path = specialists.ROOT / ".codex/agents" / (role + ".toml")
+    instructions = tomllib.loads(path.read_text(encoding="utf8"))["developer_instructions"]
+    lines = [f"# {role}", "", instructions, ""]
     lines.extend(
         [
             "## Current assignment",

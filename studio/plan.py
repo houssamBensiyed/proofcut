@@ -30,11 +30,11 @@ def read(root, name):
 
 def save(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".part")
-    tmp.write_text(
-        json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf8"
-    )
-    tmp.replace(path)
+    from tempfile import NamedTemporaryFile
+
+    with NamedTemporaryFile("w", encoding="utf8", dir=path.parent, delete=False) as tmp:
+        tmp.write(json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
+    Path(tmp.name).replace(path)
 
 
 def digest(item):
@@ -184,27 +184,20 @@ def score(root, f, m, ready=False):
 
 
 def validate(root, through="sfx", ready=False):
-    from .direction import details, validate_scene
+    from .direction import details
 
     f = film(root)
     sections = {s["id"]: s for s in f["sections"]}
     v = read(root, "techniques")
     rows(v, f["target_seconds"], contiguous=True, frame_grid=True)
-    for r in v:
-        fields(r, "section", "technique", "why", "movement")
-        section = sections.get(r["section"])
-        require(
-            section and section["start"] <= r["start"] < r["end"] <= section["end"],
-            f"Split {r['id']} at section boundary",
-        )
-        require(r["mode"] in ("2d", "3d", "footage", "evidence"), "Choose a visual mode")
-        if r["mode"] == "3d":
-            fields(r, "disclosure")
-        require(isinstance(r.get("icons", []), list), "icons must be an array")
-        for icon in r.get("icons", []):
-            fields(icon, "subject", "purpose")
-            require(r["mode"] in ("2d", "3d"), "Put illustrative overlays in a separate animation")
-        validate_scene(r, section)
+    from .workflow import enabled
+
+    if enabled(root):
+        from .astra import validate as validate_astra
+
+        validate_astra(root, v, f)
+    else:
+        validate_legacy(v, sections)
     if through == "techniques":
         return None
     m = read(root, "music")
@@ -224,11 +217,35 @@ def validate(root, through="sfx", ready=False):
     return coverage
 
 
+def validate_legacy(v, sections):
+    from .direction import validate_scene
+
+    for r in v:
+        fields(r, "section", "technique", "why", "movement")
+        section = sections.get(r["section"])
+        require(
+            section and section["start"] <= r["start"] < r["end"] <= section["end"],
+            f"Split {r['id']} at section boundary",
+        )
+        require(r["mode"] in ("2d", "3d", "footage", "evidence"), "Choose a visual mode")
+        if r["mode"] == "3d":
+            fields(r, "disclosure")
+        require(isinstance(r.get("icons", []), list), "icons must be an array")
+        for icon in r.get("icons", []):
+            fields(icon, "subject", "purpose")
+            require(r["mode"] in ("2d", "3d"), "Put illustrative overlays in a separate animation")
+        validate_scene(r, section)
+
+
 def signature(root, stage, *, submit=False):
     from .direction import clearance
     from .spotting import checksum, viewing
 
     if stage == "techniques":
+        from .workflow import enabled, gate
+
+        if enabled(root):
+            return gate(root, "scene.plan")
         return clearance(root, submit=submit)
     docs = read(root, stage)
     names = set()

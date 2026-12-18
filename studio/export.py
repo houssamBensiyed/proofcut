@@ -144,7 +144,7 @@ def conform(root, scene, shot, out):
 
 
 def picture(root):
-    from . import assembly
+    from . import astra
     from .workflow import enabled, gate
 
     locked(root, "techniques")
@@ -152,7 +152,14 @@ def picture(root):
     from .workflow import require_work
 
     require_work(root, "picture", "picture")
-    require(not artwork(root), "Unresolved scene artwork. Run the artwork command.")
+    if enabled(root):
+        from .workflow import Run
+
+        run = Run(root)
+        run.run("visuals")
+        save(root / "shots.json", astra.shot_rows(run))
+    else:
+        require(not artwork(root), "Unresolved scene artwork. Run the artwork command.")
     f = film(root)
     scenes = read(root, "techniques")
     shots = read(root, "shots")
@@ -163,11 +170,7 @@ def picture(root):
     for scene, shot in zip(scenes, shots):
         check_asset(root, shot, True)
         if enabled(root):
-            require(
-                shot["file"] == assembly.shot_file(scene) and shot["offset"] == 0,
-                "Use the exact reviewed clip",
-            )
-            shot = {**shot, "file": f"shots/{scene['id']}.mp4"}
+            continue
         if scene["mode"] in ("2d", "3d") and scene.get("renderer") == "cinema":
             from .cinema.engine import configuration
 
@@ -230,6 +233,8 @@ def picture(root):
     )
     (work / "list").write_text("\n".join(manifest) + "\n")
     mux(root, "Picture", "picture-voice", concat=True)
+    if enabled(root):
+        save(root / "out/picture.json", astra.picture_signature(root))
     issue(root, "music")
 
 

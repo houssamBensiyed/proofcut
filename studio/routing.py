@@ -5,79 +5,46 @@ from pathlib import Path
 
 from .plan import film, locked, read, require
 
-PLANNERS = {"scene_director", "scene_director_reviewer"}
-DEPARTMENTS = {
-    "style_2d",
-    "frame_2d",
-    "lighting_3d",
-    "camera_3d",
-    "motion_2d",
-    "motion_3d",
-    "artwork",
-    "footage",
-    "assembly",
-    "picture",
+VISUAL_ROLES = {"astra_orchestrator", "astra_scene"}
+ASTRA_ROLES = VISUAL_ROLES | {
+    "production_director",
+    "editorial_reviewer",
+    "story_editor",
+    "export_planner",
+    "music_selection_reviewer",
+    "sfx_selection_reviewer",
+    "music_director",
+    "music_reviewer",
+    "sfx_director",
+    "sfx_reviewer",
 }
-ASTRA_ROLES = (
-    PLANNERS
-    | {f"{department}_{phase}" for department in DEPARTMENTS for phase in ("planner", "reviewer")}
-    | {
-        "export_planner",
-        "music_selection_reviewer",
-        "sfx_selection_reviewer",
-        "production_director",
-        "editorial_reviewer",
-        "story_editor",
-        "music_director",
-        "sfx_director",
-        "music_reviewer",
-        "sfx_reviewer",
-        "motion_2d_reviewer",
-        "motion_3d_reviewer",
-        "cinematography_reviewer",
-    }
-)
+SUPPORT_ROLES = {"researcher", "narrator", "finishing_editor", "music_marker", "sfx_marker"}
 WORKERS = {"gpt-6.1-terra"}
-BRANCHES = {
-    "2d": ("style_2d", "frame_2d", "motion_2d"),
-    "3d": ("motion_3d", "lighting_3d", "camera_3d"),
-    "footage": ("footage_assignator",),
-    "evidence": ("footage_assignator",),
-}
 
 
 def profiles(directory=None):
     directory = directory or Path(__file__).resolve().parents[1] / ".codex/agents"
     routes = {}
-    for path in sorted(directory.glob("*.toml")):
+    for path in sorted(directory.rglob("*.toml")):
         profile = tomllib.loads(path.read_text(encoding="utf8"))
         role = path.stem
+        require(
+            path.parent == directory and role in ASTRA_ROLES | SUPPORT_ROLES,
+            f"Unregistered profile {path}",
+        )
         model = profile.get("model")
         effort = profile.get("model_reasoning_effort")
-        allowed = {"gpt-6.3-astra"} if role in ASTRA_ROLES else WORKERS
+        expected = "gpt-6.3-astra" if role in ASTRA_ROLES else "gpt-6.1-terra"
         require(
-            role == profile["name"] and model in allowed and effort in ("low", "medium"),
-            f"Invalid model or effort for {role}. Expected {sorted(allowed)} at low or medium effort.",
+            role == profile["name"]
+            and model == expected
+            and effort in (("high",) if role in VISUAL_ROLES else ("low", "medium"))
+            and profile["developer_instructions"].strip(),
+            f"Invalid model or effort for {role}. Expected {expected}.",
         )
         routes[role] = {"model": model, "effort": effort}
-    required = ASTRA_ROLES.union(
-        *BRANCHES.values(),
-        {
-            "researcher",
-            "narrator",
-            "finishing_editor",
-            "music_marker",
-            "sfx_marker",
-            "music_reviewer",
-            "sfx_reviewer",
-            "motion_2d_reviewer",
-            "motion_3d_reviewer",
-            "cinematography_reviewer",
-        },
-    )
-    require(
-        required <= routes.keys(), "Missing Codex profiles. Run from an editable studio checkout."
-    )
+    missing = (ASTRA_ROLES | SUPPORT_ROLES) - routes.keys()
+    require(not missing, f"Missing Codex profiles {sorted(missing)}")
     return routes
 
 

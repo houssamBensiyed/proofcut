@@ -28,6 +28,12 @@ def inputs(root, role):
         shots = read(root, "shots")
         files["shots"] = shots
         files["media"] = {n: checksum(local(root, n)) for n in sorted({s["file"] for s in shots})}
+        from .workflow import enabled
+
+        if enabled(root):
+            # Scene receipts bind code, assets, guides, native rigs and the inspected clip.
+            files["takes"] = read(root, "out/picture")
+            return digest(files)
         # A rig or composition edit requires re-rendering before re-spotting.
         files["visual_plans"] = {
             path.name: checksum(path)

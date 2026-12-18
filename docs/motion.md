@@ -1,6 +1,6 @@
 # Making the visual sequence
 
-Run `python -m studio clearance "$P"` before production. Use the [independently approved plan](direction.md), [visual guide](visuals.md), timed narration and research. Finish the motion and footage before music selection. Use the approved project directory for `P` and the assigned shot for `ID`. Setup and plan checks generate no pictures.
+Run `python -m studio clearance "$P"` before production. Use the [orchestrator’s scene plan](direction.md), [visual guide](visuals.md), timed narration and research. Finish the motion and footage before music selection. Use the approved project directory for `P` and the assigned shot for `ID`. Setup and plan checks generate no pictures.
 
 ## Cinema shots
 
@@ -8,17 +8,7 @@ Use the [cinema renderer](cinema.md) for custom graphic layers, procedural mater
 
 ## Who owns each file
 
-| Owner | Inputs | Files in the production |
-| --- | --- | --- |
-| style_2d | Audience, period, evidence, technique plan | `style.json`, `style-notes.md` |
-| frame_2d | Style and the specific shot purpose | `shots/ID.frame.json` and assigned artwork jobs in any mode |
-| motion_2d | Approved layout and registered layers | `shots/ID.motion.json`, rendered clip and `shots/ID.render.json` |
-| motion_3d | Reconstruction brief and set dimensions | `shots/ID.scene.json`, optional GLB, registered textures, integrated render and shot record |
-| lighting_3d | Blocked geometry, scale and reveal | `shots/ID.lights.json` |
-| camera_3d | Timed blocking, viewing direction and focus target | `shots/ID.camera.json` |
-| cinematography_reviewer | Encoded master, adjacent cuts and intended reveal | The current review's `cinematography.json` |
-
-Astra defines [visual_parts](pyramid.md) with a method for each component. The assigned worker executes the sealed prompt or source instructions. Keep all animation and typography editable. Use image generation or reference edits for illustrative subjects and props. Preserve real 3D geometry for spatial reconstructions.
+Each Astra Scene Agent creates the assets, styling, composition, camera, lights, motion, rendered take and review evidence for its scene. Use the [assignment contract](astra.md) and [artwork guide](pyramid.md). Keep shared versions under orchestrator control.
 
 ## Prepare moving parts
 
@@ -51,7 +41,7 @@ The project keeps the original, layer files and provenance under `art/`. Changin
 
 **Style.** The style specialist implements Astra's specified fonts and checks contrast and readability for TV. Set palette names, sizes and weights once. Document grid, safe areas, source labels and timing in the style notes. Define the palette in `colors` and give each role under `type` a licensed `font` path, `size` in pixels and `color`.
 
-**Composition.** The Astra planner specifies how the viewer discovers the detail. Terra implements that layout. Position each registered part with the same canvas origin and width. Coordinates are 1920 × 1080 pixels. Use one approved role per text layer. A directed `plate` can replace the flat background. Use the exact registered path for an image model background. If the source aspect ratio differs, Astra specifies a 16∶9 `plate_crop` as `[left, top, right, bottom]` in source pixels. Request clarification for a missing crop. In `shots/ID.frame.json` specify a `background` and ordered `layers`. Give each layer an `id` and `xy`. Use `art` and `width` for registered parts, or `type` and `text` for typography.
+**Composition.** As the Astra scene owner, decide how the viewer discovers the detail and implement the layout. Position each registered part with the same canvas origin and width. Coordinates are 1920 × 1080 pixels. Use one approved role per text layer. A directed `plate` can replace the flat background. Use the exact registered path for an image model background. If the source aspect ratio differs, Astra specifies a 16∶9 `plate_crop` as `[left, top, right, bottom]` in source pixels. Request clarification for a missing crop. In `shots/ID.frame.json` specify a `background` and ordered `layers`. Give each layer an `id` and `xy`. Use `art` and `width` for registered parts, or `type` and `text` for typography.
 
 **Animation.** Astra chooses frame times from the spoken cue and the technique. In `shots/ID.motion.json` key each moving layer by ID under `tracks`. Start at `frame` zero. Use a separate 3D shot when a part swings toward the camera.
 
@@ -65,11 +55,11 @@ For measured horizontal marks and separators use a layer with `"rule": [width, h
 
 Install the locked dependencies using `npm ci`. Use the assigned shot’s `.scene.json`, `.lights.json` and `.camera.json` files under `shots/`.
 
-1. **Stage the scene.** Follow the [spatial skill](../.agents/skills/documentary-three/SKILL.md). For complex sets the scene artist uses a self-contained local GLB with named meshes, animation clips, physical scale in metres and no embedded cameras or lights. The scene file points to the GLB with `file`, lists active clip names under `clips` and maps mesh names to artwork layers in `textures`. Each textured mesh needs a single material and matching UVs. Use genuine 3D geometry, joints and occlusion. Set a visible reconstruction label in the technique plan.
+1. **Stage the scene.** Follow the [spatial skill](../.agents/skills/documentary-three/SKILL.md). For complex sets use a self-contained local GLB with named meshes, animation clips, physical scale in metres and no embedded cameras or lights. The scene file points to the GLB with `file`, lists active clip names under `clips` and maps mesh names to artwork layers in `textures`. Each textured mesh needs a single material and matching UVs. Use genuine 3D geometry, joints and occlusion. Set a visible reconstruction label in the technique plan.
 
    For an original measured set use `materials` and ordered `objects` instead of `file`. A material has a six-digit hex color and optional roughness and metalness from 0 to 1. Give every object a unique name, shape, position and optional rotation in radians. Use a named group as a pivot and declare it before its children. A box has width, height and depth in metres with optional bevel radius. A cylinder has top radius, height and bottom radius. Set the material on each mesh. Per-object `keys` start on frame zero. Each specifies a local `offset` and `turn` relative to the original pose, defaulting to zero. The final pose holds. A `linear` start key gives constant speed. Use GLB for skinned characters or detailed models.
 
-2. **Light the set.** Give the lighting specialist the world coordinates, set dimensions and blocking. Choose hemisphere, directional, spot or point lights, positions, colors, intensity and exposure. Set targets on directional and spot lights. Use shadows where they clarify contact. Check changing silhouettes, dark detail and glare over the full camera path.
+2. **Light the set.** Use the established world coordinates, set dimensions and blocking. Choose hemisphere, directional, spot or point lights, positions, colors, intensity and exposure. Set targets on directional and spot lights. Use shadows where they clarify contact. Check changing silhouettes, dark detail and glare over the full camera path.
 3. **Move the camera.** Start on frame zero. Set world-space `position`, `look` and vertical `fov` in degrees on every key. `focus` is a distance in metres and defaults to the distance to the look target. The BokehPass `aperture` and `maxblur` parameters control simulated blur. Keep the focus on the evidence, avoid excessive blur and inspect foreground edges. Smooth interpolation settles at each key. Set `linear` on a starting key for a constant-speed segment.
 4. **Integrate.** Check both specialists' files against the set. Set `CHROMIUM_PATH` to the local Chromium executable when it is outside the system path. Use only trusted production files. The renderer loads the set or requested GLB, local modules and selected textures, advances the scene at 24 fps and pipes frames into FFmpeg.
 
@@ -79,8 +69,8 @@ npm run render:3d -- "$P" "$ID" --proof
 npm run render:3d -- "$P" "$ID"
 ```
 
-The dry check validates the solid set or GLB reference, camera track and lighting without loading external assets. After clearance, `--proof` captures the opening, each camera key, spoken cues and their preceding frames, and the last hold under `out/proofs/ID/`. Inspect those before encoding. Full rendering requires Chromium with WebGL2, FFmpeg, any referenced GLB and current texture layers. The renderer records the inputs and clip digest in `shots/ID.render.json` and reuses a matching clip. Use the emitted clip path with offset zero. Picture assembly rejects a stale 3D render. Keep the receipt with the editable files. Both motion branches deliver silent `shots/ID.mp4` clips and their source records to the finishing editor. Keep all assets project-local.
+The dry check validates the solid set or GLB reference, camera track and lighting without loading external assets. After clearance, `--proof` captures the opening, each camera key, spoken cues and their preceding frames, and the last hold under `out/proofs/ID/`. Inspect those before encoding. Full rendering requires Chromium with WebGL2, FFmpeg, any referenced GLB and current texture layers. The renderer records the inputs and clip digest in `shots/ID.render.json` and reuses a matching clip. Use the emitted clip path with offset zero. Picture assembly rejects a stale 3D render. Keep the receipt with the editable files. Register the silent `shots/ID.mp4` with [take](astra.md#build-and-inspect-a-take) and review the narrated result. Keep all assets project-local.
 
 ## Review the result
 
-Watch camera moves at normal speed and inspect individual frames at the closest approach, fastest motion and focus transitions. The [final review protocol](review.md) assigns distinct tasks for lighting and camera on every 3D shot. A light leak goes to lighting_3d. A late focus pull goes to camera_3d. The scene artist rerenders, then the editor rebuilds the picture and downstream sound passes. The independent reviewer verifies the correction in the new encoded master.
+Watch the actual movie at normal speed. Inspect individual frames at the closest approach, fastest motion and focus transitions. The owner handles repairs. The orchestrator verifies them across the cut and on the [encoded master](review.md).

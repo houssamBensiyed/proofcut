@@ -33,6 +33,8 @@ def verify_tracks(layout, tracks, count):
         require(keys and keys[0]["frame"] == 0, "Begin each track on frame 0")
         previous = -1
         for key in keys:
+            require(key.keys() <= {*DEFAULT, "frame", "linear"}, "Unsupported pose property")
+            require(type(key.get("linear", False)) is bool, "Use a boolean linear setting")
             frame = key["frame"]
             require(
                 type(frame) is int and previous < frame < count,

@@ -1,22 +1,21 @@
 """Offline production queue. Codex delegates, Python checks files and orders work."""
 
 from . import (
-    art_direction,
-    assembly,
     assignments,
+    astra,
     cycles,
     delegation,
-    dependencies,
     direction,
+    library,
     plan,
-    recipes,
     render_specs,
     spotting,
+    takes,
 )
 from .plan import digest, local, read, require, save
 from .spotting import checksum
 
-CATALOG_VERSION = digest([direction.CATALOG, list(recipes.BOOK.items())])
+CATALOG_VERSION = library.VERSION
 
 
 def enabled(root):
@@ -54,35 +53,12 @@ def edits(root, name):
     return read(path.parent, path.stem) if path.exists() else []
 
 
-def effective_methods(scene, images):
-    # Reviewer edits supersede the original generation instruction for downstream jobs.
-    return {p["id"]: p["method"] for p in [*scene["visual_parts"], *images]}
-
-
 def ranges(rows):
     return {s["id"]: [s["start"], s["end"]] for s in rows}
 
 
-def verify_render(root, job):
-    """Recheck external dependencies on resume as well as on submission."""
-    data = job["inputs"]
-    if job["kind"] == "insert" and "virtual" in data:
-        from .cinema.engine import signature
-        from .three import fresh
-
-        require(
-            fresh(root, data["layer"], signature(root, data["virtual"])), "Stale component render"
-        )
-    elif job["name"].endswith(".render"):
-        from . import three
-        from .cinema.engine import verify_motion
-
-        scene = data["scene"]
-        shot = {"file": "shots/" + data["shot"] + ".mp4", "offset": 0}
-        if scene["mode"] == "3d":
-            three.verify(root, scene, shot)
-        elif scene["mode"] == "2d":
-            verify_motion(root, scene, shot)
+def retries(folder):
+    return len(read(folder, "failures")) if (folder / "failures.json").is_file() else 0
 
 
 def record(root, job, contexts=None):
@@ -98,7 +74,10 @@ def record(root, job, contexts=None):
     try:
         if files(root, result["files"]) != result["files"]:
             return None
-        verify_render(root, job)
+        if result["answer"].get("decision") == "revise":
+            return None
+        if job["kind"] == "scene":
+            takes.verify(root, job, result["answer"])
         if job["name"] == "voice.review":
             check_voice_timing(root)
         # Reissue an obsolete identity through the same replacement chain as stale
@@ -119,23 +98,14 @@ class Run:
         self.agents = {}
         self.products = {}
         self.plans = set()
-        self.narration = {}
-        self.techniques = {}
 
     def task(self, name, role, action, needs, *, outputs=(), inputs=None, form=None, kind="work"):
         if any(n not in self.done for n in needs):
             return
-        if kind != "implementation_plan" and (inputs or {}).get("recipes"):
-            form = {
-                **(form or {}),
-                "execution": {
-                    r["technique"]: dict.fromkeys(r["implementation"], "")
-                    for r in inputs["recipes"]
-                },
-            }
         if kind == "review":
             require(
-                assignments.expected(role) == assignments.ASTRA and role.endswith("_reviewer"),
+                assignments.expected(role) == assignments.ASTRA
+                and (role.endswith("_reviewer") or role == astra.DIRECTOR),
                 f"{name} needs an independent Astra reviewer",
             )
         if kind in ("plan", "implementation_plan", "spot", "scene_plan") or name == "script.write":
@@ -187,7 +157,7 @@ class Run:
             return
         if (folder / "failures.json").exists():
             failures = read(folder, "failures")
-            if len(failures) >= 2:
+            if len(failures) >= 2 and role not in (astra.DIRECTOR, astra.OWNER):
                 job = {
                     "name": name + ".recovery",
                     "role": "production_director",
@@ -343,10 +313,14 @@ class Run:
 
         if self.ready or through == "voice":
             return
+        questions = {
+            item["request"]: "" for item in edits(root, "scene.plan") if "question" in item
+        }
         self.task(
             "scene.plan",
-            direction.DIRECTOR,
-            "Listen to the approved takes. Select the techniques and visual_parts for each beat in techniques.json. Run dependencies PROJECT and fill every returned plan file. Resolve review requests by ID. Return the selection rationale and listening method.",
+            astra.DIRECTOR,
+            "Listen to approved narration, direct the film and assign scene owners. "
+            "Write identity.json and techniques.json as described in docs/astra.md.",
             ["voice.review"],
             kind="scene_plan",
             inputs={
@@ -354,406 +328,16 @@ class Run:
                 "research": "research.md",
                 "takes": takes,
                 "catalog": CATALOG_VERSION,
-                "plan_directory": "plans/",
+                "browse": "python -m studio pyramid",
             },
-            outputs=["techniques.json"],
-            form={"heard": False, "playback_method": "", "selection": ""},
-        )
-
-    def direction(self):
-        root = self.root
-        try:
-            plan.locked(root, "techniques")
-            folder, _ = direction.current(root)
-            assignments.identity({"role": direction.REVIEWER}, read(folder, "review"), self.agents)
-            return
-        except (ValueError, KeyError, OSError):
-            pass
-        try:
-            paths = dependencies.forms(root, create=True)
-            dependencies.forms(root)
-            current = direction.snapshot(root)
-        except (ValueError, KeyError, OSError, TypeError) as exc:
-            self.external(
-                "scene_director",
-                "Choose techniques and alternatives. Specify visual_parts including exact generation prompts or edit references and preservation instructions. Run dependencies and fill every implementation field.",
-                reason=str(exc),
-            )
-            return
-        if (root / "direction/current.json").exists():
-            folder, packet = direction.current(root)
-            if packet["inputs"] == current:
-                report = read(folder, "review")
-                state = read(folder, "result") if (folder / "result.json").exists() else {}
-                missing = []
-                assignments.check_reviewer(direction.REVIEWER, report, missing, self.agents)
-                if (
-                    missing
-                    or report.get("heard") is not True
-                    or not direction.specific(report.get("playback_method"))
-                ):
-                    self.external(
-                        "scene_director_reviewer",
-                        "Listen to the takes. Review the complete plans and record your host identity and playback method in review.json.",
-                        folder=relative(root, folder),
-                    )
-                elif state.get("requests") and state.get("review") == digest(report):
-                    self.external(
-                        "scene_director",
-                        "Repair each returned plan and respond by ID. Update dependencies.",
-                        corrections=relative(root, folder / "corrections.csv"),
-                    )
-                elif any(r["decision"] == "revise" for r in report["scenes"].values()) or (
-                    all(r["decision"] == "approve" for r in report["scenes"].values())
-                    and (state.get("status") != "pending" or state.get("review") != digest(report))
-                ):
-                    self.external(
-                        "finishing_editor",
-                        "Run seal PROJECT techniques to process the independent review.",
-                    )
-                else:
-                    self.external(
-                        "scene_director_reviewer",
-                        "Listen to the takes. Inspect the complete plans including dependencies and fill review.json.",
-                        folder=relative(root, folder),
-                    )
-                return
-        self.external("finishing_editor", "Run scene-review PROJECT.", plans=paths)
-
-    def visuals(self):
-        root = self.root
-        scenes = read(root, "techniques")
-        plans = dependencies.forms(root)
-        self.context = {k: {} for k in ("picture", "music", "sfx")}
-        sections = {s["id"]: s for s in plan.film(root)["sections"]}
-        if "style" in plans:
-            cycles.build(
-                self,
-                "style",
-                "style_2d",
-                "Implement the shared style once.",
-                [],
-                outputs=["style.json"],
-                inputs={"build": plans["style"]},
-            )
-        from .assets import voice_file
-
-        for section in sections.values():
-            take = relative(root, voice_file(root, section))
-            self.narration[section["id"]] = {
-                "file": take,
-                "sha256": self.products["voice.record"][take],
-            }
-        for scene in scenes:
-            self.visual(scene, plans["shot/" + scene["id"]], sections[scene["section"]])
-
-    def visual(self, s, instructions, section):
-        sid, mode = s["id"], s["mode"]
-        base = "shots/" + sid
-        frames = assembly.count(s)
-        host, inserts = recipes.layers(s)
-        keys = recipes.keys(s)
-        base_keys = [
-            k for k in keys if k not in inserts and recipes.BOOK[k]["route"] not in recipes.AUDIO
-        ]
-        for stage, routes in (
-            ("picture", {"speech", "story", "join"}),
-            ("music", {"music", "mix", "speech", "join", "story"}),
-            ("sfx", {"sfx", "mix", "speech"}),
-        ):
-            work = recipes.branches(
-                s, instructions, [k for k in keys if recipes.BOOK[k]["route"] in routes]
-            )
-            if work:
-                self.context[stage][sid] = work
-        art_keys = [k for k in base_keys if recipes.BOOK[k]["route"] == "art"]
-        base_keys = [k for k in base_keys if k not in art_keys]
-        images = art_direction.directed_images(self.root, s)
-        art = []
-        if images:
-            art = [sid + ".art"]
-            cycles.build(
-                self,
-                art[0],
-                "frame_2d",
-                "Use artwork PROJECT --shot "
-                + sid
-                + ". Generate or edit exactly the sealed prompts. Reuse registered masters and complete every reference edit.",
-                [],
-                inputs={
-                    "shot": sid,
-                    "parts": images,
-                    "source": s["source_plan"],
-                    "recipes": recipes.branches(s, instructions, art_keys),
-                },
-                outputs=["out/" + sid + ".layers.json"],
-                department="artwork",
-                items=ranges([s]),
-                kind="art",
-            )
-        common = {
-            "shot": sid,
-            "scene": s,
-            "section": section,
-            "narration": self.narration[s["section"]],
-            "frames": frames,
-            "visual_methods": effective_methods(s, images),
-            "cue_frames": [
-                min(frames - 1, max(0, round(c["at"] * 24) - round(s["start"] * 24)))
-                for c in s["choices"]
-            ],
-        }
-        base_art = art if any("placement" not in p and "layer" not in p for p in images) else []
-        targets = list(base_art)
-
-        def part(label, role, needs, suffixes, fields, selected=()):
-            name = sid + "." + label
-            targets.append(name)
-            cycles.build(
-                self,
-                name,
-                role,
-                "Execute the directed steps in order. Keep supplied assets, cue frames and acceptance tests.",
-                needs,
-                outputs=[base + x for x in suffixes],
-                integrate=label == "render" and host not in selected,
-                audio=label == "clip" and recipes.BOOK[host]["route"] == "interview",
-                inputs={
-                    **common,
-                    "build": fields,
-                    "recipes": recipes.branches(
-                        s, instructions, sorted(selected, key=lambda k: k != host)
-                    ),
-                },
-            )
-            return name
-
-        if mode == "3d":
-            rig = instructions["cinematography"]
-            light_keys = [k for k in base_keys if recipes.BOOK[k]["route"] == "look"]
-            camera_keys = [k for k in base_keys if recipes.BOOK[k]["route"] == "camera"]
-            set_keys = [k for k in base_keys if recipes.BOOK[k]["route"] in recipes.LAYERS]
-            build = part(
-                "set",
-                "motion_3d",
-                base_art,
-                [".scene.json"],
-                {
-                    k: v
-                    for k, v in instructions.items()
-                    if k in ("subjects", "environment", "components")
-                },
-                set_keys,
-            )
-            light = part(
-                "light", "lighting_3d", [build], [".lights.json"], rig["lighting"], light_keys
-            )
-            camera = part(
-                "camera",
-                "camera_3d",
-                [build],
-                [".camera.json"],
-                {k: v for k, v in rig.items() if k != "lighting"},
-                camera_keys,
-            )
-            last = part(
-                "render",
-                "motion_3d",
-                [build, light, camera],
-                [".mp4", ".render.json"],
-                instructions["finish"],
-                [k for k in base_keys if k not in light_keys + camera_keys + set_keys],
-            )
-        elif mode == "2d":
-            targets.append("style")
-            static = [
-                k
-                for k in base_keys
-                if recipes.BOOK[k]["route"] in {"type", "layout", "look", "evidence", "source"}
-            ]
-            frame = part(
-                "frame",
-                "frame_2d",
-                ["style", *base_art],
-                [".frame.json"],
-                {
-                    k: v
-                    for k, v in instructions.items()
-                    if k in ("subjects", "background", "components")
-                },
-                static,
-            )
-            last = part(
-                "render",
-                "motion_2d",
-                ["style", frame],
-                [".motion.json", ".mp4", ".render.json"],
-                {
-                    k: v
-                    for k, v in instructions.items()
-                    if k in ("animation", "finish", "components")
-                },
-                [k for k in base_keys if k not in static],
-            )
-        else:
-            last = part(
-                "clip",
-                "footage_assignator",
-                base_art,
-                [".mp4", ".json"],
-                {
-                    k: v
-                    for k, v in instructions.items()
-                    if k not in ("techniques", "assembly", "insert_builds")
-                },
-                base_keys,
-            )
-        reviewer = {"3d": "motion_3d_reviewer", "2d": "motion_2d_reviewer"}.get(
-            mode, "editorial_reviewer"
-        )
-        base_work = recipes.branches(s, instructions, base_keys)
-        clip = base + ".mp4"
-        if assembly.combined(s):
-            if recipes.BOOK[host]["complex"]:
-                self.review(
-                    sid + ".base-review",
-                    reviewer,
-                    [last],
-                    list(targets),
-                    [clip],
-                    ranges([s]),
-                    video=True,
-                    audio=recipes.BOOK[host]["route"] == "interview",
-                    reference={"stage": "base", "scene": sid, "tests": recipes.tests(base_work)},
-                )
-                last = sid + ".base-review"
-            needs = [last]
-            if art and not base_art:
-                targets.extend(art)
-            if any("placement" in p for p in images):
-                needs.extend(art)
-            for layer in assembly.layers(s, instructions):
-                job, approval = self.insert(s, instructions, layer, art)
-                needs.append(approval)
-                targets.append(job)
-            last = sid + ".assemble"
-            targets.append(last)
-            cycles.build(
-                self,
-                last,
-                "finishing_editor",
-                f"Run assemble PROJECT {sid} using the approved components. Preserve all timings and positions.",
-                needs,
-                inputs={
-                    "shot": sid,
-                    "scene": s,
-                    "visual_methods": effective_methods(s, images),
-                    "plan": {"assembly": instructions.get("assembly", {})},
-                    "finish": instructions["finish"],
-                },
-                outputs=[assembly.shot_file(s), base + ".assembly.json"],
-                kind="assembly",
-            )
-            clip = assembly.shot_file(s)
-        checks = cycles.integrated(
-            self,
-            sid,
-            last,
-            clip,
-            audio=not assembly.combined(s) and recipes.BOOK[host]["route"] == "interview",
-        )
-        self.review(
-            sid + ".review",
-            reviewer,
-            [last, *checks],
-            targets,
-            [clip],
-            ranges([s]),
-            video=True,
-            audio=not assembly.combined(s) and recipes.BOOK[host]["route"] == "interview",
-            reference={
-                "scene": sid,
-                "test": s["acceptance"],
-                "proof": instructions["finish"],
-                "tests": recipes.tests(
-                    base_work + recipes.branches(s, instructions, art_keys + inserts)
-                ),
+            outputs=["identity.json", "techniques.json"],
+            form={
+                "heard": False,
+                "playback_method": "",
+                "selection": "",
+                **({"resolutions": questions} if questions else {}),
             },
         )
-
-    def insert(self, scene, plan, layer, art):
-        sid = scene["id"]
-        key = layer["key"]
-        spec = recipes.BOOK[key]
-        route = spec["route"]
-        name = sid + "." + layer["id"]
-        role, reviewer = {
-            "motion": ("motion_2d", "motion_2d_reviewer"),
-            "spatial": ("motion_3d", "motion_3d_reviewer"),
-        }.get(route, ("footage_assignator", "editorial_reviewer"))
-        work = recipes.branch(scene, plan, key)
-        frames = layer["end_frame"] - layer["first_frame"]
-        data = {
-            "build": plan["insert_builds"][recipes.label(key)],
-            "shot": sid,
-            "layer": layer["id"],
-            "narration": self.narration[scene["section"]],
-            "frames": frames,
-            "recipes": [work],
-            "key": list(key),
-            "source": scene["source_plan"],
-        }
-        outputs = [layer["file"]]
-        if route in ("motion", "spatial"):
-            data["virtual"] = assembly.virtual(scene, layer)
-            base = "shots/" + layer["id"]
-            outputs.extend(
-                [
-                    base + ".render.json",
-                    base + (".motion.json" if route == "motion" else ".scene.json"),
-                ]
-            )
-            if route == "spatial":
-                outputs.extend([base + ".lights.json", base + ".camera.json"])
-            action = "Build the directed cinema insert and run render PROJECT " + layer["id"] + "."
-        else:
-            action = "Prepare the directed source range at 24 fps. Keep original speech for interview material."
-            outputs.append("shots/" + layer["id"] + ".json")
-        parts = [
-            p
-            for p in art_direction.directed_images(self.root, scene)
-            if p.get("layer") == list(key)
-        ]
-        image_task = art if parts else []
-        data["parts"] = parts
-        start = (round(24 * scene["start"]) + layer["first_frame"]) / 24
-        cycles.build(
-            self,
-            name,
-            role,
-            action,
-            image_task,
-            inputs=data,
-            outputs=outputs,
-            kind="insert",
-            audio=route == "interview",
-            items={sid: [start, start + frames / 24]},
-        )
-        if not spec["complex"]:
-            return name, name
-        start = (round(24 * scene["start"]) + layer["first_frame"]) / 24
-        self.review(
-            name + ".review",
-            reviewer,
-            [name],
-            [name, *image_task],
-            [layer["file"]],
-            {sid: [start, start + frames / 24]},
-            video=True,
-            audio=route == "interview",
-            reference={"stage": "insert", "tests": recipes.tests([work])},
-        )
-        return name, name + ".review"
 
     def audio(self, kind, through):
         root = self.root
@@ -764,7 +348,7 @@ class Run:
         start, collect, select, implement = [
             kind + "." + x for x in ("plan", "collect", "select", "implement")
         ]
-        upstream = "picture" if music else "music.review"
+        upstream = "picture.review" if music else "music.review"
         self.task(
             start,
             director,
@@ -773,7 +357,7 @@ class Run:
             inputs={
                 "movie": source,
                 "viewing": "viewing/" + kind + ".json",
-                "direction": self.context[kind],
+                "direction": {s["id"]: s[kind] for s in read(root, "techniques") if kind in s},
             },
             form={
                 "watched": False,
@@ -894,7 +478,6 @@ class Run:
                 "sheet": kind + ".json",
                 "build": {"instructions": draft["instructions"], "cues": cues},
                 "movie": source,
-                "recipes": self.timed_recipes(kind),
             },
             outputs=[
                 output,
@@ -902,14 +485,13 @@ class Run:
                 "out/" + ("score-preview" if music else "mix") + ".wav",
             ],
         )
-        checks = cycles.integrated(self, implement, implement, output, audio=True)
         targets = [implement, implement + ".plan", start] + (
             [] if music else ["music.implement", "music.implement.plan", "music.plan"]
         )
         self.review(
             kind + ".review",
             kind + "_reviewer",
-            [implement, *checks],
+            [implement],
             targets,
             [output],
             ranges(read(root, "techniques")),
@@ -919,72 +501,20 @@ class Run:
                 "sheet": kind + ".json",
                 "plan": self.answers.get(implement + ".plan", {}),
                 "tests": {
-                    **recipes.tests(self.timed_recipes(kind)),
                     **self.answers.get(implement + ".plan", {}).get("tests", {}),
                 },
             },
         )
 
-    def timed_recipes(self, stage):
-        scenes = {s["id"]: s for s in read(self.root, "techniques")}
-        # Speech is checked against narrated picture. Story and join cues already
-        # have visual components, and are checked again across the actual edit.
-        active = {"picture": {"speech"}, "music": {"music", "mix"}, "sfx": {"sfx", "mix"}}[stage]
-        return [
-            {**r, "scene": scenes[sid], "technique": sid + " / " + r["technique"]}
-            for sid, rows in self.context[stage].items()
-            for r in rows
-            if r["route"] in active
-        ]
-
     def run(self, through=None):
         self.preproduction(through)
         if self.ready or through in ("script", "voice", "scene.plan"):
             return
-        self.direction()
-        if self.ready:
-            return
-        self.visuals()
+        plan.locked(self.root, "techniques")
+        astra.schedule(self)
         if self.ready or through == "visuals":
             return
-        cycles.build(
-            self,
-            "picture",
-            "finishing_editor",
-            "Assemble shots.json in order from the reviewed clips and run picture PROJECT.",
-            [s["id"] + ".review" for s in read(self.root, "techniques")],
-            department="picture",
-            audio=True,
-            items=ranges(read(self.root, "techniques")),
-            inputs={
-                "seal": read(self.root, "locks/techniques"),
-                "direction": self.context["picture"],
-                "recipes": self.timed_recipes("picture"),
-                "clips": {s["id"]: assembly.shot_file(s) for s in read(self.root, "techniques")},
-            },
-            outputs=["shots.json", "out/Picture.mp4", "viewing/music.json"],
-        )
-        if self.ready:
-            return
-        cycles.integrated(self, "picture", "picture", "out/Picture.mp4", audio=True)
-        for owner, (reviewer, reference, items, targets) in self.techniques.items():
-            if reference["techniques"] and reference["techniques"][0]["route"] in (
-                "story",
-                "join",
-                "edit",
-                "interview",
-            ):
-                self.review(
-                    owner + ".continuity",
-                    reviewer,
-                    ["picture", owner],
-                    targets + ["picture"],
-                    ["out/Picture.mp4"],
-                    items,
-                    video=True,
-                    audio=True,
-                    reference=reference,
-                )
+        astra.picture(self)
         if self.ready or through == "picture":
             return
         for kind in ("music", "sfx"):
@@ -1047,7 +577,7 @@ class Run:
             return
         if status == "changes requested":
             self.external(
-                "production_director",
+                astra.DIRECTOR,
                 "Route exact repairs through the affected stage. Reopen affected tasks with return-task.",
                 requests=relative(self.root, folder / "fixes.csv"),
             )
@@ -1107,7 +637,7 @@ def describe_ready(root, run):
                 "name": job["name"],
                 "folder": relative(root, folder),
                 "instructions": relative(root, folder / "instructions.md"),
-                "retry": (folder / "failures.json").exists(),
+                "retry": retries(folder),
             }
         )
     for item in result:
@@ -1123,8 +653,6 @@ def ready(root, only=None):
     if only:
         scenes = read(root, "techniques")
         require(selected <= {s["id"] for s in scenes}, "Unknown shot")
-        if any(s["mode"] == "2d" and s["id"] in selected for s in scenes):
-            selected.add("style")
     entries = describe_ready(root, run)
     delegation.snapshot(root, run, entries)
     result = []
@@ -1170,11 +698,19 @@ def require_work(root, name, through):
 
 def clarify(root, task, question, dependency=None):
     job, _, run = pending(root, task)
+    require(direction.specific(question), "Describe the missing decision")
+    if job["kind"] == "scene":
+        require(not dependency, "Scene decisions return to the orchestrator")
+        change(
+            root,
+            "scene.plan",
+            {"request": task, "shot": job["inputs"]["scene"]["id"], "question": question},
+        )
+        return
     require(
         assignments.expected(job["role"]) == assignments.TERRA,
-        "Only Terra workers can request clarification",
+        "Only a scene owner or Terra worker can request clarification",
     )
-    require(direction.specific(question), "Describe the missing decision")
     name = job["name"]
     target = job["inputs"].get("planner")
     require(target in job["upstream"], "Missing Astra owner")
@@ -1193,9 +729,9 @@ def render_ready(root, sid):
     if enabled(root):
         run = Run(root)
         run.run("visuals")
-        job = next((j for j in run.ready if j.get("name") == sid + ".render"), None)
+        job = next((j for j in run.ready if j.get("name") == sid + ".scene"), None)
         require(job, f"{sid} rendering must wait for its dependencies. Run next PROJECT.")
-        render_specs.verify(root, job)
+        require(job["kind"] == "scene", "Expected the assigned scene owner")
 
 
 def pending(root, task):
@@ -1214,7 +750,8 @@ def fail(root, task, reason):
 
     job, folder, _ = pending(root, task)
     require(
-        assignments.resolve(job["role"], profiles())["model"] in WORKERS,
+        assignments.resolve(job["role"], profiles())["model"] in WORKERS
+        or job["role"] in (astra.DIRECTOR, astra.OWNER),
         "Only a worker can report an execution failure",
     )
     require(direction.specific(reason), "Describe the failure")
@@ -1225,7 +762,7 @@ def fail(root, task, reason):
     delegation.append(
         root,
         "failed",
-        task_name=task_name(root, job["role"], task, bool(failures)),
+        task_name=task_name(root, job["role"], task, len(failures)),
         name=job["name"],
         task=task,
         role=job["role"],
@@ -1245,31 +782,22 @@ def return_task(root, target, request_id):
     issue = next((i for i in read(folder, "requests") if i["id"] == request_id), None)
     require(issue, "Unknown final correction")
     run = Run(root)
-    run.run("sfx")
+    run.run("export.plan" if issue["worker"] == "finishing_editor" else "sfx")
     require(target in run.done, "Unknown task")
-    allowed = {
-        "music_marker": ["music.plan"],
-        "sfx_marker": ["sfx.plan"],
-        "camera_3d": ["camera"],
-        "lighting_3d": ["light"],
-        "motion_3d": ["set", "render"],
-        "motion_2d": ["render"],
-        "frame_2d": ["frame"],
-        "style_2d": ["style"],
-    }
-    options = allowed.get(issue["worker"], [])
-    shots = {s["id"] for s in read(root, "techniques") if plan.intersects(s, issue)}
-    if issue.get("image_edit"):
-        require(
-            target in {sid + ".art" for sid in shots}, "Return the edit to the affected artwork job"
-        )
-        art_direction.bind_correction(root, target, issue)
-    elif issue.get("component"):
-        require(target == issue["component"], "Return the correction to the displayed component")
+    if issue["worker"] == astra.OWNER:
+        shots = {
+            s["id"] + ".scene"
+            for s in read(root, "techniques")
+            if s["start"] <= issue["at"] < s["end"]
+        }
+        require(target in shots, "Return to the affected scene owner")
+        issue["pixels"] = read(root / "workflow/tasks" / run.ids[target], "take")["pixels"]
+    elif issue["worker"] == "finishing_editor":
+        require(target == "export.plan", "Return subtitles to the export planner")
     else:
         require(
-            target in options or any(target == sid + "." + key for sid in shots for key in options),
-            "Return the correction to its assigned worker and shot",
+            target == {"music_marker": "music.plan", "sfx_marker": "sfx.plan"}.get(issue["worker"]),
+            "Return the correction to the assigned sound department",
         )
     change(root, target, issue)
 
@@ -1511,10 +1039,12 @@ def evaluate(root, job, answer):
     target = answer["target"]
     require(target in data["targets"], "Route the repair to an assigned dependency")
     direction.details(answer, target, "fix", "retest")
-    if target.endswith(".art"):
-        art_direction.bind_correction(root, target, answer)
-    else:
-        require(not answer.get("image_edit"), "Send image corrections to the listed .art task")
+    if job["name"] == "picture.review" and target != "scene.plan":
+        require(target == answer["item"] + ".scene", "Return the defect to the affected scene")
+        current = Run(root)
+        current.run("visuals")
+        answer["pixels"] = read(root / "workflow/tasks" / current.ids[target], "take")["pixels"]
+    require(not answer.get("image_edit"), "Describe scene corrections in fix and retest")
     if target in ("music.implement", "sfx.implement"):
         kind = target.split(".")[0]
         old = read(root, kind)
@@ -1571,24 +1101,14 @@ def complete(root, task):
         job,
         answer,
         run.agents,
-        task_name=task_name(root, job["role"], task, (folder / "failures.json").exists()),
+        task_name=task_name(root, job["role"], task, retries(folder)),
     )
     if assignments.expected(job["role"]) == assignments.TERRA:
-        require("art_request" not in answer, "Only an Astra shot planner can submit an art_request")
         require(
             answer.keys() == job["form"].keys(),
             "Terra cannot add fields or override the assigned plan",
         )
-    if "art_request" in answer:
-        art_direction.request_art(root, job, answer)
-        change(
-            root,
-            "scene.plan",
-            {"request": task, "shot": job["inputs"]["shot"], "art_request": answer["art_request"]},
-        )
-        return
-    if "execution" in job["form"]:
-        dependencies.check(job["form"]["execution"], answer["execution"], "Execution evidence")
+    require("art_request" not in answer, "Scene owners handle artwork in their assignment")
     cycles.validate_answer(root, job, answer)
     category = job["kind"]
     name = job["name"]
@@ -1604,51 +1124,13 @@ def complete(root, task):
     elif render_specs.assigned(job):
         outputs.extend(render_specs.assets(render_specs.assigned(job)))
     if category == "scene_plan":
-        from . import dialogue
-
         playback(answer, video=False)
         direction.details(answer, name, "playback_method", "selection")
-        paths = dependencies.forms(root, create=True)
-        implementation = dependencies.forms(root)
-        scenes = read(root, "techniques")
-        outputs.extend(paths.values())
-        for scene in scenes:
-            outputs.extend(dialogue.sources(root, scene))
-            outputs.extend(p["reference"] for p in art_direction.images(scene) if "reference" in p)
-        if (root / "direction/current.json").exists():
-            directory, packet = direction.current(root)
-            if (directory / "result.json").exists():
-                result = read(directory, "result")
-                if result["status"] != "approved":
-                    direction.require_corrections(
-                        scenes, packet["requests"] + result["requests"], implementation
-                    )
-    elif category == "art":
-        from . import assets
-
-        sid = job["inputs"]["shot"]
-        index = assets.layer_index(root, sid)
-        require(
-            read(root, "out/" + sid + ".layers") == {"ready": True, "layers": index},
-            "Run artwork to register the exact layers",
-        )
-        for item in index.values():
-            outputs.extend([item["file"], item["file"][:-4] + ".json"])
-    elif category == "insert":
-        data = job["inputs"]
-        scene = next(s for s in read(root, "techniques") if s["id"] == data["shot"])
-        playable(
-            local(root, outputs[0]),
-            audio=data["recipes"][0]["route"] == "interview",
-            frames=data["frames"],
-        )
-        if "virtual" in data:
-            verify_render(root, job)
-            art_direction.check_bindings(root, scene, data["key"], data["layer"])
-    elif category == "assembly":
-        data = job["inputs"]
-        assembly.verify(root, data["scene"], data["plan"])
-        playable(local(root, outputs[0]), audio=False, frames=assembly.count(data["scene"]))
+        for request in job["form"].get("resolutions", {}):
+            direction.details(answer["resolutions"], name, request)
+        outputs.extend(astra.approve_direction(root))
+    elif category == "scene":
+        outputs.extend(takes.submit(root, job, answer))
     elif category == "review":
         evaluate(root, job, answer)
     elif category == "recovery":
@@ -1711,12 +1193,10 @@ def complete(root, task):
         check_current(root, packet)
         outputs.append("captions.json")
     elif name == "picture":
-        rows = read(root, "shots")
-        clips = job["inputs"]["clips"]
         require(
-            [r["id"] for r in rows] == list(clips)
-            and all(r["file"] == clips[r["id"]] and r["offset"] == 0 for r in rows),
-            "Picture must use the approved clips in order at offset zero",
+            read(root, "shots") == job["inputs"]["shots"]
+            and read(root, "out/picture") == astra.picture_signature(root),
+            "Rebuild the picture using the exact accepted takes",
         )
         spotting.viewing_inputs(root, "music")
         playable(root / "out/Picture.mp4", frames=round(plan.film(root)["target_seconds"] * 24))
@@ -1731,16 +1211,6 @@ def complete(root, task):
             outputs.append("viewing/sfx.json")
         else:
             outputs.extend(["out/narration.wav", "out/music-bed.wav", "out/effects.wav"])
-    elif name.endswith((".clip", ".render")):
-        data = job["inputs"]
-        scene = data["scene"]
-        art_direction.check_bindings(root, scene)
-        playable(
-            root / f"shots/{scene['id']}.mp4",
-            audio=recipes.BOOK[recipes.layers(scene)[0]]["route"] == "interview",
-            frames=data["frames"],
-        )
-        verify_render(root, job)
     for path in outputs:
         if path.endswith(".json"):
             read(root, path[:-5])
@@ -1753,10 +1223,12 @@ def complete(root, task):
     }
     save(folder / (result["receipt"] + ".json"), result)
     save(folder / "result.json", result)
+    if category == "scene_plan":
+        plan.seal(root, "techniques")
     delegation.append(
         root,
         "completed",
-        task_name=task_name(root, job["role"], task, (folder / "failures.json").exists()),
+        task_name=task_name(root, job["role"], task, retries(folder)),
         task=task,
         name=name,
         role=job["role"],
