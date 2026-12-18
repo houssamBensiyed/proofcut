@@ -1571,7 +1571,9 @@ def complete(root, task):
         job,
         answer,
         run.agents,
-        task_name=task_name(root, job["role"], task, (folder / "failures.json").exists()),
+        task_name=delegation.submission_label(
+            root, task_name(root, job["role"], task, (folder / "failures.json").exists()), answer
+        ),
     )
     if assignments.expected(job["role"]) == assignments.TERRA:
         require("art_request" not in answer, "Only an Astra shot planner can submit an art_request")

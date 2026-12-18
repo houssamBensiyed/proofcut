@@ -30,6 +30,10 @@ def history(root):
                     active[label] = row
                 elif event == "launched":
                     active[label].update(context=row["context"], launched_at=row["at"])
+                    if row.get("batch_leader"):
+                        active[label]["batch_leader"] = row["batch_leader"]
+                    else:
+                        active[label].pop("batch_leader", None)
                 else:
                     previous = active.pop(label, {})
                     if event == "completed":
@@ -73,7 +77,20 @@ def observe(root, entries):
         append(root, event, task_name=label, role=item["role"], name=item["name"])
 
 
-def launched(root, label, context, source):
+def submission_label(root, label, answer):
+    """Keep the exact member binding even after the leader has completed."""
+    entry = history(root)[0].get(label, {})
+    if entry.get("batch_leader"):
+        agent = answer.get("agent") or {}
+        require(
+            agent.get("context") == entry["context"] and agent.get("context_source") == "task_name",
+            "Use the recorded batch context",
+        )
+        return entry["batch_leader"]
+    return label
+
+
+def launched(root, label, context, source, batch_leader=None):
     active, _, _ = history(root)
     require(label in active, "Unknown or closed assignment. Run next PROJECT.")
     item = active[label]
@@ -84,11 +101,23 @@ def launched(root, label, context, source):
         "context": context,
         "context_source": source,
     }
-    assignments.identity(item, {"agent": agent}, {}, task_name=label)
+    if batch_leader:
+        leader = active.get(batch_leader, {})
+        require(
+            source == "task_name" and label != batch_leader
+            and item.get("task") and leader.get("task")
+            and not leader.get("batch_leader")
+            and leader.get("context") == context
+            and leader["role"] == item["role"] and leader["model"] == item["model"]
+            and item.get("context", context) == context,
+            "Use an active, directly launched batch leader of the same role and model",
+        )
+    assignments.identity(item, {"agent": agent}, {}, task_name=batch_leader or label)
     if item.get("context") == context:
         return
     append(
-        root, "launched", task_name=label, role=item["role"], context=context, context_source=source
+        root, "launched", task_name=label, role=item["role"], context=context,
+        context_source=source, **({"batch_leader": batch_leader} if batch_leader else {})
     )
 
 

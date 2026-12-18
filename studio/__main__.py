@@ -105,6 +105,7 @@ def main():
         if cmd == "launched":
             p.add_argument("task_name")
             p.add_argument("context")
+            p.add_argument("--batch-leader", help="Already launched same-role task name")
             p.add_argument("--source", required=True, choices=("host_id", "task_name"))
         if cmd == "complete":
             p.add_argument("task", nargs="+")
@@ -238,7 +239,7 @@ def main():
             case "dependencies":
                 print(json.dumps(dependencies.forms(root, create=True, only=args.shot), indent=2))
             case "launched":
-                delegation.launched(root, args.task_name, args.context, args.source)
+                delegation.launched(root, args.task_name, args.context, args.source, args.batch_leader)
             case "audit":
                 report = delegation.audit(root)
                 print(json.dumps(report, indent=2))

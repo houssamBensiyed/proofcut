@@ -97,3 +97,19 @@ Run `python -m studio audit "$P"` after dispatch, when resuming and before deliv
 The audit exits with status 1 for missing launches, discrepancies or unlogged receipts. Pending results alone are expected while agents work. Historical findings persist even when the next stage starts. A superseded task may have been invalidated by an upstream change. A command leaving the queue does not prove a review passed. Check the review form and verdict separately.
 
 The audit covers the work the queue requires at each stage it observes. It cannot discover an assignment missing from the workflow definition, independently authenticate host activity or certify playback. Keep the production gates and final `verify` check in place.
+
+### One host context for several ready tasks
+
+For compatible jobs of the same role and model, include every assigned folder
+in the one host handoff. Record the first launch as usual. Before completing
+any member, record each additional task with the same canonical context.
+
+```sh
+python -m studio launched "$P" "$FIRST" "$CONTEXT" --source task_name
+python -m studio launched "$P" "$SECOND" "$CONTEXT" --source task_name --batch-leader "$FIRST"
+```
+
+Both task names must be active. The first task must have its own launch.
+Use the host-returned context in every answer. Each task still needs its own
+evidence, validation and result. Never group different roles or mark work as
+launched merely because it appeared in the queue.
