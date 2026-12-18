@@ -146,3 +146,12 @@ Watch the actual masters at TV distance. Verify names and subtitles, cuts, discl
 ## 7. Inspect the exported result
 
 Follow [independent final review](review.md). Use the current `reviews/<cut>/manifest.json` and the encoded `out/Film.mp4`. Once the reviewers return their forms, run `python -m studio verify "$P"`. Route timecoded corrections from `fixes.csv` to the workers. Repeat the required seals, re-export, and have the independent reviewers check the revision. A successful verdict applies only to the exact reviewed files.
+
+### Repeatedly mispronounced words
+
+The story editor can add a `pronunciations` object to an individual section
+before script review. For example, `"pronunciations": {"Quay": "Kee"}`
+sends the phonetic reading for each exact, case-sensitive whole word to TTS.
+Use alphabetic words and separate syllables with hyphens as needed. Keep
+the correct spelling in `text` for captions and the transcript. A changed
+reading invalidates that take. Listen again to verify the provider's result.

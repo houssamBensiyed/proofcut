@@ -63,10 +63,28 @@ def gemini_keys():
     return deque(dict.fromkeys(slots[i] for i in sorted(slots) if slots[i]))
 
 
+def spoken_text(section):
+    """Apply exact whole-word pronunciation cues once, without rewriting captions."""
+    text = section["text"]
+    cues = section.get("pronunciations", {})
+    require(isinstance(cues, dict), "Use a pronunciation map")
+    if not cues:
+        return text
+    for word, reading in cues.items():
+        require(
+            isinstance(word, str) and word.isalpha()
+            and isinstance(reading, str) and len(reading) <= 64
+            and all(part.isalpha() for part in reading.split("-")),
+            "Use a single word and a phonetic spelling with optional hyphens",
+        )
+        require(re.search(r"\b" + word + r"\b", text), f"Unused pronunciation for {word}")
+    return re.sub(r"\b\w+\b", lambda m: cues.get(m[0], m[0]), text)
+
+
 def voice_request(section):
     item = {
         "type": "text",
-        "text": section["text"],
+        "text": spoken_text(section),
         "annotations": [{"type": "speech_metadata", "style": DIRECTION + section["direction"]}],
     }
     return {

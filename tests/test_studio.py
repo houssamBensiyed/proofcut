@@ -351,6 +351,19 @@ class NarrationQuota(unittest.TestCase):
                 self.open.assert_called_once()
 
 
+class Pronunciation(unittest.TestCase):
+    def test_spelling_is_separate_from_caption_and_changes_cache(self):
+        s = {"id": "R", "text": "Read, reader. Read!", "direction": "Calm"}
+        original = assets.voice_file(Path("."), s)
+        s["pronunciations"] = {"Read": "Reed"}
+        self.assertEqual(assets.spoken_text(s), "Reed, reader. Reed!")
+        self.assertEqual(s["text"], "Read, reader. Read!")
+        self.assertNotEqual(assets.voice_file(Path("."), s), original)
+        for invalid in [{"reader": "multiple words"}, {"Bad": "word"}, {"Read": ""}, []]:
+            with self.assertRaises(ValueError):
+                assets.spoken_text(dict(s, pronunciations=invalid))
+
+
 class Providers(Project):
     @mock.patch.dict(os.environ, {"GEMINI_API_KEY": "unit-test"})
     def test_per_section_voice_and_retry(self):
