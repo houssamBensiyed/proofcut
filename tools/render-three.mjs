@@ -100,7 +100,7 @@ try {
     const folder = resolve(root,'out/proofs',id);
     await mkdir(folder,{recursive:true});
     const points = new Set([0,frames-1,...cameraPlan.keys.map(k=>k.frame)]);
-    for (const choice of shot.choices) {
+    for (const choice of (shot.cues ?? shot.choices)) {
       const frame = Math.min(frames-1,Math.max(0,tick(choice.at)-tick(shot.start)));
       points.add(Math.max(0,frame-1));
       points.add(frame);

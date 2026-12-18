@@ -18,7 +18,7 @@ def task_name(root, role, task, retry=False):
     """Use the same label when dispatching and checking the current attempt."""
     token = digest([str(root.resolve()), task])
     if retry:
-        token = digest([token, "retry"])
+        token = digest([token, "retry"] if retry == 1 else [token, "retry", retry])
     return assignments.task_label(role, token)
 
 
@@ -41,7 +41,7 @@ def spawn(root, item):
     else:
         # Versioned review forms have no queue hash. Their folder identifies the
         # scene plan or master cut even when the instructions change on resume.
-        if role.endswith("_reviewer") and "folder" in item:
+        if (role.endswith("_reviewer") or role == "astra_orchestrator") and "folder" in item:
             name = assignments.task_label(role, Path(item["folder"]).name)
         else:
             name = task_name(root, role, item)
@@ -209,8 +209,8 @@ def audit(roles, jobs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--probe-all", action="store_true", help="Check every technique role")
-    group.add_argument("--probe", metavar="ROLE", help="Check one department or technique role")
+    group.add_argument("--probe-all", action="store_true", help="Check all registered roles")
+    group.add_argument("--probe", metavar="ROLE", help="Check one registered role")
     parser.add_argument("--jobs", type=int, default=2, choices=range(1, 9))
     args = parser.parse_args()
     try:

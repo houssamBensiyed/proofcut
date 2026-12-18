@@ -4,7 +4,7 @@ Read [AGENTS.md](../AGENTS.md) for ownership. Commands below assume a project pa
 
 ## Delegate economically
 
-Use the [production queue](workflow.md) for all assignments and approvals. Select Terra 6.1 in Codex and run routes once. Astra 6.3 owns all plans, writing, selections and independent playback reviews. Terra implements only the approved instructions. The commands below describe individual production operations. Follow next for their order.
+Use the [production queue](workflow.md) for all assignments and approvals. Check the host against `python -m studio routes`. The commands below describe individual operations. Follow next for their order.
 
 ## 1. Create a production
 
@@ -53,42 +53,7 @@ Listen for cadence, accents, names and omitted words. Record taken durations in 
 
 ## 4. Select techniques, build scenes and assemble picture
 
-The scene director works from the actual narration and evidence before either sound marker. Follow [scene direction and review](direction.md) and [visual direction](visuals.md) to write `techniques.json`. Cover the film in consecutive scenes and split them at section boundaries.
-
-```sh
-python -m studio pyramid
-python -m studio check "$P" --through techniques
-# Astra declares visual_parts on every row as described in docs/pyramid.md.
-python -m studio dependencies "$P"
-# Astra fills the generated plans and the scene.plan answer.
-# Use the scene.plan task hash returned by next.
-python -m studio complete "$P" "$SCENE_PLAN_TASK"
-python -m studio next "$P"
-# When the queue requests independent scene review, run
-python -m studio scene-review "$P"
-```
-
-Give the printed folder to `scene_director_reviewer` for an independent decision on every scene. After the reviewer completes `review.json`, process the decisions.
-
-```sh
-python -m studio seal "$P" techniques
-python -m studio clearance "$P"
-python -m studio dispatch "$P"
-```
-
-If the seal fails, stop visual production. Send `corrections.csv` to `scene_director`, complete the returned `scene.plan` assignment, run `scene-review` and have the reviewer check all fixes and scene decisions. Resolve pending checks in the current form. Repeat until clearance succeeds.
-
-Dispatch prints one batch per applicable visual role. Send the paths in `briefs` to the indicated model at the stated effort. Each scene job at `workflow/tasks/<task>/job.json` includes only that scene, its spoken section, the exact frame count and local cue frames in choice order. The director owns the build instructions. The execution agent owns the files. In 3D, stage the set first, then have camera and lighting work from it, then give the integration task to the role named by the queue. For a repair, `python -m studio dispatch "$P" --shot V01` narrows the batch. Send only the affected tasks, then repeat the necessary downstream checks.
-
-Follow [the motion guide](motion.md). Use separate people or agents for 2D style, composition and animation. The Three.js scene artist hands off to lighting and camera specialists and integrates their work. The footage specialist prepares sourced footage and evidence. Only Astra directs generated or edited artwork. Workers return missing decisions with `clarify`. The editor gathers `shots/ID.json` into `shots.json` in technique order.
-
-Every clip record needs `id`, project-relative `file`, `offset` in seconds, `source`, `license` and `review`. Document composite ingredients too. Each clip must supply at least `round(end * 24) - round(start * 24)` frames after its offset. Source audio is removed. Plan any essential synchronous sound in the later effects pass.
-
-```sh
-python -m studio picture "$P"
-```
-
-The command verifies required artwork, clip order and media length, then assembles the actual moving shots and voice as `out/Picture.mp4`. It creates the music specialist's per-scene form. The later exports copy this same video stream.
+Follow [Astra direction](astra.md). After the orchestrator submits `scene.plan`, dispatch independent ready scenes. Each Astra owner authors and inspects its own take. The orchestrator assembles accepted clips via `picture`, then reviews the entire narrated sequence before the music director starts.
 
 ## 5. Screen the film twice for sound
 
@@ -116,9 +81,7 @@ Have Astra watch and listen to Effects.mp4 and submit independent approval befor
 
 ### Existing productions
 
-Run `python -m studio enable "$P"` once for legacy projects. Follow next from the start and reuse verified files.
-
-For projects created with the earlier sound-first workflow, retain the script, voice takes, licensed sources and usable finished shots. For each old treatment, replace free-form technique names with exact catalog entries, add objectives, source and continuity notes, timed choices, a visual alternative, an acceptance test and a spatial brief for each 3D shot following the [scene contract](direction.md). Submit the migrated plan for independent scene review and a fresh seal before rebuilding picture. Reassess the existing music against the narrated movie, seal it and run preview. Reassess effects against the scored movie. Re-render 3D shots with the current runner for a render record. Reuse only OpenGameArt cues with current source records and an audition comparison. Replace other cues before sealing. Old approvals cannot substitute for the two new screenings. The earlier `icons` command and technique-level `icons` list remain supported for compatibility. Use shot-level artwork for new props and parts.
+See [migration](astra.md#reopen-an-older-film). Preserve prior production folders, assets and review records.
 
 ## 6. Caption and export a review candidate
 

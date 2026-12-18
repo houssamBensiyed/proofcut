@@ -9,6 +9,17 @@ from .plan import digest, local, locked, read, require
 from .spotting import checksum
 
 
+def reject_wipes(value):
+    """A 3D renderer cannot mask a scene, object, camera or light track."""
+    if isinstance(value, dict):
+        require(not {"wipe", "wipes"}.intersection(value), "Unsupported 3D wipe")
+        for child in value.values():
+            reject_wipes(child)
+    elif isinstance(value, list):
+        for child in value:
+            reject_wipes(child)
+
+
 def inputs(root, scene):
     sid = scene["id"]
     base = "shots/" + sid
@@ -22,6 +33,10 @@ def inputs(root, scene):
         from .cinema.engine import signature as cinema_signature
 
         return cinema_signature(root, scene), {}
+    require("standard" in scene.get("renderers", ["standard"]), "Standard outside assignment")
+    reject_wipes(spec)
+    for suffix in (".camera", ".lights"):
+        reject_wipes(read(root, base + suffix))
     files = {base + suffix for suffix in (".camera.json", ".lights.json", ".scene.json")}
     if spec.get("file"):
         files.add(spec["file"])

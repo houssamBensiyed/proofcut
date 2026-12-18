@@ -9,7 +9,7 @@ from .spotting import checksum
 def sources(root, scene):
     """Pin standalone recordings. Interview clips are already pinned by the visual jobs."""
     sid = scene["id"]
-    keys = recipes.keys(scene)
+    keys = recipes.keys(scene) if "guides" not in scene else []
     recordings = {k for k in keys if recipes.BOOK[k]["route"] == "interview"}
     spoken = {k for k in keys if recipes.BOOK[k]["route"] == "speech" and k[1] != "Voice-over"}
     cues = scene.get("speech", [])
@@ -31,6 +31,8 @@ def sources(root, scene):
             and abs(cue["trim_db"]) <= 3,
             f"{sid} invalid speech placement or trim",
         )
+        if "overlap_reason" in cue:
+            details(cue, sid, "overlap_reason")
         previous = cue["end"]
         require(
             ("file" in cue) != ("clip" in cue), f"{sid} choose a recording file or interview clip"
@@ -56,7 +58,8 @@ def place(root, stem, start, takes):
             if right <= left:
                 continue
             require(
-                all(y <= a or x >= b for x, y in takes),
+                all(y <= a or x >= b for x, y in takes)
+                or ("guides" in scene and bool(cue.get("overlap_reason"))),
                 f"{scene['id']} reserve a narration pause for recorded speech",
             )
             if "clip" in cue:
@@ -65,4 +68,4 @@ def place(root, stem, start, takes):
                 cue = {**cue, "file": f"shots/{name}.mp4"}
             sample = excerpt(root, {"id": scene["id"], **cue}).mean(axis=1)
             sample *= gain(-20 - measure(sample)["typical_dbfs"] + cue["trim_db"])
-            stem[left - start : right - start] = sample[left - a : right - a]
+            stem[left - start : right - start] += sample[left - a : right - a]

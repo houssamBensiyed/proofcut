@@ -44,7 +44,7 @@ def validate(root, scene):
         not (root / f"shots/{sid}.art.json").exists(),
         f"{sid} move artist requests into the sealed visual_parts plan",
     )
-    _, extras = recipes.layers(scene)
+    extras = recipes.layers(scene)[1] if "guides" not in scene else []
     names = set()
     references = {}
     for part in parts:
@@ -151,9 +151,10 @@ def validate(root, scene):
                     scene["mode"] in ("2d", "3d"),
                     "Place the illustration over the original source with an explicit placement",
                 )
-    if {("01", "AI-generated images"), ("03", "Illustration animation")}.intersection(
-        recipes.keys(scene)
-    ):
+    if "guides" not in scene and {
+        ("01", "AI-generated images"),
+        ("03", "Illustration animation"),
+    }.intersection(recipes.keys(scene)):
         require(images(scene), f"{sid} requires a directed image job")
     return references
 

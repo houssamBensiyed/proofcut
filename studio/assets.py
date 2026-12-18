@@ -198,7 +198,7 @@ def jobs(root, shot=None):
         sid = scene["id"]
         if shot and shot != sid:
             continue
-        if directed:
+        if directed and ("guides" not in scene or scene.get("visual_parts")):
             art_direction.validate(root, scene)
         entries = art_direction.directed_images(root, scene) if directed else []
         for icon in scene.get("icons", []):
@@ -471,7 +471,7 @@ def artwork(root, generate=False, imported=None, model=None, shot=None):
 
     if (imported or generate) and enabled(root):
         require(shot, "Run artwork --shot for the assigned artwork job")
-        require_work(root, shot + ".art", "visuals")
+        require_work(root, shot + ".scene", "visuals")
     if imported:
         key, path = imported
         job = next((q for q in jobs(root, shot) if q["key"] == key), None)

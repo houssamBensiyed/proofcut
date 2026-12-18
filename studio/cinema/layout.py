@@ -28,8 +28,11 @@ KINDS = {
 }
 
 
-def color(value):
-    if value in COLORS:
+def color(value, palette=None):
+    require(isinstance(value, str), "Expected a color string")
+    if palette and value in palette:
+        value = palette[value]
+    elif value in COLORS:
         return COLORS[value]
     require(re.fullmatch(r"#[0-9a-fA-F]{6}", value), "Use #RRGGBB or a palette name")
     return int(value[1:], 16)
@@ -76,6 +79,13 @@ def validated_images(root, spec):
 
 
 def layout(root, spec, count, spatial=False):
+    palette = spec.get("palette", {})
+    require(isinstance(palette, dict), "Supply a palette map")
+    for value in palette.values():
+        require(
+            isinstance(value, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", value),
+            "Supply #RRGGBB palette values",
+        )
     layers = spec.get("layers", [])
     tracks = spec.get("tracks", {})
     if not spatial or tracks:
@@ -87,7 +97,16 @@ def layout(root, spec, count, spatial=False):
     for layer in layers:
         k = layer["kind"]
         require(k in KINDS and pair(layer["xy"]), "Unknown ink layer or invalid anchor")
-        color(layer.get("color", "ink"))
+        color(layer.get("color", "ink"), palette)
+        if k in ("text", "ellipse"):
+            require(
+                all(key.get("wipe", 1) == 1 for key in tracks.get(layer["id"], [])),
+                f"Unsupported wipe on Cinema {k}. Use an opacity track or a masked layer.",
+            )
+        if k == "image":
+            require("color" not in layer, "Image tint is unsupported")
+        require("wipe" not in layer, "Put wipe on track keys")
+
         if k in {"text", "counter"}:
             require(
                 layer.get("face", "mono") in FACES and 1 <= layer["size"] <= 900,
@@ -108,6 +127,8 @@ def layout(root, spec, count, spatial=False):
             require(len(points) >= 2 and all(pair(p) for p in points), "Supply a path")
             trace(points, 1)
     for cut in spec.get("wipes", []):
+        require(cut.keys() <= {"frame", "duration", "color"}, "Unsupported wipe property")
+        color(cut.get("color", "accent"), palette)
         require(0 <= cut["frame"] < count and cut.get("duration", 18) > 0, "Invalid wipe")
 
     def draw(t):
@@ -122,7 +143,7 @@ def layout(root, spec, count, spatial=False):
             x, y = item["xy"]
             g.trs(x + state["dx"], y + state["dy"], state["scale"], state["angle"])
             k = item["kind"]
-            c = color(item.get("color", "ink"))
+            c = color(item.get("color", "ink"), palette)
             w = item.get("stroke", 3)
             if k in {"text", "counter"}:
                 if k == "counter":
@@ -208,7 +229,9 @@ def layout(root, spec, count, spatial=False):
             g.done()
         for cut in spec.get("wipes", []):
             g.wipe(
-                cut["frame"] / 24, cut.get("duration", 18) / 24, color(cut.get("color", "accent"))
+                cut["frame"] / 24,
+                cut.get("duration", 18) / 24,
+                color(cut.get("color", "accent"), palette),
             )
 
     return draw

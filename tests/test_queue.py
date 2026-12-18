@@ -1,8 +1,5 @@
 """Disposable signals and scripted decisions test the protocol, never certify real work."""
 
-import base64
-import io
-import os
 import shutil
 import subprocess
 from unittest import mock
@@ -10,16 +7,13 @@ from unittest import mock
 from test_studio import Project
 
 from studio import (
-    assembly,
     assets,
     delegation,
     dependencies,
     direction,
     export,
-    motion2d,
     plan,
     recipes,
-    render_specs,
     routing,
     sound,
     spotting,
@@ -49,11 +43,6 @@ class Queue(Project):
     def setUp(self):
         super().setUp()
         workflow.enable(self.root)
-        camera = self.get("shots/V01.camera")
-        for key in camera["keys"]:
-            key.setdefault("focus", 0.46)
-            key["maxblur"] = 0.006
-        self.put("shots/V01.camera", camera)
 
     def task(self, name):
         tasks = {t.get("name", t["role"]): t for t in workflow.ready(self.root)}
@@ -67,15 +56,7 @@ class Queue(Project):
                 if "task" not in task:
                     continue
                 job = self.get(task["folder"] + "/job")
-                if job["kind"] == "implementation_plan" and any(
-                    path.startswith("shots/") and not (self.root / path).is_file()
-                    for path in job["form"].get("render_specs", {})
-                ):
-                    # Leave unrelated work without a pre-authored fixture pending.
-                    continue
-                if job["kind"] in {"implementation_plan", "contribution"} or key.endswith(
-                    (".inspect", ".integrated", ".continuity", ".selection-review")
-                ):
+                if job["kind"] == "implementation_plan" or key.endswith(".selection-review"):
                     self.submit(task)
                     break
             else:
@@ -98,63 +79,11 @@ class Queue(Project):
                     constraints="Fixture units in px",
                     proof="Proof at frame 0",
                 )
-                if "render_specs" in job["form"] and "art_request" not in fields:
-                    answer["render_specs"] = {
-                        path: (
-                            {"fixture": "implementation"}
-                            if path.startswith("out/components/")
-                            else self.get(path[:-5])
-                        )
-                        for path in job["form"]["render_specs"]
-                    }
-                if "visual_methods" in job["form"]:
-                    answer["visual_methods"] = job["inputs"]["visual_methods"]
                 for key in ["decisions", "tests"]:
                     answer[key] = {k: f"Fixture {key} {k}" for k in answer[key]}
             if "evidence" in answer:
                 answer["plan_receipt"] = job["upstream"][job["inputs"]["planner"]]
                 answer["evidence"] = fill(answer["evidence"])
-                if job["kind"] == "contribution":
-                    self.put(job["outputs"][0][:-5], {"fixture": "implementation"})
-                for file in job["inputs"].get("proof_files", []):
-                    if not file.startswith("out/proofs/"):
-                        continue
-                    path = self.root / file
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    if file.endswith(".png"):
-                        path.write_bytes(self.fixture_png("blue"))
-                    else:
-                        frames = job["inputs"]["frames"]
-                        subprocess.run(
-                            [
-                                "ffmpeg",
-                                "-v",
-                                "error",
-                                "-y",
-                                "-f",
-                                "lavfi",
-                                "-i",
-                                "color=yellow:size=96x54:rate=24",
-                                "-f",
-                                "lavfi",
-                                "-i",
-                                "sine=frequency=330",
-                                "-frames:v",
-                                str(frames),
-                                "-t",
-                                str(frames / 24),
-                                "-c:v",
-                                "libx264",
-                                "-threads",
-                                "1",
-                                "-c:a",
-                                "aac",
-                                str(path),
-                            ],
-                            check=True,
-                        )
-            if "execution" in answer:
-                answer["execution"] = fill(answer["execution"])
             if "checks" in answer:
                 answer["checks"] = {k: "Observed fixture " + k for k in answer["checks"]}
             if job["kind"] == "scene_plan":
@@ -200,28 +129,97 @@ class Queue(Project):
             "voice.review",
         ):
             self.finish(task)
-        scenes = self.get("techniques")
-        scenes[1]["icons"] = []
-        for scene in scenes:
-            scene["visual_parts"] = [
-                {
-                    "id": "main",
-                    "kind": "geometry" if scene["mode"] == "3d" else "data",
-                    "method": "native",
-                    "why": "Preserve exact spatial measurements",
-                    "implementation": "Apply the fixture coordinates",
-                    "subject": "Fixture measurement",
-                    "purpose": "Testing a measurement",
-                }
-            ]
+        self.put(
+            "identity",
+            {
+                "revision": "i1",
+                "principles": "Use equal scales",
+                "permissions": "Local tests only",
+                "tokens": {"event": "green"},
+                "assets": {},
+            },
+        )
+        scenes = []
+        for i, row in enumerate(self.get("techniques")):
+            scene = {key: row[key] for key in ("id", "start", "end", "section")}
+            scene.update(
+                revision="r1",
+                mode="2d",
+                technique="A07",
+                transition="cut",
+                renderers=["custom", "cinema"],
+                needs=[],
+                guides={},
+                tokens=["event"] if i != 1 else [],
+                assets=[],
+                question="Which end is marked?",
+                why="Show the route endpoint",
+                movement="Track the verified line",
+                evidence="Synthetic data",
+                entry="West edge",
+                exit="East edge",
+                acceptance="Fixed landmark " + row["id"],
+                constraints="No map rotation",
+                cues=[],
+            )
+            scenes.append(scene)
         self.put("techniques", scenes)
-        paths = dependencies.forms(self.root, create=True)
-        for path in paths.values():
-            self.put(path[:-5], fill(self.get(path[:-5])))
         if submit:
             self.finish("scene.plan")
-            self.approve_plan()
-        return paths
+        return scenes
+
+    def register(self, task, color="blue"):
+        from studio import takes
+
+        folder = self.root / task["folder"]
+        data = plan.read(folder, "job")["inputs"]
+        path = folder / "scene.mp4"
+        src = folder / "color.txt"
+        src.write_text(color)
+        command = [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            f"color={color}:size=1920x1080:rate=24",
+            "-frames:v",
+            str(data["frames"]),
+            "-threads",
+            "2",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "ultrafast",
+            str(path),
+        ]
+        subprocess.run(command, check=True)
+        receipt = takes.prepare(
+            self.root,
+            task["task"],
+            "custom",
+            str(src.relative_to(self.root)),
+            [],
+            " ".join(command),
+        )
+        return {
+            "take": receipt["take"],
+            "clip": receipt["clip"],
+            "watched": True,
+            "heard": True,
+            "synchronized": True,
+            "playback_method": "Fixture check only",
+            "decision": "ready",
+            "entry": "West edge",
+            "exit": "East edge",
+            "source": "Fixture",
+            "license": "Local testing",
+            "observations": [
+                {"frame": f, "observation": f"Fixture {f}"} for f in receipt["proof_frames"]
+            ],
+        }
 
     def test_audit_distinguishes_preparation_launch_and_completion(self):
         report = delegation.audit(self.root)
@@ -373,82 +371,19 @@ class Queue(Project):
         with self.assertRaisesRegex(ValueError, "standard"):
             dependencies.resolve(dict(a, renderer="cinema"))
 
-    def replan(self, scenes):
-        self.put("techniques", scenes)
-        for path in dependencies.forms(self.root, create=True).values():
-            form = fill(self.get(path[:-5]))
-            for z, key in enumerate(form.get("assembly", {}), 1):
-                form["assembly"][key] = {
-                    "first_frame": 5,
-                    "end_frame": 29,
-                    "box": [160 * (z - 1), 0, 160, 90],
-                    "z": z,
-                    "opacity": 1,
-                }
-            self.put(path[:-5], form)
-        self.finish("scene.plan")
-        self.approve_plan()
-
-    @staticmethod
-    def fixture_png(color):
-        from PIL import Image
-
-        buf = io.BytesIO()
-        test = Image.new("RGBA", (1024, 1024))
-        test.paste(color, (20, 20, 700, 900))
-        test.save(buf, format="PNG")
-        return buf.getvalue()
-
-    @staticmethod
-    def subject():
-        return {
-            "id": "bag",
-            "kind": "subject",
-            "method": "generate",
-            "subject": "A single satchel",
-            "purpose": "Mark the passenger's luggage",
-            "why": "Preserve the worn leather grain",
-            "prompt": "Brown satchel side view with brass buckle, isolated with a clear margin",
-            "canvas": "cutout",
-        }
-
     def test_scene_plan_cannot_be_skipped_even_with_valid_files(self):
         self.setup_plan(submit=False)
-        with self.assertRaisesRegex(ValueError, "scene.plan"):
-            direction.prepare(self.root)
         job = self.task("scene.plan")
-        self.assertEqual(job["role"], "scene_director")
+        self.assertEqual(job["role"], "astra_orchestrator")
         with self.assertRaisesRegex(ValueError, "Wrong agent"):
             self.submit(
-                job,
-                agent={"role": job["role"], "model": "gpt-6.1-terra", "context": "fixture-other"},
+                job, agent={"role": job["role"], "model": "gpt-6.1-terra", "context": "other"}
             )
         with self.assertRaisesRegex(ValueError, "listening"):
             self.submit(job, heard=False)
         self.submit(job)
-        folder = direction.prepare(self.root)
-        report = self.reviewed(folder)
-        report["agent"]["context"] = "fixture-scene_director"
-        plan.save(folder / "review.json", report)
-        self.assertEqual(workflow.ready(self.root)[0]["role"], direction.REVIEWER)
-        with self.assertRaisesRegex(ValueError, "approval"):
-            plan.seal(self.root, "techniques")
-        report["agent"]["context"] = "new-independent-review"
-        report["scenes"]["V01"].update(
-            decision="revise", fix="Shift the ticket earlier", retest="Hold from 1.5s"
-        )
-        plan.save(folder / "review.json", report)
-        with self.assertRaisesRegex(ValueError, "approval"):
-            plan.seal(self.root, "techniques")
-        reopened = self.task("scene.plan")
-        self.assertNotEqual(job["task"], reopened["task"])
-        with self.assertRaisesRegex(ValueError, "rejected treatment"):
-            self.submit(reopened)
-        scenes = self.get("techniques")
-        scenes[0]["movement"] = "Reveal the ticket by 1.5 seconds"
-        scenes[0]["responses"] = {folder.name[:12] + "/V01": "Moved the reveal"}
-        self.replan(scenes)
-        self.assertTrue(self.task("V01.set.plan"))
+        plan.locked(self.root, "techniques")
+        self.assertEqual({r["role"] for r in workflow.ready(self.root)}, {"astra_scene"})
 
     def test_standalone_audio_commands_wait_for_the_worker(self):
         with self.assertRaisesRegex(ValueError, "music.implement"):
@@ -461,553 +396,6 @@ class Queue(Project):
         with self.assertRaisesRegex(ValueError, "voice.record"):
             assets.narrate(self.root)
         self.post.assert_not_called()
-
-    def test_scene_screening_requires_the_astra_reviewer_and_listening(self):
-        self.setup_plan()
-        folder, _ = direction.current(self.root)
-        report = plan.read(folder, "review")
-        for changed in (
-            dict(report, heard=False),
-            dict(report, agent=dict(report["agent"], model="gpt-6.1-terra")),
-            dict(report, agent=dict(report["agent"], context="fixture-story_editor")),
-        ):
-            plan.save(folder / "review.json", changed)
-            self.assertEqual([r["role"] for r in workflow.ready(self.root)], [direction.REVIEWER])
-        plan.save(folder / "review.json", report)
-        self.assertIn("V01.set.plan", {r["name"] for r in workflow.ready(self.root)})
-
-    def test_scene_reviewer_name_must_match_this_version_before_sealing(self):
-        self.setup_plan(submit=False)
-        self.finish("scene.plan")
-        folder = direction.prepare(self.root)
-        report = self.reviewed(folder)
-        agent = task_agent(self.task(direction.REVIEWER))
-        stale = dict(agent, context="/root/" + direction.REVIEWER + "_000000000000")
-        for changed in (dict(report, agent=stale), dict(report, agent=agent, heard=False)):
-            plan.save(folder / "review.json", changed)
-            with self.assertRaisesRegex(ValueError, "approval"):
-                plan.seal(self.root, "techniques")
-        plan.save(folder / "review.json", dict(report, agent=agent))
-        plan.seal(self.root, "techniques")
-        self.assertIn("V01.set.plan", {r["name"] for r in workflow.ready(self.root)})
-
-    def test_astra_can_request_image_before_any_worker_is_released(self):
-        old_paths = self.setup_plan()
-        planner = self.task("V01.set.plan")
-        job = self.get(planner["folder"] + "/job")
-        self.assertEqual(job["role"], "t01_3d_reconstructions_planner")
-        self.assertEqual(job["inputs"]["visual_methods"], {"main": "native"})
-        take = job["inputs"]["narration"]
-        self.assertEqual(take["sha256"], spotting.checksum(self.root / take["file"]))
-        self.assertIn(".codex/AGENTS.md", (self.root / planner["instructions"]).read_text())
-        with self.assertRaisesRegex(ValueError, "approved visual_methods"):
-            self.submit(planner, visual_methods={"main": "generate"})
-        with self.assertRaisesRegex(ValueError, "Preserve native"):
-            self.submit(planner, art_request=dict(self.subject(), id="main"))
-        part = dict(self.subject(), kind="texture")
-        self.submit(planner, art_request=part)
-        self.assertFalse((self.root / planner["folder"] / "result.json").exists())
-        self.assertEqual(self.get("workflow/art-requests/" + planner["task"])["part"], part)
-        self.assertEqual(workflow.ready(self.root)[0]["role"], "scene_director")
-        with self.assertRaises(ValueError):
-            plan.locked(self.root, "techniques")
-        with self.assertRaisesRegex(ValueError, "stale"):
-            workflow.complete(self.root, planner["task"])
-        new_paths = dependencies.forms(self.root, create=True)
-        self.assertNotEqual(old_paths["shot/V01"], new_paths["shot/V01"])
-        self.assertEqual(old_paths["shot/V02"], new_paths["shot/V02"])
-        self.replan(self.get("techniques"))
-        self.assertEqual([i["name"] for i in workflow.ready(self.root, ["V01"])], ["V01.art.plan"])
-        with self.assertRaisesRegex(ValueError, "blocked"):
-            assets.artwork(self.root, shot="V01", generate=True)
-        art = self.task("V01.art")
-        self.assertEqual(art["model"], "gpt-6.1-terra")
-        self.assertEqual(
-            self.get(art["folder"] + "/job")["inputs"]["implementation_plan"]["visual_methods"],
-            {"bag": "generate"},
-        )
-        with self.assertRaisesRegex(ValueError, "Only an Astra shot planner"):
-            self.submit(art, art_request=dict(part, prompt="Change the prompt"))
-        self.post.assert_not_called()
-
-    def test_astra_reference_edit_needs_preservation_and_renewed_review(self):
-        self.setup_plan()
-        self.finish("style")
-        task = self.task("V02.frame.plan")
-        ref = "icons/bag.png"
-        (self.root / ref).write_bytes(self.fixture_png("red"))
-        part = dict(self.subject(), method="edit", reference=ref)
-        with self.assertRaisesRegex(ValueError, "preserve"):
-            self.submit(task, art_request=part)
-        self.submit(
-            task, art_request=dict(part, preserve="Keep the original silhouette and leather grain")
-        )
-        self.assertEqual(workflow.ready(self.root)[0]["role"], "scene_director")
-        self.replan(self.get("techniques"))
-        art = self.task("V02.art.plan")
-        self.assertEqual(
-            self.get(art["folder"] + "/job")["inputs"]["visual_methods"], {"bag": "edit"}
-        )
-        self.assertEqual(
-            self.get("workflow/art-requests/" + task["task"])["references"]["bag"],
-            spotting.checksum(self.root / ref),
-        )
-        self.post.assert_not_called()
-
-    def test_render_specs_block_worker_changes_and_unsupported_designs(self):
-        self.setup_plan()
-        planner = self.task("V01.set.plan")
-        path = "shots/V01.scene.json"
-        original = self.get(path[:-5])
-        with self.assertRaisesRegex(ValueError, "Unknown graphic design"):
-            self.submit(planner, render_specs={path: dict(original, design="unknown")})
-        with self.assertRaisesRegex(ValueError, "lighting"):
-            self.submit(planner, render_specs={path: dict(original, environment="preset")})
-        with self.assertRaisesRegex(ValueError, "complete object"):
-            self.submit(planner, render_specs={path: {}})
-        with self.assertRaisesRegex(ValueError, "assigned render_specs"):
-            self.submit(planner, render_specs={path: original, "other.json": original})
-        self.submit(planner)
-        worker = self.task("V01.set")
-        job = self.get(worker["folder"] + "/job")
-        self.assertIn("3D/reference scale and silhouette", job["form"]["evidence"])
-        self.assertEqual(job["inputs"]["implementation_plan"]["render_specs"][path], original)
-        altered = self.get(path[:-5])
-        altered["objects"].pop()
-        with mock.patch("studio.workflow.playable"):
-            for variant in (altered, dict(original, model="cassini")):
-                self.put(path[:-5], variant)
-                with self.assertRaisesRegex(ValueError, "differs from Astra"):
-                    self.submit(worker)
-            import sys
-
-            result = subprocess.run(
-                [sys.executable, "-m", "studio", "apply-plan", str(self.root), worker["task"]],
-                text=True,
-                capture_output=True,
-                check=True,
-            )
-            self.assertIn(path, result.stdout)
-            self.assertEqual(self.get(path[:-5]), original)
-            self.submit(worker)
-            with self.assertRaisesRegex(ValueError, "stale"):
-                render_specs.apply(self.root, worker["task"])
-        review = self.task("V01.set.inspect")
-        self.assertIn(
-            "3D/reference scale and silhouette",
-            self.get(review["folder"] + "/job")["form"]["checks"],
-        )
-
-    def test_locked_camera_lights_and_cinema_focus_limits(self):
-        self.setup_plan()
-        self.finish("V01.set")
-        self.finish("V01.set.inspect")
-        camera = self.task("V01.camera.plan")
-        spec = self.get("shots/V01.camera")
-        with self.assertRaisesRegex(ValueError, "sharp optics"):
-            render_specs.check_camera(spec, cinema=True)
-        del spec["keys"][0]["focus"]
-        with self.assertRaisesRegex(ValueError, "focus, aperture"):
-            self.submit(camera, render_specs={"shots/V01.camera.json": spec})
-        self.submit(camera)
-        self.finish("V01.light.plan")
-        with mock.patch("studio.workflow.playable"):
-            for task, path, field in [
-                ("V01.camera", "shots/V01.camera", "keys"),
-                ("V01.light", "shots/V01.lights", "lights"),
-            ]:
-                worker = self.task(task)
-                spec = self.get(path)
-                spec[field][0]["focus" if field == "keys" else "intensity"] = 3.75
-                self.put(path, spec)
-                with self.assertRaisesRegex(ValueError, "differs from Astra"):
-                    self.submit(worker)
-                render_specs.apply(self.root, worker["task"])
-                self.submit(worker)
-
-    def test_only_directed_worker_and_independent_reviewer_can_advance(self):
-        self.setup_plan()
-        task = self.task("V01.set.plan")
-        launch = task["spawn"]
-        self.assertEqual(launch["model"], "gpt-6.3-astra")
-        self.assertIn(str(self.root / task["instructions"]), launch["message"])
-        self.assertEqual(routing.dispatch(self.root, ["V01"])[task["role"]]["spawns"], [launch])
-        with self.assertRaisesRegex(ValueError, "Wrong agent"):
-            self.submit(
-                task, agent={"role": task["role"], "model": "gpt-6.1-terra", "context": "test"}
-            )
-        self.submit(task)
-        worker = self.task("V01.set")
-        self.assertTrue(worker["role"].endswith("_worker"))
-        workflow.clarify(self.root, worker["task"], "Which units define the hull dimensions?")
-        revised = self.task("V01.set.plan")
-        self.assertNotEqual(revised["task"], task["task"])
-        self.assertIn("hull", self.get(revised["folder"] + "/job")["corrections"][0]["question"])
-        self.submit(revised)
-        worker = self.task("V01.set")
-        self.assertIn("apply-plan", (self.root / worker["instructions"]).read_text())
-        self.assertEqual(render_specs.apply(self.root, worker["task"]), ["shots/V01.scene.json"])
-        with self.assertRaisesRegex(ValueError, "exact Astra plan"):
-            self.submit(worker, plan_receipt="unapproved")
-        self.submit(worker)
-        self.assertEqual(
-            [i["name"] for i in workflow.ready(self.root, ["V01"])], ["V01.set.inspect"]
-        )
-        inspection = self.task("V01.set.inspect")
-        with self.assertRaisesRegex(ValueError, "separate agent contexts"):
-            self.submit(
-                inspection,
-                agent={
-                    "role": inspection["role"],
-                    "model": inspection["model"],
-                    "context": "fixture-" + task["role"],
-                },
-            )
-        with self.assertRaisesRegex(ValueError, "playback"):
-            self.submit(inspection, watched=False)
-        self.submit(inspection)
-        self.assertEqual(
-            {i["name"] for i in workflow.ready(self.root, ["V01"])},
-            {"V01.camera.plan", "V01.light.plan"},
-        )
-
-    def test_review_returns_directed_edit_and_caches_unchanged_images(self):
-        self.setup_plan()
-        scenes = self.get("techniques")
-        scenes[2]["visual_parts"] = [
-            self.subject(),
-            dict(
-                self.subject(),
-                id="tag",
-                kind="prop",
-                prompt="Single luggage tag, isolated with a clear margin",
-            ),
-        ]
-        self.replan(scenes)
-        self.finish("style")
-        images = [self.fixture_png(color) for color in ("red", "blue", "green")]
-        self.post.side_effect = [
-            {"data": [{"b64_json": base64.b64encode(raw).decode()}]} for raw in images
-        ]
-        with mock.patch.dict(os.environ, {"OPENAI_API_KEY": "test"}):
-            self.task("V03.art")
-            assets.artwork(self.root, generate=True, shot="V03")
-            original = assets.layer_index(self.root, "V03")
-            self.finish("V03.art")
-            self.put("shots/V03.frame", {"layers": [{"art": "bag"}]})
-            self.finish("V03.frame")
-            (self.root / "shots/V03.mp4").write_bytes(b"first")
-            with mock.patch("studio.workflow.playable"):
-                with self.assertRaisesRegex(ValueError, "tag"):
-                    self.finish("V03.render")
-                task = self.task("V03.render")["task"]
-                with self.assertRaisesRegex(ValueError, "direct dependency"):
-                    workflow.clarify(self.root, task, "Missing tag binding", "V01.set")
-                workflow.clarify(self.root, task, "Missing tag binding", "V03.frame")
-                with self.assertRaisesRegex(ValueError, "stale"):
-                    render_specs.apply(self.root, task)
-                self.assertEqual(self.task("V03.frame.plan")["model"], "gpt-6.3-astra")
-                self.put("shots/V03.frame", {"layers": [{"art": "bag"}, {"art": "tag"}]})
-                self.finish("V03.frame")
-                self.motion_receipt("V03")
-                self.finish("V03.render")
-            repair = {
-                "decision": "revise",
-                "target": "V03.art",
-                "fix": "Correct the buckle on the bag",
-                "retest": "Check the buckle at frame 40",
-            }
-            with self.assertRaises(ValueError):
-                self.finish("V03.review", **repair)
-            self.finish(
-                "V03.review",
-                **repair,
-                image_edit={
-                    "id": "bag",
-                    "prompt": "Close the brass buckle.",
-                    "preserve": "Original stitching and silhouette.",
-                },
-            )
-            self.assertEqual(self.task("V03.art")["model"], "gpt-6.1-terra")
-            pending = assets.artwork(self.root, shot="V03")
-            self.assertEqual([q["operation"] for q in pending], ["edit"])
-            self.assertEqual(pending[0]["reference"], original["bag"]["file"])
-            assets.artwork(self.root, generate=True, shot="V03")
-            assets.artwork(self.root, generate=True, shot="V03")
-            self.finish("V03.art")
-        next_frame = self.task("V03.frame.plan")
-        self.assertEqual(
-            self.get(next_frame["folder"] + "/job")["inputs"]["visual_methods"],
-            {"bag": "edit", "tag": "generate"},
-        )
-        self.assertEqual(self.post.call_count, 3)
-        url, headers, body = self.post.call_args.args
-        self.assertTrue(url.endswith("/images/edits"))
-        self.assertIn("multipart/form-data", headers["Content-Type"])
-        self.assertIn(images[0], body)
-        self.assertIn(b"Close the brass buckle. Preserve Original stitching and silhouette.", body)
-        current = assets.layer_index(self.root, "V03")
-        self.assertEqual(current["tag"], original["tag"])
-        self.assertEqual((self.root / current["bag"]["file"]).read_bytes(), images[2])
-        self.assertEqual((self.root / original["bag"]["file"]).read_bytes(), images[0])
-
-    def test_preplanned_edits_bind_reference_and_reuse(self):
-        self.setup_plan()
-        scenes = self.get("techniques")
-        scene = scenes[2]
-        s = self.subject()
-        scene["visual_parts"] = [s]
-        s["method"] = "native"
-        with self.assertRaisesRegex(ValueError, "image model"):
-            self.replan(scenes)
-        ref = self.root / "existing.png"
-        ref.write_bytes(self.fixture_png("red"))
-        s.update(
-            method="edit",
-            reference="existing.png",
-            preserve="Straps and canvas registration",
-            prompt="Remove the old label",
-        )
-        self.replan(scenes)
-        (job,) = assets.jobs(self.root, "V03")
-        self.assertEqual(job["operation"], "edit")
-        assets.store_art(self.root, job, self.fixture_png("green"), "test-model")
-        ref.write_bytes(self.fixture_png("blue"))
-        with self.assertRaisesRegex(ValueError, "stale|changed|review"):
-            plan.locked(self.root, "techniques")
-        s.pop("prompt")
-        s.pop("preserve")
-        s.update(method="reuse", reference=job["file"])
-        self.replan(scenes)
-        self.task("V03.art")
-        self.assertFalse(assets.artwork(self.root, generate=True, shot="V03"))
-        self.finish("V03.art")
-        self.post.assert_not_called()
-
-    def test_complex_and_simple_inserts_are_screened_in_order(self):
-        self.setup_plan()
-        scenes = self.get("techniques")
-        scene = scenes[2]
-        scene["mode"] = "evidence"
-        for key in ("Archival videos", "Newspapers"):
-            scene["choices"].append(
-                {
-                    "category": "01",
-                    "technique": key,
-                    "at": 20.5,
-                    "cue": "A ticket",
-                    "why": "Check provenance against the " + key,
-                    "how": "Show the dated area alongside the ticket",
-                }
-            )
-        self.replan(scenes)
-
-        def clip(sid, color, frames):
-            subprocess.run(
-                [
-                    "ffmpeg",
-                    "-v",
-                    "error",
-                    "-f",
-                    "lavfi",
-                    "-i",
-                    f"color={color}:size=160x90:rate=24",
-                    "-frames:v",
-                    str(frames),
-                    "-c:v",
-                    "libx264",
-                    "-pix_fmt",
-                    "yuv420p",
-                    str(self.root / f"shots/{sid}.mp4"),
-                ],
-                check=True,
-            )
-            self.put("shots/" + sid, {"fixture": True})
-
-        complex_id, simple_id = [
-            recipes.token(scene, ("01", key)) for key in ("Archival videos", "Newspapers")
-        ]
-        clip("V03", "blue", 240)
-        clip(complex_id, "red", 24)
-        clip(simple_id, "yellow", 24)
-        clip_task = self.task("V03.clip")
-        execution = self.get(clip_task["folder"] + "/job")["form"]["execution"]
-        with self.assertRaisesRegex(ValueError, "Execution evidence"):
-            self.submit(clip_task, execution=execution)
-        self.finish("V03.clip")
-        self.finish("V03.base-review")
-        self.finish("V03." + complex_id)
-        self.finish("V03." + simple_id)
-        with self.assertRaisesRegex(ValueError, "wait"):
-            assembly.assemble(self.root, "V03")
-        self.finish("V03." + complex_id + ".review")
-        self.task("V03.assemble")
-        assembly.assemble(self.root, "V03")
-        self.finish("V03.assemble")
-        movie = self.root / "shots/V03.assembled.mp4"
-
-        def sample(t):
-            return subprocess.check_output(
-                [
-                    "ffmpeg",
-                    "-v",
-                    "error",
-                    "-ss",
-                    t,
-                    "-i",
-                    str(movie),
-                    "-frames:v",
-                    "1",
-                    "-vf",
-                    "crop=2:2:20:20",
-                    "-pix_fmt",
-                    "rgb24",
-                    "-f",
-                    "rawvideo",
-                    "-",
-                ]
-            )[:3]
-
-        self.assertGreater(sample("0.5")[0], 230)
-        self.assertGreater(sample("1.5")[2], 230)
-        with self.assertRaisesRegex(ValueError, "Playback evidence"):
-            self.finish("V03.review", checks={})
-        self.finish(
-            "V03.review",
-            checks=fill(self.get(self.task("V03.review")["folder"] + "/job")["form"]["checks"]),
-        )
-        movie.write_bytes(b"changed")
-        self.task("V03.assemble")
-        with self.assertRaisesRegex(ValueError, "Stale assembly"):
-            self.finish("V03.assemble")
-
-    def test_split_repair_uses_reviewed_piece_and_keeps_other_parts(self):
-        from studio import art_direction
-
-        self.setup_plan()
-        scenes = self.get("techniques")
-        scene = scenes[2]
-        scene["choices"].append(
-            {
-                "category": "01",
-                "technique": "AI-generated images",
-                "at": 21,
-                "cue": "A ticket",
-                "why": "Keep an identifiable illustration separate from the record",
-                "how": "Label the satchel as illustrative beside the purchase",
-            }
-        )
-        scene["disclosure"] = "Illustrated luggage"
-        scene["visual_parts"] = [
-            dict(
-                self.subject(),
-                parts=[
-                    {"id": part, "instruction": "Isolate the " + part, "pivot": [0.5, 0.2]}
-                    for part in ("strap", "body")
-                ],
-            )
-        ]
-        self.replan(scenes)
-        self.assertEqual(recipes.layers(scene)[1], [])
-        (master,) = assets.jobs(self.root, "V03")
-        assets.store_art(self.root, master, self.fixture_png("red"), "test")
-        for job, color in zip(assets.jobs(self.root, "V03")[1:], ["green", "blue"], strict=True):
-            self.assertEqual(job["reference"], master["file"])
-            assets.store_art(self.root, job, self.fixture_png(color), "test")
-        before = assets.layer_index(self.root, "V03")
-        request = {
-            "image_edit": {
-                "id": "bag.strap",
-                "prompt": "Remove white halo",
-                "preserve": "Keep position and leather grain",
-            }
-        }
-        art_direction.bind_correction(self.root, "V03.art", request)
-        workflow.change(self.root, "V03.art", request)
-        (job,) = assets.artwork(self.root, shot="V03")
-        self.assertEqual(job["operation"], "edit")
-        self.assertEqual(job["reference"], before["bag.strap"]["file"])
-        assets.store_art(self.root, job, self.fixture_png("yellow"), "test")
-        after = assets.layer_index(self.root, "V03")
-        self.assertEqual(after["bag.body"], before["bag.body"])
-        self.assertEqual(after["bag"], before["bag"])
-        self.assertNotEqual(after["bag.strap"], before["bag.strap"])
-        self.assertEqual(after["bag.strap"]["pivot"], [0.5, 0.2])
-
-    def test_animated_insert_gets_its_own_render_and_review(self):
-        from test_cinema import diagram
-
-        from studio.cinema import engine
-
-        self.setup_plan()
-        scenes = self.get("techniques")
-        scene = scenes[2]
-        scene["mode"] = "evidence"
-        scene["choices"].append(
-            {
-                "category": "04",
-                "technique": "Animated maps",
-                "at": 20.5,
-                "cue": "A ticket",
-                "why": "Locate the route midpoint",
-                "how": "Track the recorded route",
-            }
-        )
-        self.replan(scenes)
-        token = recipes.token(scene, ("04", "Animated maps"))
-        self.put("shots/" + token + ".motion", diagram())
-        task = self.task("V03." + token)
-        job = self.get(task["folder"] + "/job")
-        self.assertIn("animation", job["inputs"]["build"])
-        self.assertNotIn("cinematography", job["inputs"]["build"])
-        altered = diagram()
-        altered["layers"][0]["length"] += 10
-        self.put("shots/" + token + ".motion", altered)
-        with self.assertRaisesRegex(ValueError, "differs from Astra"):
-            engine.production(self.root, token, "check")
-        render_specs.apply(self.root, task["task"])
-        engine.production(self.root, token, "check")
-        with self.assertRaisesRegex(ValueError, "ready"):
-            engine.production(self.root, "Lmissing", "check")
-        # The integration test for assembly checks real frames. Exercise the receipt gate here.
-        with mock.patch("studio.workflow.playable"):
-            path = self.root / f"shots/{token}.mp4"
-            path.write_bytes(b"disposable")
-            self.put("shots/" + token + ".render", {"signature": "stale"})
-            with self.assertRaisesRegex(ValueError, "Stale component"):
-                self.finish("V03." + token)
-            self.put(
-                "shots/" + token + ".render",
-                {
-                    "signature": engine.signature(self.root, job["inputs"]["virtual"]),
-                    "clip": spotting.checksum(path),
-                },
-            )
-            self.finish("V03." + token)
-        self.assertEqual(self.task("V03." + token + ".review")["role"], "motion_2d_reviewer")
-        from studio import review
-
-        assignments = review.assignments(self.root, [], [])
-        self.assertTrue(
-            any(v.get("component") == "V03." + token for v in assignments["2d"].values())
-        )
-        scene["choices"][-1].update(category="01", technique="3D reconstructions")
-        tree = dependencies.resolve(scene)
-        (spatial,) = tree["insert_builds"].values()
-        self.assertIn("depth_of_field", spatial["cinematography"])
-        self.assertNotIn("cinematography", tree)
-        scene["disclosure"] = "Illustrative reconstruction"
-        self.replan(scenes)
-        assignments = review.assignments(self.root, [], [])
-        component = "V03." + recipes.token(scene, ("01", "3D reconstructions"))
-        self.assertEqual(
-            {
-                q["kind"]
-                for q in assignments["cinematography"].values()
-                if q.get("component") == component
-            },
-            {"lighting", "camera"},
-        )
 
     def test_original_recording_survives_picture_and_audition(self):
         import numpy as np
@@ -1068,22 +456,14 @@ class Queue(Project):
         self.assertEqual(self.task("research.review")["model"], "gpt-6.3-astra")
 
     def test_review_and_work_must_report_observations_instead_of_plan_text(self):
-        self.setup_plan()
-        planner = self.task("style.plan")
-        keys = self.get(planner["folder"] + "/job")["form"]["decisions"]
-        copied = {k: f"Fixture tests {k}" for k in keys}
-        with self.assertRaisesRegex(ValueError, "separate observable test"):
-            self.submit(planner, decisions=copied)
-        self.put("style", {"ink": "black"})
-        self.submit(planner)
-        worker = self.task("style")
-        with self.assertRaisesRegex(ValueError, "actual evidence"):
-            self.submit(worker, evidence=copied)
+        self.finish("research.plan")
+        worker = self.task("research.collect")
+        (self.root / "research.md").write_text("Fixture source")
         self.submit(worker)
-        inspector = self.task("style.inspect")
+        inspector = self.task("research.review")
+        job = self.get(inspector["folder"] + "/job")
         with self.assertRaisesRegex(ValueError, "actual checks"):
-            self.submit(inspector, checks=copied)
-        self.submit(inspector)
+            self.submit(inspector, checks=job["inputs"]["compare_against"]["tests"])
 
     def test_audio_rejection_compares_the_audible_choice(self):
         cue = {
@@ -1207,236 +587,287 @@ class Queue(Project):
         with self.assertRaisesRegex(ValueError, "stale"):
             workflow.complete(self.root, task["task"])
 
-    def test_dependencies_stale_and_incomplete(self):
-        paths = self.setup_plan()
-        path = paths["shot/V01"][:-5]
-        form = self.get(path)
-        form["cinematography"]["camera"]["lens"]["fov"] = "TBD"
-        self.put(path, form)
-        with self.assertRaisesRegex(ValueError, "fov"):
-            plan.locked(self.root, "techniques")
-        form["cinematography"]["camera"]["lens"]["fov"] = "Hold 45 degrees"
-        self.put(path, form)
-        with self.assertRaisesRegex(ValueError, "stale"):
-            plan.locked(self.root, "techniques")
-        self.assertEqual(self.task("scene.plan")["role"], "scene_director")
+    def short_plan(self, *, submit=True):
+        # A short first shot keeps real H.264 decode and proof generation cheap.
+        scenes = self.setup_plan(submit=False)
+        scenes[0]["end"] = scenes[1]["start"] = 0.5
+        scenes[0]["cues"] = [{"at": 0.25, "action": "Arrive at the mark"}]
+        self.put("techniques", scenes)
+        if submit:
+            self.finish("scene.plan")
+        return scenes
+
+    def test_scene_clarification_returns_to_direction_and_only_changes_its_owner(self):
+        self.short_plan()
+        task = self.task("V01.scene")["task"]
+        other = self.task("V02.scene")["task"]
+        workflow.clarify(
+            self.root, task, "The caption contradicts the source. Which date is verified?"
+        )
+        new_plan = self.task("scene.plan")
+        self.assertEqual(new_plan["role"], "astra_orchestrator")
+        with self.assertRaises(ValueError):
+            self.submit(new_plan)
+        resolution = "The original supports only a year. Omit the day and month."
+        self.submit(new_plan, resolutions={task: resolution})
+        new_owner = self.task("V01.scene")
+        self.assertNotEqual(new_owner["task"], task)
+        self.assertEqual(self.task("V02.scene")["task"], other)
+        packet = self.get(new_owner["folder"] + "/job")
+        self.assertEqual(packet["inputs"]["clarifications"][0]["resolution"], resolution)
+
+    def test_dependency_errors_stop_direction_before_render(self):
+        rows = self.setup_plan(submit=False)
+        for deps, error in [(["missing"], "dependency"), (["V02"], "cycle")]:
+            rows[0]["needs"] = deps
+            rows[1]["needs"] = ["V01"]
+            self.put("techniques", rows)
+            with self.assertRaisesRegex(ValueError, error):
+                self.finish("scene.plan")
+
+    def test_ready_graph_independent_and_scoped(self):
+
+        rows = self.short_plan(submit=False)
+        rows[2]["needs"] = ["V01"]
+        self.put("techniques", rows)
         self.finish("scene.plan")
-        self.assertEqual(self.task("finishing_editor")["role"], "finishing_editor")
-
-    def motion_receipt(self, sid):
-        scene = next(row for row in self.get("techniques") if row["id"] == sid)
-        self.put(
-            f"shots/{sid}.render",
-            {
-                "renderer": "standard",
-                "signature": motion2d.standard_signature(self.root, scene),
-                "clip": spotting.checksum(self.root / f"shots/{sid}.mp4"),
-            },
+        batch = routing.dispatch(self.root)
+        self.assertEqual(list(batch), ["astra_scene"])
+        self.assertEqual(len(batch["astra_scene"]["spawns"]), 2)
+        first = self.task("V01.scene")
+        second = self.task("V02.scene")
+        self.assertEqual(self.get(second["folder"] + "/job")["inputs"]["tokens"], {})
+        data = self.get(first["folder"] + "/job")["inputs"]
+        self.assertEqual(data["tokens"], {"event": "green"})
+        self.assertEqual(data["next_entry"], rows[1]["entry"])
+        self.assertEqual(data["frames"], 12)
+        self.assertEqual(len(data["narration"]), 1)
+        self.assertEqual(data["guides"], {})
+        answer = self.register(first)
+        self.submit(first, **answer)
+        dependent = self.task("V03.scene")
+        self.assertEqual(
+            self.get(dependent["folder"] + "/job")["inputs"]["references"],
+            {"V01.scene": answer["clip"]},
         )
+        (self.root / first["folder"] / "color.txt").write_text("changed input")
+        self.assertEqual({x["name"] for x in workflow.ready(self.root)}, {"V01.scene", "V02.scene"})
+        self.assertNotEqual(first["task"], self.task("V01.scene")["task"])
+        self.assertEqual(second["task"], self.task("V02.scene")["task"])
 
-    def native_frame(self, sid, **overrides):
-        self.put(
-            f"shots/{sid}.frame",
-            {
-                "background": "paper",
-                "layers": [{"id": "bar", "rule": [140, 12], "xy": [360, 400], "color": "ink"}],
-                **overrides,
-            },
-        )
-        self.put(f"shots/{sid}.motion", {"tracks": {"bar": [{"frame": 0}, {"frame": 4, "dx": 96}]}})
-        self.finish(sid + ".frame")
+    def test_timing_and_capability_errors_are_early(self):
+        rows = self.setup_plan(submit=False)
+        for field, value, message in [
+            ("transition", "wipe", "hard cuts"),
+            ("voice_offset", -0.1, "voice offset"),
+            ("voice_offset", 0.1, "runs long"),
+            ("renderers", ["unknown"], "renderer"),
+            ("guides", {"K42": {}}, "Unknown visual"),
+            ("why", "pending", "specific"),
+            ("cues", [{"at": 10, "action": "Outside"}], "Cue outside"),
+        ]:
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, message):
+                self.put("techniques", [{**rows[0], field: value}, *rows[1:]])
+                self.finish("scene.plan")
 
-    def test_native_render_tracks_media_and_reopens_only_stale_work(self):
-        from PIL import Image
-
-        self.setup_plan()
-        self.finish("style")
-        plate = self.root / "background.png"
-        Image.new("RGB", (320, 180), "white").save(plate)
-        self.native_frame("V02", plate="background.png")
-        worker = self.task("V02.render")
-        self.put("shots/V02.motion", {"tracks": {}})
-        with self.assertRaisesRegex(ValueError, "differs from Astra"):
-            motion2d.render(self.root, "V02")
-        render_specs.apply(self.root, worker["task"])
-        clip = self.root / "shots/V02.mp4"
-        clip.write_bytes(b"prior render")
-        with mock.patch("studio.workflow.playable"), self.assertRaisesRegex(ValueError, "stale 2D"):
-            self.submit(worker)
-        motion2d.render(self.root, "V02")
-        self.assertEqual(self.get("shots/V02.render")["frames"], 240)
-        self.submit(worker)
-        self.finish("V02.review")
-        self.assertFalse(routing.dispatch(self.root, ["V02"]))
-        Image.new("RGB", (320, 180), "red").save(plate)
-        self.assertEqual(self.task("V02.frame.plan")["model"], "gpt-6.3-astra")
-        self.finish("V02.frame")
-        pending = self.task("V02.render")
-        self.assertNotEqual(worker["task"], pending["task"])
-        self.assertEqual(self.get(pending["folder"] + "/answer")["plan_receipt"], "")
-        with self.assertRaisesRegex(ValueError, "stale 2D"):
-            self.submit(pending)
-        motion2d.render(self.root, "V02")
-        self.submit(pending)
-        self.assertEqual(self.task("V02.review")["model"], "gpt-6.3-astra")
-
-    def test_registered_background_and_icon_have_distinct_bindings(self):
-        from PIL import Image
-
-        from studio import art_direction, layers
-
-        self.setup_plan()
-        scenes = self.get("techniques")
-        scene = scenes[1]
-        scene["visual_parts"] = [
-            dict(
-                self.subject(),
-                id="backdrop",
-                kind="background",
-                canvas="plate",
-                size="1536x1024",
-                prompt="Soft-focus blue water filling the entire frame",
-            ),
-            self.subject(),
-        ]
-        self.replan(scenes)
-        buf = io.BytesIO()
-        Image.new("RGB", (1536, 1024), "blue").save(buf, format="PNG")
-        for job in assets.jobs(self.root, "V02"):
-            raw = buf.getvalue() if job["canvas"] == "plate" else self.fixture_png("red")
-            assets.store_art(self.root, job, raw, "test-only")
-        index = assets.layer_index(self.root, "V02")
-        plate = index["backdrop"]["file"]
-        with self.assertRaisesRegex(ValueError, "plate_crop"):
-            layers.background_plate(self.root, {"plate": plate})
-        with self.assertRaisesRegex(ValueError, "in-bounds"):
-            layers.background_plate(self.root, {"plate": plate, "plate_crop": [0, -1, 1536, 863]})
-        frame = {"plate": plate, "plate_crop": [0, 80, 1536, 944], "layers": [{"art": "bag"}]}
-        self.assertEqual(layers.background_plate(self.root, frame).size, (1920, 1080))
-        self.put("shots/V02.frame", frame)
-        self.put("shots/V02.motion", {"tracks": {}})
-        art_direction.check_bindings(self.root, scene)
-        route = {"plate": plate, "points": [[400, 300], [500, 300]]}
-        self.put("shots/V02.motion", route)
-        self.assertEqual(motion2d.route_icon(self.root, scene, route), index["bag"]["file"])
-        art_direction.check_bindings(self.root, scene)
-        self.put("shots/V02.motion", dict(route, plate="different.png"))
-        with self.assertRaisesRegex(ValueError, "backdrop"):
-            art_direction.check_bindings(self.root, scene)
-
-    def test_native_map_tracks_external_font_and_recipe(self):
-        from PIL import Image, ImageFont
-
-        from studio.cinema.engine import verify_motion
-
-        try:
-            font = ImageFont.truetype("DejaVuSans.ttf", 24)
-        except OSError:
-            self.skipTest("No system DejaVu Sans")
-        shutil.copy(font.path, self.root / "label.ttf")
-        Image.new("RGB", (1920, 1080), "blue").save(self.root / "map.png")
-        scene = dict(self.get("techniques")[1], start=0, end=0.25, renderer="standard", icons=[])
-        self.put("techniques", [scene])
-        recipe = {
-            "plate": "map.png",
-            "font": "label.ttf",
-            "reveal": [0, 0.16],
-            "points": [[300, 450], [650, 400]],
-            "labels": [{"text": "Port", "xy": [500, 500], "at": 0}],
+    def test_selective_asset_and_palette_invalidation(self):
+        scenes = self.short_plan(submit=False)
+        scenes[0]["assets"] = ["door"]
+        self.put("techniques", scenes)
+        asset = self.root / "reference.txt"
+        asset.write_text("v1")
+        identity = self.get("identity")
+        identity["assets"] = {
+            "door": {
+                "file": asset.name,
+                "source": "test set",
+                "license": "test",
+                "approved": True,
+                "revision": "a",
+            }
         }
-        self.put("shots/V02.motion", recipe)
-        shot = {"file": "shots/V02.mp4", "offset": 0}
-        with mock.patch("studio.motion2d.locked"), mock.patch("studio.workflow.render_ready"):
-            motion2d.render(self.root, "V02")
-            workflow.playable(self.root / shot["file"], audio=False, frames=6)
-            verify_motion(self.root, scene, shot)
-            with self.assertRaisesRegex(ValueError, "stale 2D"):
-                verify_motion(self.root, scene, dict(shot, offset=2))
-            self.put("shots/V02.motion", dict(recipe, accent="#ef8300"))
-            with self.assertRaisesRegex(ValueError, "stale 2D"):
-                verify_motion(self.root, scene, shot)
-            self.put("shots/V02.motion", recipe)
-            (self.root / "label.ttf").write_bytes(b"other font")
-            with self.assertRaisesRegex(ValueError, "stale 2D"):
-                verify_motion(self.root, scene, shot)
+        self.put("identity", identity)
+        self.finish("scene.plan")
+        old = {x["name"]: x["task"] for x in workflow.ready(self.root)}
+        first = self.task("V01.scene")
+        self.submit(first, **self.register(first))
+        asset.write_text("v2")
+        identity["assets"]["door"]["approved"] = False
+        self.put("identity", identity)
+        with self.assertRaisesRegex(ValueError, "Unapproved shared"):
+            self.finish("scene.plan")
+        identity["assets"]["door"]["approved"] = True
+        self.put("identity", identity)
+        self.finish("scene.plan")
+        self.assertNotEqual(old["V01.scene"], self.task("V01.scene")["task"])
+        self.assertEqual(old["V03.scene"], self.task("V03.scene")["task"])
+        identity["tokens"]["event"] = "blue"
+        self.put("identity", identity)
+        self.finish("scene.plan")
+        self.assertNotEqual(old["V03.scene"], self.task("V03.scene")["task"])
+        self.assertEqual(old["V02.scene"], self.task("V02.scene")["task"])
+        with self.assertRaisesRegex(ValueError, "stale"):
+            workflow.complete(self.root, old["V01.scene"])
 
-    def render_receipt(self):
-        from studio import three
-
-        signature, _ = three.inputs(self.root, self.get("techniques")[0])
-        self.put(
-            "shots/V01.render",
-            {"signature": signature, "clip": spotting.checksum(self.root / "shots/V01.mp4")},
+    def test_same_owner_rejects_repackaged_pixels_and_keeps_old_take(self):
+        self.short_plan()
+        first = self.task("V01.scene")
+        old = self.register(first)
+        self.submit(
+            first,
+            **{
+                **old,
+                "decision": "revise",
+                "fix": "Lift the key light",
+                "retest": "Read the gate number",
+            },
         )
+        retry = self.task("V01.scene")
+        self.assertEqual(first["role"], retry["role"])
+        self.assertNotEqual(first["task"], retry["task"])
+        with self.assertRaisesRegex(ValueError, "Rerender"):
+            self.submit(retry, **self.register(retry))
+        self.submit(retry, **self.register(retry, "green"))
+        self.assertTrue((self.root / old["clip"]).is_file())
+        self.assertNotIn("V01.scene", [x["name"] for x in workflow.ready(self.root)])
 
-    def test_camera_repair_keeps_light_and_rejects_same_render(self):
+    def test_scene_proof_alone_cannot_approve(self):
+        self.short_plan()
+        first = self.task("V01.scene")
+        fields = self.register(first)
+        for key, value in [
+            ("heard", False),
+            ("synchronized", False),
+            ("watched", False),
+            ("take", "bad"),
+            ("observations", fields["observations"][:1]),
+        ]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                self.submit(first, **{**fields, key: value})
+        (self.root / fields["clip"]).with_name("review.mp4").write_bytes(b"stale")
+        with self.assertRaisesRegex(ValueError, "Changed inspection media"):
+            self.submit(first, **fields)
+
+    def test_scene_failures_stay_with_owner(self):
         self.setup_plan()
-        self.assertEqual(
-            set(routing.dispatch(self.root)), {"style_2d_planner", "t01_3d_reconstructions_planner"}
+        task = self.task("V02.scene")
+        names = {task["spawn"]["task_name"]}
+        for _ in range(2):
+            workflow.fail(self.root, task["task"], "Media offline")
+            names.add(self.task("V02.scene")["spawn"]["task_name"])
+        self.assertEqual(len(names), 3)
+        self.assertEqual(self.task("V02.scene")["role"], "astra_scene")
+        workflow.change(self.root, "V02.scene", {"fix": "Repeat the inspection with audio"})
+        self.assertNotEqual(task["task"], self.task("V02.scene")["task"])
+
+    def test_native_cinema_owns_the_registered_pixels(self):
+        from test_cinema import diagram
+
+        from studio import takes
+        from studio.cinema import engine
+
+        self.short_plan()
+        task = self.task("V01.scene")
+        spec = diagram()
+        for track in spec["tracks"].values():
+            track[-1]["frame"] = 11
+        self.put("shots/V01.motion", spec)
+        engine.production(self.root, "V01")
+        receipt = takes.prepare(
+            self.root,
+            task["task"],
+            "cinema",
+            "shots/V01.motion.json",
+            [],
+            "python -m studio render PROJECT V01",
         )
-        glb = self.root / "desk.glb"
-        glb.write_bytes(b"desk")
-        self.put("shots/V01.scene", {"units": "meters", "file": "desk.glb"})
-        self.finish("V01.set")
-        self.finish("V01.set.inspect")
-        self.assertEqual(
-            set(routing.dispatch(self.root, ["V01"])),
-            {"lighting_3d_planner", "t02_rack_focus_planner"},
+        job = self.get(task["folder"] + "/job")
+        takes.verify(self.root, job, receipt)
+        spec["layers"][0]["length"] = 500
+        self.put("shots/V01.motion", spec)
+        with self.assertRaisesRegex(ValueError, "Changed scene source"):
+            takes.verify(self.root, job, receipt)
+
+    def test_recorded_speech_over_narration_needs_explicit_direction(self):
+        import numpy as np
+        from test_studio import tone
+
+        rows = self.setup_plan(submit=False)
+        story = plan.film(self.root)
+        before = sound.capture(self.root, story)
+        sound.wav(self.root / "audio/field.wav", tone(2, 450))
+        rows[0]["speech"] = [
+            {
+                "start": 1,
+                "end": 2,
+                "file": "audio/field.wav",
+                "source": "Field fixture",
+                "offset": 0.25,
+                "trim_db": -2,
+            }
+        ]
+        self.put("techniques", rows)
+        with self.assertRaisesRegex(ValueError, "reserve a narration pause"):
+            self.finish("scene.plan")
+        rows[0]["speech"][0]["overlap_reason"] = "Brief audible witness response beneath narration"
+        self.put("techniques", rows)
+        self.finish("scene.plan")
+        after = sound.capture(self.root, story)
+        a, b = sound.frames(1, 2)
+        self.assertGreater(np.max(np.abs(after[a:b] - before[a:b])), 0.05)
+        np.testing.assert_array_equal(after[:a], before[:a])
+        np.testing.assert_array_equal(after[b:], before[b:])
+        np.testing.assert_array_equal(after[a:b], sound.capture(self.root, story, a, b))
+
+    def test_source_still_can_hold_without_a_style(self):
+        from PIL import Image
+
+        from studio import takes
+
+        rows = self.short_plan(submit=False)
+        rows[0].update(
+            mode="still", technique="S02", renderers=["source"], tokens=[], assets=["original"]
         )
-        camera = self.get("shots/V01.camera")
-        camera["keys"][0]["fov"] = 40
-        self.put("shots/V01.camera", camera)
-        self.finish("V01.camera")
-        self.finish("V01.light")
-        clip = self.root / "shots/V01.mp4"
-        clip.write_bytes(b"first render")
-        with mock.patch("studio.workflow.playable"):
-            self.render_receipt()
-            self.finish("V01.render")
-            with self.assertRaisesRegex(ValueError, "Wrong reviewer"):
-                self.finish("V01.review", reviewer="motion_3d")
-            job = self.task("V01.review")
-            path = self.root / job["folder"] / "answer.json"
-            plan.save(path, plan.read(path.parent, "job")["form"])
-            with self.assertRaisesRegex(ValueError, "playback"):
-                self.finish("V01.review", watched=False)
-            self.finish(
-                "V01.review",
-                decision="revise",
-                target="V01.camera",
-                fix="Change field of view at frame 70",
-                retest="Ticket holds center",
-            )
-            self.assertEqual(set(routing.dispatch(self.root, ["V01"])), {"t02_rack_focus_planner"})
-            repair = self.task("V01.camera.plan")
-            corrections = self.get(repair["folder"] + "/job")["corrections"]
-            self.assertIn("frame 70", corrections[-1]["fix"])
-            camera["keys"][0]["fov"] = 45
-            self.submit(repair, render_specs={"shots/V01.camera.json": camera})
-            worker = self.task("V01.camera")
-            with self.assertRaisesRegex(ValueError, "differs from Astra"):
-                self.submit(worker)
-            render_specs.apply(self.root, worker["task"])
-            self.submit(worker)
-            with self.assertRaisesRegex(ValueError, "stale Three"):
-                self.finish("V01.render")
-            self.render_receipt()
-            self.finish("V01.render")
-            with self.assertRaisesRegex(ValueError, "Re-render"):
-                self.finish("V01.review")
-            clip.write_bytes(b"corrected render")
-            self.render_receipt()
-            self.finish("V01.render")
-            self.finish("V01.review")
-            self.assertFalse(routing.dispatch(self.root, ["V01"]))
-            glb.write_bytes(b"replaced desk")
-            self.assertEqual(self.task("V01.set.plan")["model"], "gpt-6.3-astra")
-            glb.write_bytes(b"desk")
-            self.assertFalse(routing.dispatch(self.root, ["V01"]))
-            clip.write_bytes(b"unreviewed")
-            self.assertEqual(set(routing.dispatch(self.root, ["V01"])), {"motion_3d"})
-        with self.assertRaisesRegex(ValueError, "blocked"):
-            export.picture(self.root)
+        self.put("techniques", rows)
+        Image.new("RGB", (640, 480), "#117743").save(self.root / "record.png")
+        identity = self.get("identity")
+        identity["assets"]["original"] = {
+            "file": "record.png",
+            "source": "Test document",
+            "license": "Test license",
+            "approved": True,
+            "revision": "v1",
+        }
+        self.put("identity", identity)
+        self.finish("scene.plan")
+        task = self.task("V01.scene")
+        proof = takes.prepare(self.root, task["task"], "source", "record.png", [], None)
+        with Image.open((self.root / proof["clip"]).with_name("proof-0.png")) as frame:
+            self.assertEqual(frame.size, (1920, 1080))
+            self.assertLess(max(frame.getpixel((30, 30))), 10)
+            self.assertGreater(frame.getpixel((960, 540))[1], 105)
+
+    def test_directed_artwork_and_reuse_still_require_provenance(self):
+        rows = self.setup_plan(submit=False)
+        part = {
+            "id": "bag",
+            "kind": "subject",
+            "subject": "Leather bag",
+            "method": "generate",
+            "purpose": "Identify owner",
+            "why": "Match the latch",
+            "canvas": "cutout",
+            "prompt": "Synthetic test artwork",
+        }
+        rows[0]["visual_parts"] = [part]
+        self.put("techniques", rows)
+        self.finish("scene.plan")
+        (job,) = assets.jobs(self.root, "V01")
+        self.assertEqual(job["prompt"], part["prompt"])
+        part.update(method="edit", reference="missing.png")
+        self.put("techniques", rows)
+        with self.assertRaisesRegex(ValueError, "existing PNG"):
+            self.finish("scene.plan")
 
     def screen(self, kind):
         pointer = self.get("viewing/" + kind)["form"][:-5]
@@ -1459,40 +890,9 @@ class Queue(Project):
 
     def test_full_scored_and_effects_review(self):
         self.setup_plan()
-        self.finish("style")
-        for task in ("set", "camera", "light"):
-            self.finish("V01." + task)
-        for sid in ("V02", "V03"):
-            self.native_frame(sid)
-        clip = self.root / "shots/V01.mp4"
-        subprocess.run(
-            [
-                "ffmpeg",
-                "-v",
-                "error",
-                "-f",
-                "lavfi",
-                "-i",
-                "color=blue:size=160x90:rate=24",
-                "-t",
-                "10",
-                "-c:v",
-                "libx264",
-                str(clip),
-            ],
-            check=True,
-        )
-        self.render_receipt()
         for sid in ("V01", "V02", "V03"):
-            if sid != "V01":
-                shutil.copy(clip, self.root / f"shots/{sid}.mp4")
-                self.motion_receipt(sid)
-            self.finish(sid + ".render")
-            self.finish(sid + ".review")
-        shots = self.get("shots")
-        for row in shots:
-            row["review"] = "testing fixture only"
-        self.put("shots", shots)
+            task = self.task(sid + ".scene")
+            self.submit(task, **self.register(task))
 
         def small_render(root, scene, shot, out):
             shutil.copy(root / shot["file"], out)
@@ -1501,6 +901,26 @@ class Queue(Project):
         with mock.patch("studio.export.conform", side_effect=small_render):
             export.picture(self.root)
         self.finish("picture")
+        original = self.get("shots")
+        self.finish(
+            "picture.review",
+            decision="revise",
+            target="V01.scene",
+            item="V01",
+            fix="Change the blue patch to green",
+            retest="Check the opening frame",
+        )
+        self.assertEqual([x["name"] for x in workflow.ready(self.root)], ["V01.scene"])
+        repair = self.task("V01.scene")
+        self.submit(repair, **self.register(repair, "green"))
+        self.task("picture")
+        with mock.patch("studio.export.conform", side_effect=small_render):
+            export.picture(self.root)
+        self.finish("picture")
+        revised = self.get("shots")
+        self.assertEqual(revised[1:], original[1:])
+        self.assertNotEqual(revised[0]["review"], original[0]["review"])
+        self.finish("picture.review")
         for kind in ("music", "sfx"):
             self.screen(kind)
             choices = {}
@@ -1636,7 +1056,8 @@ class Queue(Project):
         self.finish("export")
         assignments = workflow.ready(self.root)
         self.assertEqual(
-            {row["role"] for row in assignments}, {v[0] for v in review.ROLES.values()}
+            {row["role"] for row in assignments},
+            {"astra_orchestrator", "music_reviewer", "sfx_reviewer"},
         )
         self.assertTrue(all(row["model"] == "gpt-6.3-astra" for row in assignments))
         folder, packet = review.current(self.root)
@@ -1645,6 +1066,10 @@ class Queue(Project):
             report.update(
                 played_final=True, playback_method="Synthetic queue test", synchronized=True
             )
+            if key == "visual":
+                gaps, _ = review.evaluate(key, report, packet)
+                self.assertIn("synchronized voice-only master playback", gaps)
+                report.update(played_voice_only=True, checked_captions=True)
             if key == "sfx":
                 # An older host ID with a hex suffix is still valid alongside newer reports.
                 report["agent"].update(context="agent_0123456789ab", model="gpt-6.3-astra")
@@ -1666,6 +1091,20 @@ class Queue(Project):
                 item.update(decision="pass", evidence="Synthetic evidence for " + item_id)
                 if "heard_tone" in item:
                     item.update(heard_tone="Synthetic tone", fit_to_words="Synthetic comparison")
+            if key == "visual":
+                import copy
+
+                for captions, worker in [(False, "astra_scene"), (True, "finishing_editor")]:
+                    changed = copy.deepcopy(report)
+                    next(iter(changed["items"].values())).update(
+                        decision="revise",
+                        caption_only=captions,
+                        fix="Check spelling against the original record",
+                        retest="Read the corrected line in the opening shot",
+                    )
+                    gaps, issues = review.evaluate(key, changed, packet)
+                    self.assertFalse(gaps)
+                    self.assertEqual([issue["worker"] for issue in issues], [worker])
             plan.save(folder / (key + ".json"), report)
         self.assertEqual(self.task("finishing_editor")["role"], "finishing_editor")
         review.verify(self.root)

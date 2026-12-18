@@ -23,9 +23,30 @@ def configuration(root, scene):
     spec = read(root, path + (".scene" if spatial else ".motion"))
     require(spec.get("renderer") == "cinema", "Select the cinema renderer in the shot recipe")
     check_design(spec)
+    if "renderers" in scene:
+        require("cinema" in scene["renderers"], "Cinema outside assignment")
+    if not spatial:
+        keys = {"renderer", "design", "images", "art_scene", "proof"}
+        if spec.get("design") == "playback":
+            keys.add("frameOffset")
+        else:
+            keys.update(("layers", "tracks", "paper", "palette", "palette_tokens", "wipes"))
+        require(spec.keys() <= keys, f"Unsupported Cinema properties {sorted(spec.keys() - keys)}")
+    bindings = spec.get("palette_tokens", {})
+    if bindings:
+        require(
+            isinstance(bindings, dict) and set(bindings.values()) <= set(scene.get("tokens", [])),
+            "Bind only assigned palette tokens",
+        )
+        tokens = read(root, "identity")["tokens"]
+        spec["palette"] = {**spec.get("palette", {}), **{k: tokens[v] for k, v in bindings.items()}}
     cfg = {"spec": spec}
     if spatial:
+        from ..three import reject_wipes
+
         cfg.update(camera=read(root, path + ".camera"), lights=read(root, path + ".lights"))
+        reject_wipes(cfg)
+        require(not {"palette_tokens", "palette"}.intersection(spec), "Use materials for 3D color")
     if scene.get("renderer"):
         require(scene["renderer"] == spec["renderer"], "Renderer differs from approved direction")
     return cfg
@@ -194,27 +215,13 @@ def render(root, scene, mode="render"):
 
 
 def production(root, sid, mode="render"):
-    from ..workflow import Run, render_ready
+    from ..workflow import render_ready
 
     scene = next((s for s in read(root, "techniques") if s["id"] == sid), None)
-    if mode != "check" or scene is None:
+    require(scene, "Choose a scene on the timeline")
+    if mode != "check":
         locked(root, "techniques")
-        if scene is None:
-            run = Run(root)
-            run.run("visuals")
-            from ..render_specs import verify
-
-            job = next(
-                (j for j in run.ready if j["kind"] == "insert" and j["inputs"]["layer"] == sid),
-                None,
-            )
-            require(
-                job and job["inputs"].get("virtual"), "Choose a ready animated component or scene"
-            )
-            verify(root, job)
-            scene = job["inputs"]["virtual"]
-        else:
-            render_ready(root, sid)
+        render_ready(root, sid)
     return render(root, scene, mode)
 
 

@@ -1,0 +1,4867 @@
+{
+  "types": {
+    "D": "3D scenes",
+    "A": "2D scenes",
+    "M": "Mixed scenes",
+    "F": "Real footage",
+    "S": "Still images"
+  },
+  "techniques": {
+    "D01": {
+      "type": "D",
+      "name": "Spatial reconstruction",
+      "check": "Keep the room, footsteps and clock in one world. For a return to the plan, borrow Vox’s annotation hierarchy and keep Fern’s palette."
+    },
+    "D02": {
+      "type": "D",
+      "name": "Cinematic environments",
+      "check": "Build depth with a foreground landmark and motivated light. Check silhouettes when the camera moves."
+    },
+    "D03": {
+      "type": "D",
+      "name": "Historical reconstruction",
+      "check": "Keep period, scale and geography consistent. Distinguish surviving evidence from inferred detail."
+    },
+    "D04": {
+      "type": "D",
+      "name": "Architecture and civil works",
+      "check": "Maintain human scale and trace the camera path through structural landmarks."
+    },
+    "D05": {
+      "type": "D",
+      "name": "Vehicle motion and incident replay",
+      "check": "Use a common clock and fixed reference marks. Identify interpolated motion and uncertain positions."
+    },
+    "D06": {
+      "type": "D",
+      "name": "Character blocking and action",
+      "check": "Check contact, eye lines and weight shifts. Borrow a stylized pose only when it fits the film’s tone."
+    },
+    "D07": {
+      "type": "D",
+      "name": "Globe, terrain and flyover",
+      "check": "Tie routes to fixed landmarks and make changes of scale or projection clear."
+    },
+    "D08": {
+      "type": "D",
+      "name": "Object study and product reveal",
+      "check": "Choose the angle that explains the feature. Preserve proportions and keep any screen readable."
+    },
+    "D09": {
+      "type": "D",
+      "name": "Exploded assembly and cutaway",
+      "check": "Keep pivots, cut surfaces and axes aligned so every part could return to its place."
+    },
+    "D10": {
+      "type": "D",
+      "name": "Physical process and force",
+      "check": "Separate illustrative arrows from calculated motion. Confirm direction, units and boundary conditions."
+    },
+    "D11": {
+      "type": "D",
+      "name": "Anatomy and clinical procedure",
+      "check": "Maintain anatomical side, depth and landmark continuity. Check each stage against the medical source."
+    },
+    "D12": {
+      "type": "D",
+      "name": "Microscopic and molecular view",
+      "check": "Anchor each magnification to a visible structure. Mark simplifications and scale changes."
+    },
+    "D13": {
+      "type": "D",
+      "name": "Space and orbital motion",
+      "check": "Declare the reference frame. Distinguish apparent motion from orbital motion and compressed time."
+    },
+    "D14": {
+      "type": "D",
+      "name": "Scale and quantitative comparison",
+      "check": "Use one unit and reference plane. Check that perspective, area and volume preserve the stated ratio."
+    },
+    "D15": {
+      "type": "D",
+      "name": "Networks and computational systems",
+      "check": "Follow one request or signal through visible handoffs. Mark illustrative values and fictional infrastructure."
+    },
+    "D16": {
+      "type": "D",
+      "name": "Economic models and dioramas",
+      "check": "Trace one unit through the model. Keep symbolic scale and measured quantities distinct."
+    },
+    "D17": {
+      "type": "D",
+      "name": "Agent and population simulations",
+      "check": "Show the rule for one participant before the aggregate result. Identify simulated data."
+    },
+    "D18": {
+      "type": "D",
+      "name": "Particles, shaders and atmosphere",
+      "check": "Give the effect a purpose and protect the silhouette. Keep decorative motion distinct from measurement."
+    },
+    "D19": {
+      "type": "D",
+      "name": "3D titles and identity",
+      "check": "Bring the camera to a stable reading position. Keep the title visible through the last spoken word."
+    },
+    "D20": {
+      "type": "D",
+      "name": "Historical and tactical staging",
+      "check": "Connect ground-level action to the same positions seen from above. Separate reconstructed movement from records."
+    },
+    "A01": {
+      "type": "A",
+      "name": "Editorial motion graphics",
+      "check": "Keep one visual question in focus. Watch muted to see whether the answer survives without the narration."
+    },
+    "A02": {
+      "type": "A",
+      "name": "Charts, trends and counters",
+      "check": "Bind geometry and text to the same values. Preserve baselines, units, gaps and source dates."
+    },
+    "A03": {
+      "type": "A",
+      "name": "Rankings and scoreboards",
+      "check": "Move the label with its series through crossings. Resolve ties and missing periods explicitly."
+    },
+    "A04": {
+      "type": "A",
+      "name": "Milestones and progress",
+      "check": "Distinguish progress, a period value and a cumulative total. Hold the verified number with its unit."
+    },
+    "A05": {
+      "type": "A",
+      "name": "Money flows and budgets",
+      "check": "Trace a unit from origin to destination. Check totals, denominators and assumptions."
+    },
+    "A06": {
+      "type": "A",
+      "name": "Locator maps and geographic comparison",
+      "check": "Anchor the viewer with a shared landmark and show changes of scale, orientation and projection."
+    },
+    "A07": {
+      "type": "A",
+      "name": "Routes, tracks and transit",
+      "check": "Keep a common clock for moving tracks. Show observations and estimates differently."
+    },
+    "A08": {
+      "type": "A",
+      "name": "Borders and campaigns",
+      "check": "Show the previous boundary long enough to read the change. Label uncertainty and contested territory."
+    },
+    "A09": {
+      "type": "A",
+      "name": "Chronology and parallel timelines",
+      "check": "Give related events one clock. Separate chronological coincidence from evidence of a causal link."
+    },
+    "A10": {
+      "type": "A",
+      "name": "Cause, effect and process diagrams",
+      "check": "Let one example travel from input to outcome. Make feedback and delay visible."
+    },
+    "A11": {
+      "type": "A",
+      "name": "Networks, hierarchies and inventories",
+      "check": "Distinguish containment, sequence and connection. Keep node identities stable when zooming in."
+    },
+    "A12": {
+      "type": "A",
+      "name": "Algorithm and code walkthrough",
+      "check": "Show a real input, the operation and the resulting state. Clearly identify pseudocode."
+    },
+    "A13": {
+      "type": "A",
+      "name": "Interfaces and software demos",
+      "check": "Keep controls at a readable scale and preserve the product’s real response to the action."
+    },
+    "A14": {
+      "type": "A",
+      "name": "Side-by-side comparisons",
+      "check": "Match size, starting conditions and time windows. Declare material differences between the two sides."
+    },
+    "A15": {
+      "type": "A",
+      "name": "Documents, messages and evidence",
+      "check": "Show provenance before emphasis. Preserve the author, date, wording and relevant qualifiers."
+    },
+    "A16": {
+      "type": "A",
+      "name": "Floor plans and technical sections",
+      "check": "Keep doors, supports and dimensions fixed. Mark schematic or approximate measurements."
+    },
+    "A17": {
+      "type": "A",
+      "name": "Whiteboard and scientific diagrams",
+      "check": "Retain the relevant prior marks. Draw each new arrow from its proper origin at the spoken cue."
+    },
+    "A18": {
+      "type": "A",
+      "name": "Character acting and visual fables",
+      "check": "Test the pose and consequence in silence. Keep invented illustration visually distinct from testimony."
+    },
+    "A19": {
+      "type": "A",
+      "name": "Illustrated history and satire",
+      "check": "Reserve caricature for material whose tone permits it. Mark the return to dated history."
+    },
+    "A20": {
+      "type": "A",
+      "name": "Collage and layered illustration",
+      "check": "Maintain a clear silhouette and a shared texture. Distinguish original source fragments from invented layers."
+    },
+    "A21": {
+      "type": "A",
+      "name": "Kinetic typography and titles",
+      "check": "Check the phrase in reading order at normal speed. Keep motion clear of essential text."
+    },
+    "A22": {
+      "type": "A",
+      "name": "Labels, lower thirds and captions",
+      "check": "Hold long names and use real attribution. Test faces, captions and margins at delivery size."
+    },
+    "A23": {
+      "type": "A",
+      "name": "Quiz, hook and reveal",
+      "check": "Keep the setup comprehensible and disclose any reverse playback before drawing a conclusion."
+    },
+    "A24": {
+      "type": "A",
+      "name": "Graphic transitions and loops",
+      "check": "Carry a recognizable element across the cut. Test the seam when playback repeats."
+    },
+    "A25": {
+      "type": "A",
+      "name": "Short editorial or launch sequence",
+      "check": "Match the guide to a publication, product or repository. Every example must come from the actual subject."
+    },
+    "M01": {
+      "type": "M",
+      "name": "3D reconstruction into a diagram",
+      "check": "Keep world coordinates fixed as the shot becomes a plan. Transfer Vox’s annotation hierarchy while preserving the original palette."
+    },
+    "M02": {
+      "type": "M",
+      "name": "Projected labels on a 3D model",
+      "check": "Project a label from its real anchor. Check occlusion, motion and screen margins at every camera change."
+    },
+    "M03": {
+      "type": "M",
+      "name": "Relief map with editorial overlays",
+      "check": "Keep geographic points fixed to the relief. A flattened inset must preserve its stated projection and scale."
+    },
+    "M04": {
+      "type": "M",
+      "name": "3D data with chart overlays",
+      "check": "Drive the label, chart and 3D object from one value. Do a frontal check before using perspective."
+    },
+    "M05": {
+      "type": "M",
+      "name": "Evidence board and archival material",
+      "check": "Show the original record before connecting it to another. Use a different mark for an inferred relationship."
+    },
+    "M06": {
+      "type": "M",
+      "name": "Live screen inside a 3D object",
+      "check": "Keep the screen in its original proportions. Give the important action an undistorted, readable hold."
+    },
+    "M07": {
+      "type": "M",
+      "name": "Presenter and graphic insert",
+      "check": "Use the speaker’s timing to choose between a cutaway and an overlay. Leave room for expression, captions and identity."
+    },
+    "M08": {
+      "type": "M",
+      "name": "Tracked callouts and replay",
+      "check": "Keep marks attached when the subject moves. Hide them through occlusion and preserve the true order of events."
+    },
+    "M09": {
+      "type": "M",
+      "name": "Photo parallax and animated collage",
+      "check": "Respect the limits of the original image. Avoid invented features at newly exposed edges."
+    },
+    "M10": {
+      "type": "M",
+      "name": "Illustration into a map",
+      "check": "Carry one location marker between the illustration and the map. Keep exaggeration separate from geography."
+    },
+    "M11": {
+      "type": "M",
+      "name": "Footage and editorial montage",
+      "check": "Preserve attribution and distinguish archive, illustration and reenactment. Check pace against the spoken argument."
+    },
+    "M12": {
+      "type": "M",
+      "name": "Matched footage and graphic comparison",
+      "check": "Share an origin, a clock or a visible reference. State which comparison conditions differ."
+    },
+    "M13": {
+      "type": "M",
+      "name": "3D scene matched to source footage",
+      "check": "Align the horizon, perspective and light. Clearly identify the frame where reconstruction takes over."
+    },
+    "M14": {
+      "type": "M",
+      "name": "Motion poster and animated cover",
+      "check": "Keep the central message legible at the loop boundary. Use movement that preserves the original hierarchy."
+    },
+    "M15": {
+      "type": "M",
+      "name": "Title over footage or a virtual set",
+      "check": "Use scene depth only for an in-world title. A screen-space title must stay readable over moving detail."
+    },
+    "F01": {
+      "type": "F",
+      "name": "Interview or testimony",
+      "check": "Keep expression and qualifiers in context. A witness’s statement alone does not establish the event."
+    },
+    "F02": {
+      "type": "F",
+      "name": "Unaltered evidence or archive",
+      "check": "Preserve source timing and framing. If a mark is added, use a mixed scene and identify the addition."
+    },
+    "F03": {
+      "type": "F",
+      "name": "Observational B-roll",
+      "check": "Avoid implying that illustrative footage records this specific event. Let the key action finish."
+    },
+    "F04": {
+      "type": "F",
+      "name": "Location or object detail",
+      "check": "Use only a reference’s framing or sequence. Leave the original scene’s details intact."
+    },
+    "F05": {
+      "type": "F",
+      "name": "Screen recording and product proof",
+      "check": "Retain actual commands, clicks and outputs. Clearly disclose cuts or accelerated playback."
+    },
+    "F06": {
+      "type": "F",
+      "name": "Replay and alternate angles",
+      "check": "Locate the shared instant across angles. Mark a replay, slow motion or reversed sequence in context."
+    },
+    "F07": {
+      "type": "F",
+      "name": "Documentary montage and reaction",
+      "check": "Check the original context of each reaction. Preserve chronology or clearly signal any change of time."
+    },
+    "F08": {
+      "type": "F",
+      "name": "Continuous hold and clean cut",
+      "check": "Leave the source untouched while it carries the point. Cut only after the relevant detail registers."
+    },
+    "S01": {
+      "type": "S",
+      "name": "Archival photograph",
+      "check": "Preserve the original framing and attribution. Avoid inventing hidden detail or changing the depicted event."
+    },
+    "S02": {
+      "type": "S",
+      "name": "Original document or screenshot",
+      "check": "Preserve source text, context and date. Reserve highlighting and graphic additions for a designed plate."
+    },
+    "S03": {
+      "type": "S",
+      "name": "Designed evidence or quote plate",
+      "check": "Keep the exact words and source visible. Distinguish a recreated layout from an original document."
+    },
+    "S04": {
+      "type": "S",
+      "name": "Illustrated plate and collage",
+      "check": "Use silhouette, texture and composition from the reference. The final frame must carry the idea without movement."
+    },
+    "S05": {
+      "type": "S",
+      "name": "Static map, plan or technical drawing",
+      "check": "Use a clear legend and scale. All key relationships must be visible in the same frame."
+    },
+    "S06": {
+      "type": "S",
+      "name": "Data plate, table or poster",
+      "check": "Use the finished composition and value rules. Make units, period and denominator legible without a staged reveal."
+    },
+    "S07": {
+      "type": "S",
+      "name": "Title card or cover",
+      "check": "Use the settled frame as a reference. Keep title, source image and supporting text in clear reading order."
+    },
+    "S08": {
+      "type": "S",
+      "name": "Rendered still or product plate",
+      "check": "Choose one view that establishes shape and scale. Identify any reconstruction and omit motion-only effects."
+    }
+  },
+  "resources": {
+    "K00": {
+      "id": "doorlessai/explainer-video/skill/explainer-video",
+      "name": "explainer-video",
+      "kind": "skill",
+      "source": "doorlessai/explainer-video",
+      "path": "skills/explainer-video/SKILL.md",
+      "description": "Use the Doorless playbook when adapting a linked style, its framing and its shot structure. Use the source playbook when adapting its style. Keep project timing and delivery under Proofcut.",
+      "scope": "conditional"
+    },
+    "K01": {
+      "id": "michaelheina/threejs-cinematic-skill-for-agents/skill/threejs-cinematic-scenes",
+      "name": "threejs-cinematic-scenes",
+      "kind": "skill",
+      "source": "michaelheina/threejs-cinematic-skill-for-agents",
+      "path": "skills/threejs-cinematic-scenes/SKILL.md",
+      "description": "Stage a 3D world, light its subject and inspect camera motion at playback speed. Follow the relevant references for hero materials, atmosphere, terrain, vehicles, offline rendering, postprocessing and proof frames."
+    },
+    "K02": {
+      "id": "CloudAI-X/threejs-skills/skill/threejs-animation",
+      "name": "threejs-animation",
+      "kind": "skill",
+      "source": "CloudAI-X/threejs-skills",
+      "path": "skills/threejs-animation/SKILL.md",
+      "description": "Animate joints, transform hierarchies, procedural motion and blended clips."
+    },
+    "K03": {
+      "id": "CloudAI-X/threejs-skills/skill/threejs-asset-pipeline",
+      "name": "threejs-asset-pipeline",
+      "kind": "skill",
+      "source": "CloudAI-X/threejs-skills",
+      "path": "skills/threejs-asset-pipeline/SKILL.md",
+      "description": "Prepare or optimize a supplied glTF asset. Check that detail survives compression. Only when an asset actually needs preparation.",
+      "scope": "conditional"
+    },
+    "K04": {
+      "id": "CloudAI-X/threejs-skills/skill/threejs-fundamentals",
+      "name": "threejs-fundamentals",
+      "kind": "skill",
+      "source": "CloudAI-X/threejs-skills",
+      "path": "skills/threejs-fundamentals/SKILL.md",
+      "description": "Set the camera, shared coordinates, scale, projection and object hierarchy."
+    },
+    "K05": {
+      "id": "CloudAI-X/threejs-skills/skill/threejs-geometry",
+      "name": "threejs-geometry",
+      "kind": "skill",
+      "source": "CloudAI-X/threejs-skills",
+      "path": "skills/threejs-geometry/SKILL.md",
+      "description": "Build meshes, cut surfaces, text, paths and repeated geometry."
+    },
+    "K06": {
+      "id": "CloudAI-X/threejs-skills/skill/threejs-interaction",
+      "name": "threejs-interaction",
+      "kind": "skill",
+      "source": "CloudAI-X/threejs-skills",
+      "path": "skills/threejs-interaction/SKILL.md",
+      "description": "Use ray picking, controls or interactive blocking only when the setup calls for it. An offline film must remain deterministic after blocking.",
+      "scope": "conditional"
+    },
+    "K07": {
+      "id": "CloudAI-X/threejs-skills/skill/threejs-lighting",
+      "name": "threejs-lighting",
+      "kind": "skill",
+      "source": "CloudAI-X/threejs-skills",
+      "path": "skills/threejs-lighting/SKILL.md",
+      "description": "Shape light, exposure, shadow placement and visible depth."
+    },
+    "K08": {
+      "id": "CloudAI-X/threejs-skills/skill/threejs-loaders",
+      "name": "threejs-loaders",
+      "kind": "skill",
+      "source": "CloudAI-X/threejs-skills",
+      "path": "skills/threejs-loaders/SKILL.md",
+      "description": "Import an external model, texture or lighting environment.",
+      "scope": "conditional"
+    },
+    "K09": {
+      "id": "CloudAI-X/threejs-skills/skill/threejs-materials",
+      "name": "threejs-materials",
+      "kind": "skill",
+      "source": "CloudAI-X/threejs-skills",
+      "path": "skills/threejs-materials/SKILL.md",
+      "description": "Define physical or graphic surfaces, transparency and reflections."
+    },
+    "K10": {
+      "id": "CloudAI-X/threejs-skills/skill/threejs-performance",
+      "name": "threejs-performance",
+      "kind": "skill",
+      "source": "CloudAI-X/threejs-skills",
+      "path": "skills/threejs-performance/SKILL.md",
+      "description": "Profile a heavy scene before changing geometry, draw calls or memory use. Use measured bottlenecks to guide optimization.",
+      "scope": "conditional"
+    },
+    "K11": {
+      "id": "CloudAI-X/threejs-skills/skill/threejs-postprocessing",
+      "name": "threejs-postprocessing",
+      "kind": "skill",
+      "source": "CloudAI-X/threejs-skills",
+      "path": "skills/threejs-postprocessing/SKILL.md",
+      "description": "Choose the order of depth, glow, grading and screen effects.",
+      "scope": "conditional"
+    },
+    "K12": {
+      "id": "CloudAI-X/threejs-skills/skill/threejs-react-three-fiber",
+      "name": "threejs-react-three-fiber",
+      "kind": "skill",
+      "source": "CloudAI-X/threejs-skills",
+      "path": "skills/threejs-react-three-fiber/SKILL.md",
+      "description": "Only for a scene authored with React Three Fiber.",
+      "scope": "conditional"
+    },
+    "K13": {
+      "id": "CloudAI-X/threejs-skills/skill/threejs-shaders",
+      "name": "threejs-shaders",
+      "kind": "skill",
+      "source": "CloudAI-X/threejs-skills",
+      "path": "skills/threejs-shaders/SKILL.md",
+      "description": "Use a custom material, field, particle effect or screen shader.",
+      "scope": "conditional"
+    },
+    "K14": {
+      "id": "CloudAI-X/threejs-skills/skill/threejs-textures",
+      "name": "threejs-textures",
+      "kind": "skill",
+      "source": "CloudAI-X/threejs-skills",
+      "path": "skills/threejs-textures/SKILL.md",
+      "description": "Attach images or screen content to surfaces with correct UVs and color.",
+      "scope": "conditional"
+    },
+    "K15": {
+      "id": "charlie947/motion-graphics-skills/skill/animated-chart",
+      "name": "animated-chart",
+      "kind": "skill",
+      "source": "charlie947/motion-graphics-skills",
+      "path": "skills/animated-chart/SKILL.md",
+      "description": "Animate a compact graph, counter, comparison or repeating chart. A compact chart treatment must preserve the spoken direction of change.",
+      "scope": "conditional"
+    },
+    "K16": {
+      "id": "charlie947/motion-graphics-skills/skill/apple-launch-film",
+      "name": "apple-launch-film",
+      "kind": "skill",
+      "source": "charlie947/motion-graphics-skills",
+      "path": "skills/apple-launch-film/SKILL.md",
+      "description": "Stage a desktop menu, interface expansion or device launch reveal. Use when the product treatment genuinely fits the brief.",
+      "scope": "conditional"
+    },
+    "K17": {
+      "id": "charlie947/motion-graphics-skills/skill/brand-intake",
+      "name": "brand-intake",
+      "kind": "skill",
+      "source": "charlie947/motion-graphics-skills",
+      "path": "skills/brand-intake/SKILL.md",
+      "description": "Translate a supplied identity into palette, type and motion constraints. Usually once during film identity development.",
+      "scope": "project"
+    },
+    "K18": {
+      "id": "charlie947/motion-graphics-skills/skill/launch-video",
+      "name": "launch-video",
+      "kind": "skill",
+      "source": "charlie947/motion-graphics-skills",
+      "path": "skills/launch-video/SKILL.md",
+      "description": "Build a product demonstration around an actual feature and its result. Product launches or genuine feature demonstrations only.",
+      "scope": "conditional"
+    },
+    "K19": {
+      "id": "charlie947/motion-graphics-skills/skill/loop-cover",
+      "name": "loop-cover",
+      "kind": "skill",
+      "source": "charlie947/motion-graphics-skills",
+      "path": "skills/loop-cover/SKILL.md",
+      "description": "Keep one element moving in a seamless cover loop. Only when a seamless loop is requested.",
+      "scope": "conditional"
+    },
+    "K20": {
+      "id": "charlie947/motion-graphics-skills/skill/milestone-reveal",
+      "name": "milestone-reveal",
+      "kind": "skill",
+      "source": "charlie947/motion-graphics-skills",
+      "path": "skills/milestone-reveal/SKILL.md",
+      "description": "Reveal one verified milestone with a focused number or particle formation."
+    },
+    "K21": {
+      "id": "charlie947/motion-graphics-skills/skill/model-showdown",
+      "name": "model-showdown",
+      "kind": "skill",
+      "source": "charlie947/motion-graphics-skills",
+      "path": "skills/model-showdown/SKILL.md",
+      "description": "Match the framing, source conditions and playback of compared outputs. Restrict this comparison format to comparable AI model outputs.",
+      "scope": "conditional"
+    },
+    "K22": {
+      "id": "charlie947/motion-graphics-skills/skill/motion-brief-writer",
+      "name": "motion-brief-writer",
+      "kind": "skill",
+      "source": "charlie947/motion-graphics-skills",
+      "path": "skills/motion-brief-writer/SKILL.md",
+      "description": "Clarify the build brief when dimensions, values, assets or timing need definition. Optional during briefing, without spawning a writer role.",
+      "scope": "project"
+    },
+    "K23": {
+      "id": "charlie947/motion-graphics-skills/skill/motion-effects",
+      "name": "motion-effects",
+      "kind": "skill",
+      "source": "charlie947/motion-graphics-skills",
+      "path": "skills/motion-effects/SKILL.md",
+      "description": "Design interface changes, graphic reveals, type masks, particles or transitions."
+    },
+    "K24": {
+      "id": "charlie947/motion-graphics-skills/skill/motion-prompt-writer",
+      "name": "motion-prompt-writer",
+      "kind": "skill",
+      "source": "charlie947/motion-graphics-skills",
+      "path": "skills/motion-prompt-writer/SKILL.md",
+      "description": "Use the prompt structure when specifying a separate short motion graphic. Only when the production actually needs an external motion prompt.",
+      "scope": "conditional"
+    },
+    "K25": {
+      "id": "charlie947/motion-graphics-skills/skill/newsletter-promo",
+      "name": "newsletter-promo",
+      "kind": "skill",
+      "source": "charlie947/motion-graphics-skills",
+      "path": "skills/newsletter-promo/SKILL.md",
+      "description": "Build an editorial teaser only when the publication or issue is the subject. Publication-specific. Keep promotions out of unrelated documentary beats.",
+      "scope": "conditional"
+    },
+    "K26": {
+      "id": "charlie947/motion-graphics-skills/skill/reel-export",
+      "name": "reel-export",
+      "kind": "skill",
+      "source": "charlie947/motion-graphics-skills",
+      "path": "skills/reel-export/SKILL.md",
+      "description": "Use only for a vertical cut, its safe zones and delivery checks. Delivery scope. Omit for a landscape-only master.",
+      "scope": "delivery"
+    },
+    "K27": {
+      "id": "charlie947/motion-graphics-skills/skill/reference-to-motion",
+      "name": "reference-to-motion",
+      "kind": "skill",
+      "source": "charlie947/motion-graphics-skills",
+      "path": "skills/reference-to-motion/SKILL.md",
+      "description": "Translate supplied reference frames into composition and movement choices. Use only if there is a reference to translate.",
+      "scope": "conditional"
+    },
+    "K28": {
+      "id": "charlie947/motion-graphics-skills/skill/title-sequence-3d",
+      "name": "title-sequence-3d",
+      "kind": "skill",
+      "source": "charlie947/motion-graphics-skills",
+      "path": "skills/title-sequence-3d/SKILL.md",
+      "description": "Bring a camera through a lit scene to reveal text in space. Require a real 3D title treatment.",
+      "scope": "conditional"
+    },
+    "K29": {
+      "id": "charlie947/motion-graphics-skills/skill/vox-explainer",
+      "name": "vox-explainer",
+      "kind": "skill",
+      "source": "charlie947/motion-graphics-skills",
+      "path": "skills/vox-explainer/SKILL.md",
+      "description": "Use an editorial question, document detail, map, framing and muted review."
+    },
+    "K30": {
+      "id": "iart-ai/motion-skills/skill/animated-infographic",
+      "name": "animated-infographic",
+      "kind": "skill",
+      "source": "iart-ai/motion-skills",
+      "path": "skills/animated-infographic/SKILL.md",
+      "description": "Sequence icons, connectors, labels and numbers in a readable order. Controls hierarchy and layout, leaving data semantics to K32."
+    },
+    "K31": {
+      "id": "iart-ai/motion-skills/skill/animation-principles",
+      "name": "animation-principles",
+      "kind": "skill",
+      "source": "iart-ai/motion-skills",
+      "path": "skills/animation-principles/SKILL.md",
+      "description": "Refine timing, staging, weight, easing and pauses for a designed movement."
+    },
+    "K32": {
+      "id": "iart-ai/motion-skills/skill/chart-animation",
+      "name": "chart-animation",
+      "kind": "skill",
+      "source": "iart-ai/motion-skills",
+      "path": "skills/chart-animation/SKILL.md",
+      "description": "Map source values to marks, units, dates, ranks and labels. Preserve the evidence through every interpolated state."
+    },
+    "K33": {
+      "id": "iart-ai/motion-skills/skill/explainer-video",
+      "name": "explainer-video",
+      "kind": "skill",
+      "source": "iart-ai/motion-skills",
+      "path": "skills/explainer-video/SKILL.md",
+      "description": "Align a narrated explanation, storyboard and caption timing. Useful at film or sequence scope. Keep the approved narration.",
+      "scope": "project"
+    },
+    "K34": {
+      "id": "iart-ai/motion-skills/skill/javascript-animation",
+      "name": "javascript-animation",
+      "kind": "skill",
+      "source": "iart-ai/motion-skills",
+      "path": "skills/javascript-animation/SKILL.md",
+      "description": "Draw and animate shapes, layers, typography or characters on a canvas."
+    },
+    "K35": {
+      "id": "iart-ai/motion-skills/skill/lower-thirds",
+      "name": "lower-thirds",
+      "kind": "skill",
+      "source": "iart-ai/motion-skills",
+      "path": "skills/lower-thirds/SKILL.md",
+      "description": "Place an identifier or transparent broadcast graphic over a clear area."
+    },
+    "K36": {
+      "id": "iart-ai/motion-skills/skill/motion-art-direction",
+      "name": "motion-art-direction",
+      "kind": "skill",
+      "source": "iart-ai/motion-skills",
+      "path": "skills/motion-art-direction/SKILL.md",
+      "description": "Maintain the film’s visual identity, hierarchy, emphasis and restraint. Establish once and carry the result into scene briefs. Reopen for specific design issues.",
+      "scope": "project"
+    },
+    "K37": {
+      "id": "iart-ai/motion-skills/skill/remotion-video",
+      "name": "remotion-video",
+      "kind": "skill",
+      "source": "iart-ai/motion-skills",
+      "path": "skills/remotion-video/SKILL.md",
+      "description": "Only for a Remotion composition, prop-driven sequence or render.",
+      "scope": "conditional"
+    },
+    "K38": {
+      "id": "iart-ai/motion-skills/skill/repo-launch-video",
+      "name": "repo-launch-video",
+      "kind": "skill",
+      "source": "iart-ai/motion-skills",
+      "path": "skills/repo-launch-video/SKILL.md",
+      "description": "Use verified repository facts and real commands or outputs for software demonstrations. Check repository claims against the actual revision.",
+      "scope": "conditional"
+    },
+    "K39": {
+      "id": "iart-ai/motion-skills/skill/talking-head-b-roll",
+      "name": "talking-head-b-roll",
+      "kind": "skill",
+      "source": "iart-ai/motion-skills",
+      "path": "skills/talking-head-b-roll/SKILL.md",
+      "description": "Time an interview cut, full-frame insert or presenter overlay to the actual speech. Use only in a presenter or interview context.",
+      "scope": "conditional"
+    },
+    "001": {
+      "id": "doorlessai/explainer-video/style/macbook-3d-showcase",
+      "name": "macbook-3d-showcase",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/macbook-3d-showcase/STYLE.md",
+      "description": "Titanium Laptop Reveal — Studio light across a hinged device",
+      "metadata": "styles/macbook-3d-showcase/style.json",
+      "demo": "styles/macbook-3d-showcase/demo/index.html"
+    },
+    "002": {
+      "id": "doorlessai/explainer-video/style/saas-spatial-tour",
+      "name": "saas-spatial-tour",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/saas-spatial-tour/STYLE.md",
+      "description": "Spatial Glass Walkthrough — Floating screens with a readable front view",
+      "metadata": "styles/saas-spatial-tour/style.json",
+      "demo": "styles/saas-spatial-tour/demo/index.html"
+    },
+    "003": {
+      "id": "doorlessai/explainer-video/style/iphone-spatial-reel",
+      "name": "iphone-spatial-reel",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/iphone-spatial-reel/STYLE.md",
+      "description": "Mobile Studio Reel — Phone framing and a single gesture",
+      "metadata": "styles/iphone-spatial-reel/style.json",
+      "demo": "styles/iphone-spatial-reel/demo/index.html"
+    },
+    "004": {
+      "id": "doorlessai/explainer-video/style/spatial-command-k",
+      "name": "spatial-command-k",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/spatial-command-k/STYLE.md",
+      "description": "Command-K Spotlight — Command palette and selected result",
+      "metadata": "styles/spatial-command-k/style.json",
+      "demo": "styles/spatial-command-k/demo/index.html"
+    },
+    "005": {
+      "id": "doorlessai/explainer-video/style/github-3d-skyline",
+      "name": "github-3d-skyline",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/github-3d-skyline/STYLE.md",
+      "description": "Commit Skyline — Activity encoded as a skyline",
+      "metadata": "styles/github-3d-skyline/style.json",
+      "demo": "styles/github-3d-skyline/demo/index.html"
+    },
+    "006": {
+      "id": "doorlessai/explainer-video/style/bento-keynote",
+      "name": "bento-keynote",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/bento-keynote/STYLE.md",
+      "description": "Keynote Bento Grid — Aligned features on a modular grid",
+      "metadata": "styles/bento-keynote/style.json",
+      "demo": "styles/bento-keynote/demo/index.html"
+    },
+    "007": {
+      "id": "doorlessai/explainer-video/style/product-hunt-teaser",
+      "name": "product-hunt-teaser",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/product-hunt-teaser/STYLE.md",
+      "description": "Launch Day Reel — Problem, product action and result",
+      "metadata": "styles/product-hunt-teaser/style.json",
+      "demo": "styles/product-hunt-teaser/demo/index.html"
+    },
+    "008": {
+      "id": "doorlessai/explainer-video/style/before-after-ux-slider",
+      "name": "before-after-ux-slider",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/before-after-ux-slider/STYLE.md",
+      "description": "Before & After Split Wipe — Aligned split wipe",
+      "metadata": "styles/before-after-ux-slider/style.json",
+      "demo": "styles/before-after-ux-slider/demo/index.html"
+    },
+    "009": {
+      "id": "doorlessai/explainer-video/style/pricing-tier-magnet",
+      "name": "pricing-tier-magnet",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/pricing-tier-magnet/STYLE.md",
+      "description": "SaaS Pricing & Pro-Tier Spotlight — Comparable price tiers",
+      "metadata": "styles/pricing-tier-magnet/style.json",
+      "demo": "styles/pricing-tier-magnet/demo/index.html"
+    },
+    "010": {
+      "id": "doorlessai/explainer-video/style/founder-mrr-milestone",
+      "name": "founder-mrr-milestone",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/founder-mrr-milestone/STYLE.md",
+      "description": "Founder Revenue Milestone — One dated revenue milestone",
+      "metadata": "styles/founder-mrr-milestone/style.json",
+      "demo": "styles/founder-mrr-milestone/demo/index.html"
+    },
+    "011": {
+      "id": "doorlessai/explainer-video/style/kinetic-stomp-drums",
+      "name": "kinetic-stomp-drums",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/kinetic-stomp-drums/STYLE.md",
+      "description": "Percussion Type Stomp — Rhythmic type and held payoff",
+      "metadata": "styles/kinetic-stomp-drums/style.json",
+      "demo": "styles/kinetic-stomp-drums/demo/index.html"
+    },
+    "012": {
+      "id": "doorlessai/explainer-video/style/social-thread-viral",
+      "name": "social-thread-viral",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/social-thread-viral/STYLE.md",
+      "description": "Thread & Chat Breakdown — Author, timestamp and message order",
+      "metadata": "styles/social-thread-viral/style.json",
+      "demo": "styles/social-thread-viral/demo/index.html"
+    },
+    "013": {
+      "id": "doorlessai/explainer-video/style/year-wrapped-recap",
+      "name": "year-wrapped-recap",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/year-wrapped-recap/STYLE.md",
+      "description": "Annual Wrapped Reel — Yearly measures in sequence",
+      "metadata": "styles/year-wrapped-recap/style.json",
+      "demo": "styles/year-wrapped-recap/demo/index.html"
+    },
+    "014": {
+      "id": "doorlessai/explainer-video/style/satire-punch-explainer",
+      "name": "satire-punch-explainer",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/satire-punch-explainer/STYLE.md",
+      "description": "Satire Punch Explainer — Setup and visual punch line",
+      "metadata": "styles/satire-punch-explainer/style.json",
+      "demo": "styles/satire-punch-explainer/demo/index.html"
+    },
+    "015": {
+      "id": "doorlessai/explainer-video/style/quiz-countdown-hook",
+      "name": "quiz-countdown-hook",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/quiz-countdown-hook/STYLE.md",
+      "description": "5-Second Brain-Teaser Quiz Reel — Visible question and reveal timer",
+      "metadata": "styles/quiz-countdown-hook/style.json",
+      "demo": "styles/quiz-countdown-hook/demo/index.html"
+    },
+    "016": {
+      "id": "doorlessai/explainer-video/style/receipt-expose-scroll",
+      "name": "receipt-expose-scroll",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/receipt-expose-scroll/STYLE.md",
+      "description": "Itemized Cost Receipt Unroll — Line items before the total",
+      "metadata": "styles/receipt-expose-scroll/style.json",
+      "demo": "styles/receipt-expose-scroll/demo/index.html"
+    },
+    "017": {
+      "id": "doorlessai/explainer-video/style/day30-challenge-tracker",
+      "name": "day30-challenge-tracker",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/day30-challenge-tracker/STYLE.md",
+      "description": "30-Day Experiment Scoreboard — Day-by-day marks and blanks",
+      "metadata": "styles/day30-challenge-tracker/style.json",
+      "demo": "styles/day30-challenge-tracker/demo/index.html"
+    },
+    "018": {
+      "id": "doorlessai/explainer-video/style/quote-highlighter-reel",
+      "name": "quote-highlighter-reel",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/quote-highlighter-reel/STYLE.md",
+      "description": "Editorial Book Quote Highlighter — Source passage and timed underline",
+      "metadata": "styles/quote-highlighter-reel/style.json",
+      "demo": "styles/quote-highlighter-reel/demo/index.html"
+    },
+    "019": {
+      "id": "doorlessai/explainer-video/style/viral-retention-hook",
+      "name": "viral-retention-hook",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/viral-retention-hook/STYLE.md",
+      "description": "3-Second Pattern-Interrupt Hook — Reverse reveal and forward replay",
+      "metadata": "styles/viral-retention-hook/style.json",
+      "demo": "styles/viral-retention-hook/demo/index.html"
+    },
+    "020": {
+      "id": "doorlessai/explainer-video/style/casually-minimal-doodle",
+      "name": "casually-minimal-doodle",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/casually-minimal-doodle/STYLE.md",
+      "description": "Deadpan Minimalist Stick Doodle — Minimal poses and reaction timing",
+      "metadata": "styles/casually-minimal-doodle/style.json",
+      "demo": "styles/casually-minimal-doodle/demo/index.html"
+    },
+    "021": {
+      "id": "doorlessai/explainer-video/style/infographics-flat-motion",
+      "name": "infographics-flat-motion",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/infographics-flat-motion/STYLE.md",
+      "description": "Bold Flat Motion Infographic — One symbol per measured unit",
+      "metadata": "styles/infographics-flat-motion/style.json",
+      "demo": "styles/infographics-flat-motion/demo/index.html"
+    },
+    "022": {
+      "id": "doorlessai/explainer-video/style/agent-swarm-orch",
+      "name": "agent-swarm-orch",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/agent-swarm-orch/STYLE.md",
+      "description": "Multi-Agent Topology — Branching tasks and handoffs",
+      "metadata": "styles/agent-swarm-orch/style.json",
+      "demo": "styles/agent-swarm-orch/demo/index.html"
+    },
+    "023": {
+      "id": "doorlessai/explainer-video/style/cinema-code-diff",
+      "name": "cinema-code-diff",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/cinema-code-diff/STYLE.md",
+      "description": "Code Diff & Flamegraph — Source change beside a measured result",
+      "metadata": "styles/cinema-code-diff/style.json",
+      "demo": "styles/cinema-code-diff/demo/index.html"
+    },
+    "024": {
+      "id": "doorlessai/explainer-video/style/cli-terminal-launch",
+      "name": "cli-terminal-launch",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/cli-terminal-launch/STYLE.md",
+      "description": "Frosted CLI Walkthrough — Command followed by real output",
+      "metadata": "styles/cli-terminal-launch/style.json",
+      "demo": "styles/cli-terminal-launch/demo/index.html"
+    },
+    "025": {
+      "id": "doorlessai/explainer-video/style/llm-transformer-3d",
+      "name": "llm-transformer-3d",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/llm-transformer-3d/STYLE.md",
+      "description": "3D Neural & Math Matrix — One token through a matrix",
+      "metadata": "styles/llm-transformer-3d/style.json",
+      "demo": "styles/llm-transformer-3d/demo/index.html"
+    },
+    "026": {
+      "id": "doorlessai/explainer-video/style/system-arch-iso",
+      "name": "system-arch-iso",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/system-arch-iso/STYLE.md",
+      "description": "Isometric Cloud Diagram — Isometric services and a request path",
+      "metadata": "styles/system-arch-iso/style.json",
+      "demo": "styles/system-arch-iso/demo/index.html"
+    },
+    "027": {
+      "id": "doorlessai/explainer-video/style/algorithm-manim-canvas",
+      "name": "algorithm-manim-canvas",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/algorithm-manim-canvas/STYLE.md",
+      "description": "Animated Algorithm Visualizer — State-by-state search path",
+      "metadata": "styles/algorithm-manim-canvas/style.json",
+      "demo": "styles/algorithm-manim-canvas/demo/index.html"
+    },
+    "028": {
+      "id": "doorlessai/explainer-video/style/intuitive-3d-physics",
+      "name": "intuitive-3d-physics",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/intuitive-3d-physics/STYLE.md",
+      "description": "Intuitive 3D Physics — Field behavior around a circuit",
+      "metadata": "styles/intuitive-3d-physics/style.json",
+      "demo": "styles/intuitive-3d-physics/demo/index.html"
+    },
+    "029": {
+      "id": "doorlessai/explainer-video/style/kinetic-data-poster",
+      "name": "kinetic-data-poster",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/kinetic-data-poster/STYLE.md",
+      "description": "Kinetic Data Poster — Headline number and source strip",
+      "metadata": "styles/kinetic-data-poster/style.json",
+      "demo": "styles/kinetic-data-poster/demo/index.html"
+    },
+    "030": {
+      "id": "doorlessai/explainer-video/style/stat-chart-race",
+      "name": "stat-chart-race",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/stat-chart-race/STYLE.md",
+      "description": "Animated Bar Chart Race — Rank crossings with attached labels",
+      "metadata": "styles/stat-chart-race/style.json",
+      "demo": "styles/stat-chart-race/demo/index.html"
+    },
+    "031": {
+      "id": "doorlessai/explainer-video/style/ai-risk-creature-fable",
+      "name": "ai-risk-creature-fable",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/ai-risk-creature-fable/STYLE.md",
+      "description": "Illustrated Thought-Experiment Fable — A recurring object reverses meaning",
+      "metadata": "styles/ai-risk-creature-fable/style.json",
+      "demo": "styles/ai-risk-creature-fable/demo/index.html"
+    },
+    "032": {
+      "id": "doorlessai/explainer-video/style/ai-automation-pipeline",
+      "name": "ai-automation-pipeline",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/ai-automation-pipeline/STYLE.md",
+      "description": "Autonomous Content & Lead Pipeline — A physical object follows a workflow",
+      "metadata": "styles/ai-automation-pipeline/style.json",
+      "demo": "styles/ai-automation-pipeline/demo/index.html"
+    },
+    "033": {
+      "id": "doorlessai/explainer-video/style/old-vs-new-workflow",
+      "name": "old-vs-new-workflow",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/old-vs-new-workflow/STYLE.md",
+      "description": "Manual vs. AI Split Comparison — Matched starts and outcomes",
+      "metadata": "styles/old-vs-new-workflow/style.json",
+      "demo": "styles/old-vs-new-workflow/demo/index.html"
+    },
+    "034": {
+      "id": "doorlessai/explainer-video/style/prompt-to-profit-loop",
+      "name": "prompt-to-profit-loop",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/prompt-to-profit-loop/STYLE.md",
+      "description": "Multi-Channel Content Flywheel — One source distributed to channels",
+      "metadata": "styles/prompt-to-profit-loop/style.json",
+      "demo": "styles/prompt-to-profit-loop/demo/index.html"
+    },
+    "035": {
+      "id": "doorlessai/explainer-video/style/side-hustle-scoreboard",
+      "name": "side-hustle-scoreboard",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/side-hustle-scoreboard/STYLE.md",
+      "description": "ROI Tier & Ranking Scoreboard — Comparable rows and a ranking",
+      "metadata": "styles/side-hustle-scoreboard/style.json",
+      "demo": "styles/side-hustle-scoreboard/demo/index.html"
+    },
+    "036": {
+      "id": "doorlessai/explainer-video/style/api-cost-showdown",
+      "name": "api-cost-showdown",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/api-cost-showdown/STYLE.md",
+      "description": "SaaS vs. Open-Source Cost Breakdown — Itemized cost substitutions",
+      "metadata": "styles/api-cost-showdown/style.json",
+      "demo": "styles/api-cost-showdown/demo/index.html"
+    },
+    "037": {
+      "id": "doorlessai/explainer-video/style/local-vs-cloud-stack",
+      "name": "local-vs-cloud-stack",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/local-vs-cloud-stack/STYLE.md",
+      "description": "Cloud vs. Local AI Architecture — A request crosses a device boundary",
+      "metadata": "styles/local-vs-cloud-stack/style.json",
+      "demo": "styles/local-vs-cloud-stack/demo/index.html"
+    },
+    "038": {
+      "id": "doorlessai/explainer-video/style/tool-stack-blueprint",
+      "name": "tool-stack-blueprint",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/tool-stack-blueprint/STYLE.md",
+      "description": "Solo Creator Tech Stack Layers — Exploded layers of a workflow",
+      "metadata": "styles/tool-stack-blueprint/style.json",
+      "demo": "styles/tool-stack-blueprint/demo/index.html"
+    },
+    "039": {
+      "id": "doorlessai/explainer-video/style/branch-hardware-3d",
+      "name": "branch-hardware-3d",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/branch-hardware-3d/STYLE.md",
+      "description": "3D Microchip & Silicon Cutaway — Board-to-transistor scale change",
+      "metadata": "styles/branch-hardware-3d/style.json",
+      "demo": "styles/branch-hardware-3d/demo/index.html"
+    },
+    "040": {
+      "id": "doorlessai/explainer-video/style/coldfusion-empire",
+      "name": "coldfusion-empire",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/coldfusion-empire/STYLE.md",
+      "description": "Dark Tech Empire Documentary — Dated technology and company history",
+      "metadata": "styles/coldfusion-empire/style.json",
+      "demo": "styles/coldfusion-empire/demo/index.html"
+    },
+    "041": {
+      "id": "doorlessai/explainer-video/style/vox-halftone",
+      "name": "vox-halftone",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/vox-halftone/STYLE.md",
+      "description": "Editorial Halftone & Relief Map — Relief, ink and geographic callouts",
+      "metadata": "styles/vox-halftone/style.json",
+      "demo": "styles/vox-halftone/demo/index.html"
+    },
+    "042": {
+      "id": "doorlessai/explainer-video/style/magnates-corkboard",
+      "name": "magnates-corkboard",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/magnates-corkboard/STYLE.md",
+      "description": "Investigative Evidence Board — Links between sourced records",
+      "metadata": "styles/magnates-corkboard/style.json",
+      "demo": "styles/magnates-corkboard/demo/index.html"
+    },
+    "043": {
+      "id": "doorlessai/explainer-video/style/split-timeline-heist",
+      "name": "split-timeline-heist",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/split-timeline-heist/STYLE.md",
+      "description": "Split Timeline Heist — Two viewpoints sharing one instant",
+      "metadata": "styles/split-timeline-heist/style.json",
+      "demo": "styles/split-timeline-heist/demo/index.html"
+    },
+    "044": {
+      "id": "doorlessai/explainer-video/style/sunnyv2-rise-fall",
+      "name": "sunnyv2-rise-fall",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/sunnyv2-rise-fall/STYLE.md",
+      "description": "Creator Rise & Fall Documentary — Dated events beside an audience curve",
+      "metadata": "styles/sunnyv2-rise-fall/style.json",
+      "demo": "styles/sunnyv2-rise-fall/demo/index.html"
+    },
+    "045": {
+      "id": "doorlessai/explainer-video/style/aviation-blackbox-radar",
+      "name": "aviation-blackbox-radar",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/aviation-blackbox-radar/STYLE.md",
+      "description": "Flight Radar & Black-Box Timeline — Track and recorder on one clock",
+      "metadata": "styles/aviation-blackbox-radar/style.json",
+      "demo": "styles/aviation-blackbox-radar/demo/index.html"
+    },
+    "046": {
+      "id": "doorlessai/explainer-video/style/fern-3d-crime-room",
+      "name": "fern-3d-crime-room",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/fern-3d-crime-room/STYLE.md",
+      "description": "3D Isometric Crime Scene — Shared world, footprints and floor plan",
+      "metadata": "styles/fern-3d-crime-room/style.json",
+      "demo": "styles/fern-3d-crime-room/demo/index.html"
+    },
+    "047": {
+      "id": "doorlessai/explainer-video/style/ponzi-pyramid-collapse",
+      "name": "ponzi-pyramid-collapse",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/ponzi-pyramid-collapse/STYLE.md",
+      "description": "3D Ponzi Liquidity Collapse — One payment and the funding shortfall",
+      "metadata": "styles/ponzi-pyramid-collapse/style.json",
+      "demo": "styles/ponzi-pyramid-collapse/demo/index.html"
+    },
+    "048": {
+      "id": "doorlessai/explainer-video/style/dayone-docu-essay",
+      "name": "dayone-docu-essay",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/dayone-docu-essay/STYLE.md",
+      "description": "Monochrome Ink & Crimson Essay — Restrained ink and a recurring accent",
+      "metadata": "styles/dayone-docu-essay/style.json",
+      "demo": "styles/dayone-docu-essay/demo/index.html"
+    },
+    "049": {
+      "id": "doorlessai/explainer-video/style/aviation-design-chronicle",
+      "name": "aviation-design-chronicle",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/aviation-design-chronicle/STYLE.md",
+      "description": "Cinematic 3D Aviation Cutaway — Aircraft silhouette and matching cutaway",
+      "metadata": "styles/aviation-design-chronicle/style.json",
+      "demo": "styles/aviation-design-chronicle/demo/index.html"
+    },
+    "050": {
+      "id": "doorlessai/explainer-video/style/kento-bento-blueprint",
+      "name": "kento-bento-blueprint",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/kento-bento-blueprint/STYLE.md",
+      "description": "Paper-Cut Heist Blueprint — Paper floor plan and traced route",
+      "metadata": "styles/kento-bento-blueprint/style.json",
+      "demo": "styles/kento-bento-blueprint/demo/index.html"
+    },
+    "051": {
+      "id": "doorlessai/explainer-video/style/lemmino-noir-dossier",
+      "name": "lemmino-noir-dossier",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/lemmino-noir-dossier/STYLE.md",
+      "description": "Dark Minimalist Mystery Dossier — Uncertainty framed through sparse evidence",
+      "metadata": "styles/lemmino-noir-dossier/style.json",
+      "demo": "styles/lemmino-noir-dossier/demo/index.html"
+    },
+    "052": {
+      "id": "doorlessai/explainer-video/style/epichistory-3d-campaign",
+      "name": "epichistory-3d-campaign",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/epichistory-3d-campaign/STYLE.md",
+      "description": "Atmospheric 3D Historical Campaign — Fleet movement and command signals",
+      "metadata": "styles/epichistory-3d-campaign/style.json",
+      "demo": "styles/epichistory-3d-campaign/demo/index.html"
+    },
+    "053": {
+      "id": "doorlessai/explainer-video/style/macmave-3d-mystery",
+      "name": "macmave-3d-mystery",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/macmave-3d-mystery/STYLE.md",
+      "description": "Noir 3D Night Mystery Scene — Witness viewpoint and reverse angle",
+      "metadata": "styles/macmave-3d-mystery/style.json",
+      "demo": "styles/macmave-3d-mystery/demo/index.html"
+    },
+    "054": {
+      "id": "doorlessai/explainer-video/style/3d-globe-network",
+      "name": "3d-globe-network",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/3d-globe-network/STYLE.md",
+      "description": "3D Subsea & Orbital Network — Endpoints on a rotating globe",
+      "metadata": "styles/3d-globe-network/style.json",
+      "demo": "styles/3d-globe-network/demo/index.html"
+    },
+    "055": {
+      "id": "doorlessai/explainer-video/style/geopolitics-chokepoint",
+      "name": "geopolitics-chokepoint",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/geopolitics-chokepoint/STYLE.md",
+      "description": "3D Geopolitical Map & Globe — Terrain reveals a constrained route",
+      "metadata": "styles/geopolitics-chokepoint/style.json",
+      "demo": "styles/geopolitics-chokepoint/demo/index.html"
+    },
+    "056": {
+      "id": "doorlessai/explainer-video/style/wealth-compounding",
+      "name": "wealth-compounding",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/wealth-compounding/STYLE.md",
+      "description": "Editorial Finance & Compounding — Deposits versus returns over time",
+      "metadata": "styles/wealth-compounding/style.json",
+      "demo": "styles/wealth-compounding/demo/index.html"
+    },
+    "057": {
+      "id": "doorlessai/explainer-video/style/macro-cycle-clock",
+      "name": "macro-cycle-clock",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/macro-cycle-clock/STYLE.md",
+      "description": "Macroeconomic Gear Train — Linked gears as an economic analogy",
+      "metadata": "styles/macro-cycle-clock/style.json",
+      "demo": "styles/macro-cycle-clock/demo/index.html"
+    },
+    "058": {
+      "id": "doorlessai/explainer-video/style/rich-vs-broke-cashflow",
+      "name": "rich-vs-broke-cashflow",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/rich-vs-broke-cashflow/STYLE.md",
+      "description": "Dual-Path Cashflow Diagram — Two budgets sharing a starting point",
+      "metadata": "styles/rich-vs-broke-cashflow/style.json",
+      "demo": "styles/rich-vs-broke-cashflow/demo/index.html"
+    },
+    "059": {
+      "id": "doorlessai/explainer-video/style/inflation-basket-shrink",
+      "name": "inflation-basket-shrink",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/inflation-basket-shrink/STYLE.md",
+      "description": "Purchasing Power & Shrinkflation — Fixed budget and changing basket",
+      "metadata": "styles/inflation-basket-shrink/style.json",
+      "demo": "styles/inflation-basket-shrink/demo/index.html"
+    },
+    "060": {
+      "id": "doorlessai/explainer-video/style/spotlight-map-flyover",
+      "name": "spotlight-map-flyover",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/spotlight-map-flyover/STYLE.md",
+      "description": "Dark Topographic Spotlight Map — Terrain locator and transfer route",
+      "metadata": "styles/spotlight-map-flyover/style.json",
+      "demo": "styles/spotlight-map-flyover/demo/index.html"
+    },
+    "061": {
+      "id": "doorlessai/explainer-video/style/empire-territory-timelapse",
+      "name": "empire-territory-timelapse",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/empire-territory-timelapse/STYLE.md",
+      "description": "Market Conquest Map Timelapse — Dated rollout by region",
+      "metadata": "styles/empire-territory-timelapse/style.json",
+      "demo": "styles/empire-territory-timelapse/demo/index.html"
+    },
+    "062": {
+      "id": "doorlessai/explainer-video/style/battle-map-tactics",
+      "name": "battle-map-tactics",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/battle-map-tactics/STYLE.md",
+      "description": "Tactical Battle Maps — Formation change from overhead",
+      "metadata": "styles/battle-map-tactics/style.json",
+      "demo": "styles/battle-map-tactics/demo/index.html"
+    },
+    "063": {
+      "id": "doorlessai/explainer-video/style/billion-dark-cinema",
+      "name": "billion-dark-cinema",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/billion-dark-cinema/STYLE.md",
+      "description": "Dark Minimalist Wealth Essay — One persistent savings curve",
+      "metadata": "styles/billion-dark-cinema/style.json",
+      "demo": "styles/billion-dark-cinema/demo/index.html"
+    },
+    "064": {
+      "id": "doorlessai/explainer-video/style/metro-line-growth",
+      "name": "metro-line-growth",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/metro-line-growth/STYLE.md",
+      "description": "Metro Line Growth — New stops on a fixed city map",
+      "metadata": "styles/metro-line-growth/style.json",
+      "demo": "styles/metro-line-growth/demo/index.html"
+    },
+    "065": {
+      "id": "doorlessai/explainer-video/style/ops-room-track",
+      "name": "ops-room-track",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/ops-room-track/STYLE.md",
+      "description": "Tactical Radar & Naval Unit Tracks — Time-synchronized unit tracks",
+      "metadata": "styles/ops-room-track/style.json",
+      "demo": "styles/ops-room-track/demo/index.html"
+    },
+    "066": {
+      "id": "doorlessai/explainer-video/style/military-toe-cards",
+      "name": "military-toe-cards",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/military-toe-cards/STYLE.md",
+      "description": "Military TO&E Cards — Hierarchy and equipment inventory",
+      "metadata": "styles/military-toe-cards/style.json",
+      "demo": "styles/military-toe-cards/demo/index.html"
+    },
+    "067": {
+      "id": "doorlessai/explainer-video/style/siege-fortress-diagram",
+      "name": "siege-fortress-diagram",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/siege-fortress-diagram/STYLE.md",
+      "description": "Siege Fortress Diagram — Barrier and approach in plan view",
+      "metadata": "styles/siege-fortress-diagram/style.json",
+      "demo": "styles/siege-fortress-diagram/demo/index.html"
+    },
+    "068": {
+      "id": "doorlessai/explainer-video/style/naval-convoy-chart",
+      "name": "naval-convoy-chart",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/naval-convoy-chart/STYLE.md",
+      "description": "Naval Convoy Chart — Chart to deck-level view and back",
+      "metadata": "styles/naval-convoy-chart/style.json",
+      "demo": "styles/naval-convoy-chart/demo/index.html"
+    },
+    "069": {
+      "id": "doorlessai/explainer-video/style/polity-year-morph",
+      "name": "polity-year-morph",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/polity-year-morph/STYLE.md",
+      "description": "Year-by-Year Political Atlas — Borders synchronized to dates",
+      "metadata": "styles/polity-year-morph/style.json",
+      "demo": "styles/polity-year-morph/demo/index.html"
+    },
+    "070": {
+      "id": "doorlessai/explainer-video/style/empire-rank-timeline",
+      "name": "empire-rank-timeline",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/empire-rank-timeline/STYLE.md",
+      "description": "Empire Rank Timeline — Territories ranked on one measure",
+      "metadata": "styles/empire-rank-timeline/style.json",
+      "demo": "styles/empire-rank-timeline/demo/index.html"
+    },
+    "071": {
+      "id": "doorlessai/explainer-video/style/border-microcartography",
+      "name": "border-microcartography",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/border-microcartography/STYLE.md",
+      "description": "Border Microcartography — Regional inset with a stable anchor",
+      "metadata": "styles/border-microcartography/style.json",
+      "demo": "styles/border-microcartography/demo/index.html"
+    },
+    "072": {
+      "id": "doorlessai/explainer-video/style/geo-puzzle-diagram",
+      "name": "geo-puzzle-diagram",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/geo-puzzle-diagram/STYLE.md",
+      "description": "Geography Puzzles — Paired maps at the same scale",
+      "metadata": "styles/geo-puzzle-diagram/style.json",
+      "demo": "styles/geo-puzzle-diagram/demo/index.html"
+    },
+    "073": {
+      "id": "doorlessai/explainer-video/style/nation-animated-chronicle",
+      "name": "nation-animated-chronicle",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/nation-animated-chronicle/STYLE.md",
+      "description": "Nation Animated Chronicle — Characters linked to a historical atlas",
+      "metadata": "styles/nation-animated-chronicle/style.json",
+      "demo": "styles/nation-animated-chronicle/demo/index.html"
+    },
+    "074": {
+      "id": "doorlessai/explainer-video/style/rise-fall-map-essay",
+      "name": "rise-fall-map-essay",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/rise-fall-map-essay/STYLE.md",
+      "description": "Bold Flat History Character & Map — Diplomacy tied to land transfer",
+      "metadata": "styles/rise-fall-map-essay/style.json",
+      "demo": "styles/rise-fall-map-essay/demo/index.html"
+    },
+    "075": {
+      "id": "doorlessai/explainer-video/style/ancient-civ-mapboard",
+      "name": "ancient-civ-mapboard",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/ancient-civ-mapboard/STYLE.md",
+      "description": "Ancient Civilization Mapboard — Landmarks, settlements and migration",
+      "metadata": "styles/ancient-civ-mapboard/style.json",
+      "demo": "styles/ancient-civ-mapboard/demo/index.html"
+    },
+    "076": {
+      "id": "doorlessai/explainer-video/style/token-senate-diagram",
+      "name": "token-senate-diagram",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/token-senate-diagram/STYLE.md",
+      "description": "Senate Token Diagram — Seats as individually countable tokens",
+      "metadata": "styles/token-senate-diagram/style.json",
+      "demo": "styles/token-senate-diagram/demo/index.html"
+    },
+    "077": {
+      "id": "doorlessai/explainer-video/style/flotilla-track-diagram",
+      "name": "flotilla-track-diagram",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/flotilla-track-diagram/STYLE.md",
+      "description": "Flotilla Track Diagram — Parallel paths on one clock",
+      "metadata": "styles/flotilla-track-diagram/style.json",
+      "demo": "styles/flotilla-track-diagram/demo/index.html"
+    },
+    "078": {
+      "id": "doorlessai/explainer-video/style/finance-diorama-3d",
+      "name": "finance-diorama-3d",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/finance-diorama-3d/STYLE.md",
+      "description": "Stylized Finance History Diorama — Transaction staged in miniature",
+      "metadata": "styles/finance-diorama-3d/style.json",
+      "demo": "styles/finance-diorama-3d/demo/index.html"
+    },
+    "079": {
+      "id": "doorlessai/explainer-video/style/polymatter-vector-econ",
+      "name": "polymatter-vector-econ",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/polymatter-vector-econ/STYLE.md",
+      "description": "Pastel Vector Economics — Product path and cost components",
+      "metadata": "styles/polymatter-vector-econ/style.json",
+      "demo": "styles/polymatter-vector-econ/demo/index.html"
+    },
+    "080": {
+      "id": "doorlessai/explainer-video/style/realdata-3d-columns",
+      "name": "realdata-3d-columns",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/realdata-3d-columns/STYLE.md",
+      "description": "3D Monument Scale Comparison — Common baseline for real-world heights",
+      "metadata": "styles/realdata-3d-columns/style.json",
+      "demo": "styles/realdata-3d-columns/demo/index.html"
+    },
+    "081": {
+      "id": "doorlessai/explainer-video/style/bazbattles-war-parchment",
+      "name": "bazbattles-war-parchment",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/bazbattles-war-parchment/STYLE.md",
+      "description": "Parchment Heraldry Battle Map — Symbols and paths on parchment",
+      "metadata": "styles/bazbattles-war-parchment/style.json",
+      "demo": "styles/bazbattles-war-parchment/demo/index.html"
+    },
+    "082": {
+      "id": "doorlessai/explainer-video/style/eastory-frontline-map",
+      "name": "eastory-frontline-map",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/eastory-frontline-map/STYLE.md",
+      "description": "Animated Frontline War Map — Previous and current front lines",
+      "metadata": "styles/eastory-frontline-map/style.json",
+      "demo": "styles/eastory-frontline-map/demo/index.html"
+    },
+    "083": {
+      "id": "doorlessai/explainer-video/style/geohistory-map-chronicle",
+      "name": "geohistory-map-chronicle",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/geohistory-map-chronicle/STYLE.md",
+      "description": "Flat Atlas & Border Timelapse — Atlas to historical event and back",
+      "metadata": "styles/geohistory-map-chronicle/style.json",
+      "demo": "styles/geohistory-map-chronicle/demo/index.html"
+    },
+    "084": {
+      "id": "doorlessai/explainer-video/style/oversimplified-history-stage",
+      "name": "oversimplified-history-stage",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/oversimplified-history-stage/STYLE.md",
+      "description": "Comic Character & Map History — Satirical characters linked to a map",
+      "metadata": "styles/oversimplified-history-stage/style.json",
+      "demo": "styles/oversimplified-history-stage/demo/index.html"
+    },
+    "085": {
+      "id": "doorlessai/explainer-video/style/blackhole-glsl",
+      "name": "blackhole-glsl",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/blackhole-glsl/STYLE.md",
+      "description": "Relativistic Black Hole — Observer position and bent light",
+      "metadata": "styles/blackhole-glsl/style.json",
+      "demo": "styles/blackhole-glsl/demo/index.html"
+    },
+    "086": {
+      "id": "doorlessai/explainer-video/style/exploded-3d",
+      "name": "exploded-3d",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/exploded-3d/STYLE.md",
+      "description": "3D Compute Node Cutaway — Hardware separated into layers",
+      "metadata": "styles/exploded-3d/style.json",
+      "demo": "styles/exploded-3d/demo/index.html"
+    },
+    "087": {
+      "id": "doorlessai/explainer-video/style/kurzgesagt-cosmos",
+      "name": "kurzgesagt-cosmos",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/kurzgesagt-cosmos/STYLE.md",
+      "description": "Flat Vector Science Cosmos — A controlled experiment in flat shapes",
+      "metadata": "styles/kurzgesagt-cosmos/style.json",
+      "demo": "styles/kurzgesagt-cosmos/demo/index.html"
+    },
+    "088": {
+      "id": "doorlessai/explainer-video/style/bio-cellular-micro",
+      "name": "bio-cellular-micro",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/bio-cellular-micro/STYLE.md",
+      "description": "Clinical Anatomy & Cellular Cutaways — An organ gives way to a cell",
+      "metadata": "styles/bio-cellular-micro/style.json",
+      "demo": "styles/bio-cellular-micro/demo/index.html"
+    },
+    "089": {
+      "id": "doorlessai/explainer-video/style/wealth-scale-skyscraper",
+      "name": "wealth-scale-skyscraper",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/wealth-scale-skyscraper/STYLE.md",
+      "description": "3D City-Scale Size Comparison — One quantity repeated at city scale",
+      "metadata": "styles/wealth-scale-skyscraper/style.json",
+      "demo": "styles/wealth-scale-skyscraper/demo/index.html"
+    },
+    "090": {
+      "id": "doorlessai/explainer-video/style/dopamine-brain-spike",
+      "name": "dopamine-brain-spike",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/dopamine-brain-spike/STYLE.md",
+      "description": "Neural Pathway Medical Diagram — Trace a neural signal",
+      "metadata": "styles/dopamine-brain-spike/style.json",
+      "demo": "styles/dopamine-brain-spike/demo/index.html"
+    },
+    "091": {
+      "id": "doorlessai/explainer-video/style/clean-vector-explainer",
+      "name": "clean-vector-explainer",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/clean-vector-explainer/STYLE.md",
+      "description": "Clean Vector Explainer — One trigger and its consequence",
+      "metadata": "styles/clean-vector-explainer/style.json",
+      "demo": "styles/clean-vector-explainer/demo/index.html"
+    },
+    "092": {
+      "id": "doorlessai/explainer-video/style/motorsport-crash-replay",
+      "name": "motorsport-crash-replay",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/motorsport-crash-replay/STYLE.md",
+      "description": "Motorsport Crash Replay — Racing line and contact replay",
+      "metadata": "styles/motorsport-crash-replay/style.json",
+      "demo": "styles/motorsport-crash-replay/demo/index.html"
+    },
+    "093": {
+      "id": "doorlessai/explainer-video/style/heritage-architecture-walk",
+      "name": "heritage-architecture-walk",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/heritage-architecture-walk/STYLE.md",
+      "description": "Heritage Architecture Walk — A landmark through an architectural walk",
+      "metadata": "styles/heritage-architecture-walk/style.json",
+      "demo": "styles/heritage-architecture-walk/demo/index.html"
+    },
+    "094": {
+      "id": "doorlessai/explainer-video/style/amerra-medical-3d",
+      "name": "amerra-medical-3d",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/amerra-medical-3d/STYLE.md",
+      "description": "Clinical 3D Tissue Cutaway — Visible tissue layers in section",
+      "metadata": "styles/amerra-medical-3d/style.json",
+      "demo": "styles/amerra-medical-3d/demo/index.html"
+    },
+    "095": {
+      "id": "doorlessai/explainer-video/style/ancient-athens-3d",
+      "name": "ancient-athens-3d",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/ancient-athens-3d/STYLE.md",
+      "description": "3D Classical Temple Reconstruction — Architectural detail to whole building",
+      "metadata": "styles/ancient-athens-3d/style.json",
+      "demo": "styles/ancient-athens-3d/demo/index.html"
+    },
+    "096": {
+      "id": "doorlessai/explainer-video/style/astrum-space-odyssey",
+      "name": "astrum-space-odyssey",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/astrum-space-odyssey/STYLE.md",
+      "description": "Deep Space Planetary Flyby — Orbital motion and directional light",
+      "metadata": "styles/astrum-space-odyssey/style.json",
+      "demo": "styles/astrum-space-odyssey/demo/index.html"
+    },
+    "097": {
+      "id": "doorlessai/explainer-video/style/cellular-bio-3d",
+      "name": "cellular-bio-3d",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/cellular-bio-3d/STYLE.md",
+      "description": "Bioluminescent Microscopic 3D Biology — From cell to moving molecular structure",
+      "metadata": "styles/cellular-bio-3d/style.json",
+      "demo": "styles/cellular-bio-3d/demo/index.html"
+    },
+    "098": {
+      "id": "doorlessai/explainer-video/style/crash-physics-3d",
+      "name": "crash-physics-3d",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/crash-physics-3d/STYLE.md",
+      "description": "3D Vehicle Trajectory & Impact Physics — Contact and aftermath from fixed anchors",
+      "metadata": "styles/crash-physics-3d/style.json",
+      "demo": "styles/crash-physics-3d/demo/index.html"
+    },
+    "099": {
+      "id": "doorlessai/explainer-video/style/evolution-agent-blobs",
+      "name": "evolution-agent-blobs",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/evolution-agent-blobs/STYLE.md",
+      "description": "Evolutionary Blob Agents — Individual rules and population outcome",
+      "metadata": "styles/evolution-agent-blobs/style.json",
+      "demo": "styles/evolution-agent-blobs/demo/index.html"
+    },
+    "100": {
+      "id": "doorlessai/explainer-video/style/hoog-3d-monolith",
+      "name": "hoog-3d-monolith",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/hoog-3d-monolith/STYLE.md",
+      "description": "Stylized 3D Civil Engineering — A structure moving at human scale",
+      "metadata": "styles/hoog-3d-monolith/style.json",
+      "demo": "styles/hoog-3d-monolith/demo/index.html"
+    },
+    "101": {
+      "id": "doorlessai/explainer-video/style/lesics-engineering-3d",
+      "name": "lesics-engineering-3d",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/lesics-engineering-3d/STYLE.md",
+      "description": "3D Electromechanical Cutaway — A rotor and stationary windings",
+      "metadata": "styles/lesics-engineering-3d/style.json",
+      "demo": "styles/lesics-engineering-3d/demo/index.html"
+    },
+    "102": {
+      "id": "doorlessai/explainer-video/style/science-scale-journeys",
+      "name": "science-scale-journeys",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/science-scale-journeys/STYLE.md",
+      "description": "3D Aerospace & Cosmic Scale — A reference object across scale changes",
+      "metadata": "styles/science-scale-journeys/style.json",
+      "demo": "styles/science-scale-journeys/demo/index.html"
+    },
+    "103": {
+      "id": "doorlessai/explainer-video/style/pharma-moa-whiteboard",
+      "name": "pharma-moa-whiteboard",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/pharma-moa-whiteboard/STYLE.md",
+      "description": "Pharmacology MOA Whiteboard — Receptor diagram on a white field",
+      "metadata": "styles/pharma-moa-whiteboard/style.json",
+      "demo": "styles/pharma-moa-whiteboard/demo/index.html"
+    },
+    "104": {
+      "id": "doorlessai/explainer-video/style/machine-cutaway-3d",
+      "name": "machine-cutaway-3d",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/machine-cutaway-3d/STYLE.md",
+      "description": "3D Engineering Cutaway — Housing removed for a motion cycle",
+      "metadata": "styles/machine-cutaway-3d/style.json",
+      "demo": "styles/machine-cutaway-3d/demo/index.html"
+    },
+    "105": {
+      "id": "doorlessai/explainer-video/style/engineering-force-diagram",
+      "name": "engineering-force-diagram",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/engineering-force-diagram/STYLE.md",
+      "description": "Engineering Force Diagram — Labeled forces and flow directions",
+      "metadata": "styles/engineering-force-diagram/style.json",
+      "demo": "styles/engineering-force-diagram/demo/index.html"
+    },
+    "106": {
+      "id": "doorlessai/explainer-video/style/civic-infra-exploded",
+      "name": "civic-infra-exploded",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/civic-infra-exploded/STYLE.md",
+      "description": "Civic Infrastructure Exploded — Street to buried system and back",
+      "metadata": "styles/civic-infra-exploded/style.json",
+      "demo": "styles/civic-infra-exploded/demo/index.html"
+    },
+    "107": {
+      "id": "doorlessai/explainer-video/style/structural-load-sketch",
+      "name": "structural-load-sketch",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/structural-load-sketch/STYLE.md",
+      "description": "Structural Load Sketches — Changing loads on a fixed section",
+      "metadata": "styles/structural-load-sketch/style.json",
+      "demo": "styles/structural-load-sketch/demo/index.html"
+    },
+    "108": {
+      "id": "doorlessai/explainer-video/style/industrial-flow-cutaway",
+      "name": "industrial-flow-cutaway",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/industrial-flow-cutaway/STYLE.md",
+      "description": "Industrial Flow Cutaway — One stream through a plant",
+      "metadata": "styles/industrial-flow-cutaway/style.json",
+      "demo": "styles/industrial-flow-cutaway/demo/index.html"
+    },
+    "109": {
+      "id": "doorlessai/explainer-video/style/nautical-diagram-cutaway",
+      "name": "nautical-diagram-cutaway",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/nautical-diagram-cutaway/STYLE.md",
+      "description": "Nautical Engineering Cutaways — Hull rotation against a waterline",
+      "metadata": "styles/nautical-diagram-cutaway/style.json",
+      "demo": "styles/nautical-diagram-cutaway/demo/index.html"
+    },
+    "110": {
+      "id": "doorlessai/explainer-video/style/anatomy-orbit-tutorial",
+      "name": "anatomy-orbit-tutorial",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/anatomy-orbit-tutorial/STYLE.md",
+      "description": "3D Anatomy Orbit Tutorial — Anatomical landmarks through an orbit",
+      "metadata": "styles/anatomy-orbit-tutorial/style.json",
+      "demo": "styles/anatomy-orbit-tutorial/demo/index.html"
+    },
+    "111": {
+      "id": "doorlessai/explainer-video/style/organ-physiology-anim",
+      "name": "organ-physiology-anim",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/organ-physiology-anim/STYLE.md",
+      "description": "Clean Clinical Anatomy & Bloodflow — A cell through a vessel",
+      "metadata": "styles/organ-physiology-anim/style.json",
+      "demo": "styles/organ-physiology-anim/demo/index.html"
+    },
+    "112": {
+      "id": "doorlessai/explainer-video/style/clinical-procedure-3d",
+      "name": "clinical-procedure-3d",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/clinical-procedure-3d/STYLE.md",
+      "description": "Clinical Procedures & Childbirth in 3D — Stable orientation across procedure stages",
+      "metadata": "styles/clinical-procedure-3d/style.json",
+      "demo": "styles/clinical-procedure-3d/demo/index.html"
+    },
+    "113": {
+      "id": "doorlessai/explainer-video/style/cosmos-ambient-odyssey",
+      "name": "cosmos-ambient-odyssey",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/cosmos-ambient-odyssey/STYLE.md",
+      "description": "Ambient Cosmos Odyssey — A continuous change in apparent distance",
+      "metadata": "styles/cosmos-ambient-odyssey/style.json",
+      "demo": "styles/cosmos-ambient-odyssey/demo/index.html"
+    },
+    "114": {
+      "id": "doorlessai/explainer-video/style/speculative-ship-systems",
+      "name": "speculative-ship-systems",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/speculative-ship-systems/STYLE.md",
+      "description": "Speculative Ship Systems — Explicitly speculative system logic",
+      "metadata": "styles/speculative-ship-systems/style.json",
+      "demo": "styles/speculative-ship-systems/demo/index.html"
+    },
+    "115": {
+      "id": "doorlessai/explainer-video/style/canon-ship-turntable",
+      "name": "canon-ship-turntable",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/canon-ship-turntable/STYLE.md",
+      "description": "Cinematic Ship Turntable — Silhouette on a controlled turntable",
+      "metadata": "styles/canon-ship-turntable/style.json",
+      "demo": "styles/canon-ship-turntable/demo/index.html"
+    },
+    "116": {
+      "id": "doorlessai/explainer-video/style/globaldata-3d-scale",
+      "name": "globaldata-3d-scale",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/globaldata-3d-scale/STYLE.md",
+      "description": "Dark Studio 3D Scale Arena — Objects compared along the same plane",
+      "metadata": "styles/globaldata-3d-scale/style.json",
+      "demo": "styles/globaldata-3d-scale/demo/index.html"
+    },
+    "117": {
+      "id": "doorlessai/explainer-video/style/nasa-cosmos-sim",
+      "name": "nasa-cosmos-sim",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/nasa-cosmos-sim/STYLE.md",
+      "description": "Scientific Orbital & Space Simulation — Orbit and time compression",
+      "metadata": "styles/nasa-cosmos-sim/style.json",
+      "demo": "styles/nasa-cosmos-sim/demo/index.html"
+    },
+    "118": {
+      "id": "doorlessai/explainer-video/style/domino-chain-3d",
+      "name": "domino-chain-3d",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/domino-chain-3d/STYLE.md",
+      "description": "Exponential Domino Chain — An advancing chain reaction",
+      "metadata": "styles/domino-chain-3d/style.json",
+      "demo": "styles/domino-chain-3d/demo/index.html"
+    },
+    "119": {
+      "id": "doorlessai/explainer-video/style/pareto-80-20-lever",
+      "name": "pareto-80-20-lever",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/pareto-80-20-lever/STYLE.md",
+      "description": "Minimalist Productivity & Lever Diagram — Input share against output share",
+      "metadata": "styles/pareto-80-20-lever/style.json",
+      "demo": "styles/pareto-80-20-lever/demo/index.html"
+    },
+    "120": {
+      "id": "doorlessai/explainer-video/style/desktop-stickman-studio",
+      "name": "desktop-stickman-studio",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/desktop-stickman-studio/STYLE.md",
+      "description": "Desktop Stickman Animation — A simplified figure in a desktop UI",
+      "metadata": "styles/desktop-stickman-studio/style.json",
+      "demo": "styles/desktop-stickman-studio/demo/index.html"
+    },
+    "121": {
+      "id": "doorlessai/explainer-video/style/mindset-minimal-ink",
+      "name": "mindset-minimal-ink",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/mindset-minimal-ink/STYLE.md",
+      "description": "Minimal Ink Mindset Essays — One gesture on an uncluttered field",
+      "metadata": "styles/mindset-minimal-ink/style.json",
+      "demo": "styles/mindset-minimal-ink/demo/index.html"
+    },
+    "122": {
+      "id": "doorlessai/explainer-video/style/stick-qa-history",
+      "name": "stick-qa-history",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/stick-qa-history/STYLE.md",
+      "description": "Stick-Figure History Q&A — Question answered by character action",
+      "metadata": "styles/stick-qa-history/style.json",
+      "demo": "styles/stick-qa-history/demo/index.html"
+    },
+    "123": {
+      "id": "doorlessai/explainer-video/style/illustrated-civilization-story",
+      "name": "illustrated-civilization-story",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/illustrated-civilization-story/STYLE.md",
+      "description": "Hand-Drawn Chalkboard History — Historical detail built up as a drawing",
+      "metadata": "styles/illustrated-civilization-story/style.json",
+      "demo": "styles/illustrated-civilization-story/demo/index.html"
+    },
+    "124": {
+      "id": "doorlessai/explainer-video/style/domain-knowledge-poster",
+      "name": "domain-knowledge-poster",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/domain-knowledge-poster/STYLE.md",
+      "description": "Subject Map & Knowledge Poster — A single sheet with several landmarks",
+      "metadata": "styles/domain-knowledge-poster/style.json",
+      "demo": "styles/domain-knowledge-poster/demo/index.html"
+    },
+    "125": {
+      "id": "doorlessai/explainer-video/style/cgpgrey-stick-logic",
+      "name": "cgpgrey-stick-logic",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/cgpgrey-stick-logic/STYLE.md",
+      "description": "Monochrome Stick-Figure Logic — A rule demonstrated by figures",
+      "metadata": "styles/cgpgrey-stick-logic/style.json",
+      "demo": "styles/cgpgrey-stick-logic/demo/index.html"
+    },
+    "126": {
+      "id": "doorlessai/explainer-video/style/schooloflife-vintage-collage",
+      "name": "schooloflife-vintage-collage",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/schooloflife-vintage-collage/STYLE.md",
+      "description": "Vintage Paper-Collage Essay — Juxtaposition of vintage cutouts",
+      "metadata": "styles/schooloflife-vintage-collage/style.json",
+      "demo": "styles/schooloflife-vintage-collage/demo/index.html"
+    },
+    "127": {
+      "id": "doorlessai/explainer-video/style/quantum-fluid-shader",
+      "name": "quantum-fluid-shader",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/quantum-fluid-shader/STYLE.md",
+      "description": "Iridescent Wavefield — Procedural waves behind a focal point",
+      "metadata": "styles/quantum-fluid-shader/style.json",
+      "demo": "styles/quantum-fluid-shader/demo/index.html"
+    },
+    "128": {
+      "id": "doorlessai/explainer-video/style/swiss-kinetic",
+      "name": "swiss-kinetic",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/swiss-kinetic/STYLE.md",
+      "description": "Swiss Grid Typography — Reading order on a typographic grid",
+      "metadata": "styles/swiss-kinetic/style.json",
+      "demo": "styles/swiss-kinetic/demo/index.html"
+    },
+    "129": {
+      "id": "doorlessai/explainer-video/style/cyberpunk-glitch",
+      "name": "cyberpunk-glitch",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/cyberpunk-glitch/STYLE.md",
+      "description": "Industrial Glitch HUD — Brief distortion for a change of state",
+      "metadata": "styles/cyberpunk-glitch/style.json",
+      "demo": "styles/cyberpunk-glitch/demo/index.html"
+    },
+    "130": {
+      "id": "doorlessai/explainer-video/style/liquid-glass-manifesto",
+      "name": "liquid-glass-manifesto",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/liquid-glass-manifesto/STYLE.md",
+      "description": "Liquid Glass & Serif Manifesto — Glass, reflections and restrained type",
+      "metadata": "styles/liquid-glass-manifesto/style.json",
+      "demo": "styles/liquid-glass-manifesto/demo/index.html"
+    },
+    "131": {
+      "id": "doorlessai/explainer-video/style/teded-editorial-cutout",
+      "name": "teded-editorial-cutout",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/teded-editorial-cutout/STYLE.md",
+      "description": "Storybook Paper-Cut Animation — A silhouette across paper layers",
+      "metadata": "styles/teded-editorial-cutout/style.json",
+      "demo": "styles/teded-editorial-cutout/demo/index.html"
+    },
+    "132": {
+      "id": "doorlessai/explainer-video/style/sports-telestrator",
+      "name": "sports-telestrator",
+      "kind": "style",
+      "source": "doorlessai/explainer-video",
+      "path": "styles/sports-telestrator/STYLE.md",
+      "description": "3D Sports Tactical Telestrator — Freeze, highlight movement and resume",
+      "metadata": "styles/sports-telestrator/style.json",
+      "demo": "styles/sports-telestrator/demo/index.html"
+    }
+  },
+  "links": {
+    "D01": {
+      "046": {
+        "scope": "primary",
+        "status": "reviewed",
+        "reason": "For a reconstructed walk, derive footfalls, beam crossing and overhead plan from the same world and clock. Rebuild timing at the project frame rate."
+      },
+      "043": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "053": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K01": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K02": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K07": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "041": {
+        "scope": "method",
+        "status": "reviewed",
+        "reason": "Use projected leaders to emphasize a stable landmark. Preserve the reconstruction palette and avoid borrowing real-world relief imagery."
+      },
+      "050": {
+        "scope": "method",
+        "status": "reviewed",
+        "reason": "Only trace the path through the plan. Comic faces and theatrical reactions conflict with a serious reconstruction."
+      }
+    },
+    "D02": {
+      "053": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "093": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "096": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "113": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "052": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K01": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K07": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K09": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "D03": {
+      "095": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "093": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "052": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "078": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K01": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K05": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K07": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "D04": {
+      "093": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "095": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "100": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "106": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K01": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K05": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "D05": {
+      "098": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "092": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "045": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K02": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K01": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "D06": {
+      "046": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "043": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "052": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K02": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "D07": {
+      "055": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "054": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "060": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "041": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K05": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K01": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "D08": {
+      "001": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "003": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "115": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "130": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "049": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K01": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K09": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K07": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "D09": {
+      "104": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "101": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "086": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "039": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "049": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "106": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "109": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "114": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K05": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K02": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K09": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "D10": {
+      "028": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "101": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "104": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "108": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "109": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "098": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "118": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K02": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K05": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "D11": {
+      "094": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "110": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "111": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "112": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "088": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K05": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K09": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K02": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "D12": {
+      "097": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "088": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "094": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "111": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K01": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K02": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K13": {
+        "scope": "conditional",
+        "status": "proposed"
+      }
+    },
+    "D13": {
+      "096": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "117": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "085": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "113": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "102": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K01": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K02": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K13": {
+        "scope": "conditional",
+        "status": "proposed"
+      }
+    },
+    "D14": {
+      "080": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "089": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "116": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "102": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "005": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "059": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K32": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K05": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "D15": {
+      "022": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "025": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "026": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "037": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "038": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "054": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "032": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K05": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K02": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "D16": {
+      "047": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "078": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "057": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "059": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "089": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "118": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K01": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K02": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K32": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "D17": {
+      "099": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K02": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K05": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K32": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "D18": {
+      "085": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "127": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "130": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "097": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "113": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K13": {
+        "scope": "conditional",
+        "status": "proposed"
+      },
+      "K11": {
+        "scope": "conditional",
+        "status": "proposed"
+      },
+      "K09": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "D19": {
+      "130": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "127": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "005": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "001": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "003": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K28": {
+        "scope": "conditional",
+        "status": "proposed"
+      },
+      "K01": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K07": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "D20": {
+      "052": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "068": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K01": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K02": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "A01": {
+      "041": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "079": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "021": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "048": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "091": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "029": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K29": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K36": {
+        "scope": "project",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Group marks under a camera for parallax between editorial planes. A flat title needs no world transform.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A02": {
+      "030": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "029": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "056": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "063": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "035": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "070": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "010": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K32": {
+        "scope": "primary",
+        "status": "reviewed",
+        "reason": "Own scales, units, ordering, dates and final values. Keep labels attached to the corresponding marks."
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Use orthographic projection for bars built as meshes. K32 owns the scale and baseline. Perspective cannot change apparent rank.",
+        "candidate": "technical",
+        "status": "reviewed"
+      },
+      "K15": {
+        "scope": "conditional",
+        "status": "reviewed",
+        "reason": "For a compact change, stop on the verified endpoint. A reversing loop would falsely imply recovery."
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "reviewed",
+        "reason": "Sequence labels and connectors around the marks. Leave scales and values to K32."
+      }
+    },
+    "A03": {
+      "030": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "035": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "070": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "017": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "013": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K32": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Use one camera and transform per ranked object in a staged scoreboard. Keep the numeric comparison on one plane.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A04": {
+      "010": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "017": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "013": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "029": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K20": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K32": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Project milestone positions from a 3D course onto the display. Omit for a screen-space progress bar.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A05": {
+      "058": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "056": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "079": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "036": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "016": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "119": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "021": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K32": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K29": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Keep world positions consistent when flows connect staged accounts in depth. Source values determine amounts.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A06": {
+      "071": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "072": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "041": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "083": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "075": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "069": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K29": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "When a locator uses a globe or displaced relief, project geographic anchors through its actual camera.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A07": {
+      "064": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "065": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "077": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "045": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "068": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "For a route in a Three.js set, align the orthographic frustum to landmarks. Keep map direction and scale fixed.",
+        "candidate": "technical",
+        "status": "reviewed"
+      },
+      "K05": {
+        "scope": "conditional",
+        "reason": "Build a transit spline with CatmullRomCurve3 and TubeGeometry only when it preserves the surveyed bends. Check for overshoot.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A08": {
+      "069": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "083": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "082": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "062": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "081": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "061": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "067": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K29": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Use a shared camera to register border meshes with underlying terrain. Keep dated boundaries distinct.",
+        "candidate": "technical",
+        "status": "reviewed"
+      },
+      "K05": {
+        "scope": "conditional",
+        "reason": "Use indexed terrain meshes or lines from verified boundary points. Never smooth a political boundary into a new location.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A09": {
+      "043": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "045": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "044": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "017": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "013": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "070": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "083": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "065": {
+        "scope": "method",
+        "reason": "Use the continuously advancing dial and distinct last-event timestamp for synchronized tracks. Replace the demonstration clock with verified times.",
+        "candidate": "style",
+        "status": "reviewed"
+      },
+      "K33": {
+        "scope": "project",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "For simultaneous tracks arranged in depth, project corresponding time markers to the same horizontal coordinate.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A10": {
+      "091": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "021": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "034": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "026": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "058": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "119": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "027": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "For a mechanism with moving parts, use parent transforms to preserve the connection between input and output.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A11": {
+      "026": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "022": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "038": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "066": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "076": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "124": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "034": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K23": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Project node labels from world positions in a spatial graph. Omit the camera for a flat tree.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A12": {
+      "027": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "023": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "024": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "026": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "037": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K33": {
+        "scope": "project",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Use a scene graph only when code manipulates spatial objects and the viewer needs those transforms.",
+        "candidate": "technical",
+        "status": "reviewed"
+      },
+      "K15": {
+        "scope": "conditional",
+        "reason": "Borrow a compact before and after for measured benchmark results. Keep matched test conditions and omit the return loop.",
+        "candidate": "technical",
+        "status": "reviewed"
+      },
+      "K38": {
+        "scope": "conditional",
+        "status": "reviewed",
+        "reason": "Use the repository evidence checklist only for an actual project walkthrough. Verify the checked-out command and resulting behavior."
+      }
+    },
+    "A13": {
+      "004": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "008": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "024": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "007": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "006": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "009": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "023": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K23": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K13": {
+        "scope": "conditional",
+        "reason": "Use ShaderMaterial only for a real WebGL interface effect. Bind uniforms to frame time and preserve source text.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A14": {
+      "008": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "033": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "035": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "036": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "037": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "058": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "072": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "009": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K23": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Match orthographic bounds and object scale across two 3D views. Omit for a split between stills.",
+        "candidate": "technical",
+        "status": "reviewed"
+      },
+      "K21": {
+        "scope": "conditional",
+        "status": "reviewed",
+        "reason": "Only compare actual model outputs from matched prompts and conditions. Identify versions, first attempts and differences."
+      }
+    },
+    "A15": {
+      "018": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "012": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "016": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "051": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "042": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K29": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K23": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "For documents pinned in a navigable set, transform the detail with its page. Keep the source legible.",
+        "candidate": "technical",
+        "status": "reviewed"
+      },
+      "K15": {
+        "scope": "conditional",
+        "reason": "Place the compact comparison beside the document. Preserve visible amounts, currency and period. Do not loop the transaction.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A16": {
+      "050": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "067": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "107": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "105": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "109": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "051": {
+        "scope": "method",
+        "reason": "Borrow the footprint and stair reveal to move from survey to section. Use measured geometry and preserve orientation.",
+        "candidate": "style",
+        "status": "reviewed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Use an orthographic camera aligned to the surveyed section plane, with explicit units and shared axes.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A17": {
+      "103": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "105": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "107": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "090": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "087": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "124": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "027": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "For a projected scientific model, transform the model and its labels together. Omit for a drawn whiteboard.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A18": {
+      "031": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "020": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "014": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "091": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "120": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "125": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "131": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "087": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K36": {
+        "scope": "project",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Use a hierarchy for jointed characters in a Three.js scene. Do not add it for a cutout animated in 2D.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A19": {
+      "084": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "122": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "123": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "073": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "074": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "075": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "014": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K33": {
+        "scope": "project",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Use world coordinates for a historical diorama. Preserve the status of reconstructed details.",
+        "candidate": "technical",
+        "status": "reviewed"
+      },
+      "K32": {
+        "scope": "conditional",
+        "reason": "Use a sourced series for changing ranks in an illustrated history. Match the year, mark and displayed value.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A20": {
+      "126": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "131": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "050": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "048": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "123": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "041": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K29": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K36": {
+        "scope": "project",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Separate collage planes in depth only for a camera move with controlled parallax and verified edges.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A21": {
+      "128": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "011": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "018": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "029": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "048": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "129": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K23": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K36": {
+        "scope": "project",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Use world transforms for type embedded in a virtual set. Preserve the intended reading order.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A22": {
+      "128": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "018": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "041": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "006": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K35": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Apply camera projection to a world-anchored label only. Keep ordinary captions in screen coordinates.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A23": {
+      "015": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "019": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "014": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "011": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "007": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "010": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K23": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K33": {
+        "scope": "project",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Use the view frustum for an occlusion reveal when depth hides the answer. Omit for a flat mask.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "A24": {
+      "008": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "011": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "019": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "128": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "129": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "127": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K23": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K32": {
+        "scope": "conditional",
+        "reason": "When measured marks morph, interpolate values and map them through the same scale as their labels. Clamp endpoints.",
+        "candidate": "technical",
+        "status": "reviewed"
+      },
+      "K19": {
+        "scope": "conditional",
+        "status": "reviewed",
+        "reason": "Use the single moving element and seam test only when a cover loop is requested. Keep the project clock."
+      }
+    },
+    "A25": {
+      "007": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "013": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "006": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "012": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "005": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "024": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K33": {
+        "scope": "project",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Use the actual product camera and scene hierarchy when the launch includes a 3D object.",
+        "candidate": "technical",
+        "status": "reviewed"
+      },
+      "K25": {
+        "scope": "conditional",
+        "status": "reviewed",
+        "reason": "Borrow the issue reveal only when the publication itself is the subject. Omit the promotional call to action for an editorial passage."
+      }
+    },
+    "M01": {
+      "046": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "043": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "051": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K01": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K29": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "M02": {
+      "046": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "049": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "104": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "110": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "106": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "132": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K15": {
+        "scope": "conditional",
+        "reason": "Project a small graph from a verified object anchor. Keep the scale readable in screen space and end on the true value.",
+        "candidate": "technical",
+        "status": "reviewed"
+      },
+      "003": {
+        "scope": "method",
+        "reason": "Borrow the device leader projection only. Track the actual feature across the view change and omit the promotional choreography.",
+        "candidate": "style",
+        "status": "reviewed"
+      },
+      "005": {
+        "scope": "method",
+        "reason": "Project a milestone label from the corresponding skyline object. Replace example repository labels with verified ones.",
+        "candidate": "style",
+        "status": "reviewed"
+      },
+      "041": {
+        "scope": "method",
+        "reason": "Borrow the shoreline leader treatment for a relief feature. Derive its endpoint from the terrain as the viewpoint changes.",
+        "candidate": "style",
+        "status": "reviewed"
+      },
+      "051": {
+        "scope": "method",
+        "reason": "Keep the leader on the same landing while witness and time change. Use the verified plan and retain uncertainty.",
+        "candidate": "style",
+        "status": "reviewed"
+      },
+      "090": {
+        "scope": "method",
+        "reason": "Borrow the shifting vesicle leader only with a supported anatomical target. Move the endpoint and wording together.",
+        "candidate": "style",
+        "status": "reviewed"
+      },
+      "113": {
+        "scope": "method",
+        "reason": "Identify a cluster and then the void using separate projected anchors. Fade the first label before the second.",
+        "candidate": "style",
+        "status": "reviewed"
+      }
+    },
+    "M03": {
+      "041": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "055": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "060": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "054": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "071": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "082": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "079": {
+        "scope": "method",
+        "reason": "Borrow the divided relief view for a matched regional comparison. Replace schematic geography and use the same units on both sides.",
+        "candidate": "style",
+        "status": "reviewed"
+      },
+      "K29": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "M04": {
+      "080": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "089": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "116": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "005": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "059": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "047": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "013": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K32": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K05": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "045": {
+        "scope": "method",
+        "reason": "Tie recorder traces and the aircraft pose to one cursor. Replace fictional flight data and disclose any time compression.",
+        "candidate": "style",
+        "status": "reviewed"
+      },
+      "042": {
+        "scope": "method",
+        "reason": "Use the corkboard as spatial context only. Drive the declining chart from actual measurements and keep labels legible through the pullback.",
+        "candidate": "style",
+        "status": "reviewed"
+      }
+    },
+    "M05": {
+      "042": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "051": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "040": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "044": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K29": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K15": {
+        "scope": "conditional",
+        "reason": "Compare sourced amounts in a small panel attached to the corresponding records. Hold the last values and keep the originals visible.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "M06": {
+      "001": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "002": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "003": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "004": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "024": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K14": {
+        "scope": "conditional",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K23": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "M07": {
+      "041": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "021": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "029": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "079": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "018": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K39": {
+        "scope": "conditional",
+        "status": "proposed"
+      },
+      "K35": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K29": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Match the camera and scale for an actual 3D insert next to the presenter. Keep the original speaker intact.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "M08": {
+      "132": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "092": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "045": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "065": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K15": {
+        "scope": "conditional",
+        "reason": "Use a compact telemetry trace with the replay clock. K32 governs time and measurement scales. Omit the reverse loop.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "M09": {
+      "126": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "131": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "041": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "048": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "050": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K29": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "M10": {
+      "073": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "074": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "075": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "084": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "122": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "123": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K29": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "M11": {
+      "040": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "044": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "041": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "079": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "048": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K29": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K36": {
+        "scope": "project",
+        "status": "proposed"
+      },
+      "K33": {
+        "scope": "project",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Use the scene camera when a 3D insert bridges two live shots. Match screen direction at each cut.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "M12": {
+      "008": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "033": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "043": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "037": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "072": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K23": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Calibrate the virtual camera to the filmed reference for a spatial comparison. Preserve any scale caveat.",
+        "candidate": "technical",
+        "status": "reviewed"
+      },
+      "K21": {
+        "scope": "conditional",
+        "status": "reviewed",
+        "reason": "For recorded AI output comparisons, synchronize playback and preserve the original captures and disclosures."
+      }
+    },
+    "M13": {
+      "046": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "043": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "053": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "092": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "098": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K01": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K14": {
+        "scope": "conditional",
+        "status": "proposed"
+      },
+      "K27": {
+        "scope": "conditional",
+        "status": "proposed"
+      }
+    },
+    "M14": {
+      "029": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "128": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "018": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "013": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "127": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "130": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K23": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K31": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K36": {
+        "scope": "project",
+        "status": "proposed"
+      },
+      "K19": {
+        "scope": "conditional",
+        "status": "reviewed",
+        "reason": "For a looping cover, anchor the still area and inspect the last-to-first join. Skip for a single editorial reveal."
+      }
+    },
+    "M15": {
+      "128": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "011": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "040": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "048": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "130": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "129": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K23": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K36": {
+        "scope": "project",
+        "status": "proposed"
+      },
+      "K35": {
+        "scope": "supporting",
+        "status": "proposed"
+      }
+    },
+    "F01": {
+      "K39": {
+        "scope": "conditional",
+        "status": "proposed"
+      }
+    },
+    "F02": {
+      "K19": {
+        "scope": "incompatible",
+        "status": "reviewed",
+        "reason": "A synthetic seamless return would change the chronology of an unaltered source clip."
+      },
+      "K23": {
+        "scope": "incompatible",
+        "status": "reviewed",
+        "reason": "Interface effects added to the original would violate this unaltered evidence treatment."
+      }
+    },
+    "F03": {
+      "K39": {
+        "scope": "conditional",
+        "status": "proposed"
+      }
+    },
+    "F04": {
+      "K27": {
+        "scope": "conditional",
+        "status": "proposed"
+      }
+    },
+    "F05": {
+      "K18": {
+        "scope": "conditional",
+        "status": "proposed"
+      },
+      "K38": {
+        "scope": "conditional",
+        "status": "proposed"
+      }
+    },
+    "F06": {},
+    "F07": {
+      "K33": {
+        "scope": "project",
+        "status": "proposed"
+      },
+      "K36": {
+        "scope": "project",
+        "status": "proposed"
+      }
+    },
+    "F08": {},
+    "S01": {
+      "K27": {
+        "scope": "conditional",
+        "status": "proposed"
+      }
+    },
+    "S02": {
+      "K15": {
+        "scope": "incompatible",
+        "status": "reviewed",
+        "reason": "Animating an amount in place would alter the original screenshot. Put comparisons in a separate shot."
+      },
+      "K19": {
+        "scope": "incompatible",
+        "status": "reviewed",
+        "reason": "A moving cover element would change the original record."
+      }
+    },
+    "S03": {
+      "018": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "012": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "016": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "051": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "042": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K29": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K36": {
+        "scope": "project",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "For a rendered desk or exhibit, select a camera angle that leaves the record undistorted and readable.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "S04": {
+      "126": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "131": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "124": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "121": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "123": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "048": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K36": {
+        "scope": "project",
+        "status": "proposed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Use camera projection to frame a dimensional collage. Omit when compositing flat layers.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "S05": {
+      "071": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "072": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "067": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "075": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "050": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "105": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "107": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "109": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "051": {
+        "scope": "method",
+        "reason": "Settle on the plan before the storeys rise. Retain scale and landmarks, excluding the witness choreography.",
+        "candidate": "style",
+        "status": "reviewed"
+      },
+      "K34": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "For a rendered plan or terrain still, set orthographic bounds from the survey extent.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "S06": {
+      "029": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "006": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "035": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "066": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "124": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "021": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "119": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K30": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K32": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K36": {
+        "scope": "project",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "Use an orthographic camera when rendering measured 3D marks to a plate. Verify projected lengths against the scale.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "S07": {
+      "128": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "029": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "048": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "051": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "121": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "130": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K36": {
+        "scope": "project",
+        "status": "proposed"
+      },
+      "K27": {
+        "scope": "conditional",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "conditional",
+        "reason": "For a spatial title plate, set lens and object transforms at the final pose. Omit for pure typography.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    },
+    "S08": {
+      "001": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "003": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "115": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "049": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "093": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "095": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "130": {
+        "scope": "primary",
+        "status": "proposed"
+      },
+      "K01": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K04": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K07": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K09": {
+        "scope": "supporting",
+        "status": "proposed"
+      },
+      "K32": {
+        "scope": "conditional",
+        "reason": "A still with quantitative marks needs the value scale and units. Freeze the verified state and omit tweening.",
+        "candidate": "technical",
+        "status": "reviewed"
+      }
+    }
+  }
+}

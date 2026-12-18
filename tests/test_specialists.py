@@ -1,101 +1,60 @@
+"""The two visual roles are the only registered paths into picture production."""
+
+import shutil
 import tempfile
-import tomllib
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from studio import recipes, specialists
+from studio import assignments, routing, specialists
 
 
-class SpecialistCatalogTests(unittest.TestCase):
-    def test_all_profiles(self):
-        names = set()
-        paths = set()
-        for key, recipe in recipes.BOOK.items():
-            for phase in specialists.PHASES:
-                with self.subTest(key=key, phase=phase):
-                    name = specialists.role(key, phase)
-                    self.assertRegex(name, rf"^t{key[0].lower()}_[a-z0-9_]+_{phase}$")
-                    self.assertNotIn(name, names)
-                    names.add(name)
-                    relative = specialists.path(key, phase)
-                    self.assertNotIn(relative, paths)
-                    paths.add(relative)
-                    with (specialists.ROOT / relative).open("rb") as stream:
-                        actual = tomllib.load(stream)
-                    self.assertEqual(actual, specialists.profile(key, phase))
-                    self.assertEqual(actual["name"], name)
-                    self.assertEqual(
-                        actual["model"], "gpt-6.1-terra" if phase == "worker" else "gpt-6.3-astra"
-                    )
-                    self.assertEqual(actual["model_reasoning_effort"], "medium")
-                    instructions = actual["developer_instructions"]
-                    if phase == "planner":
-                        for required in (
-                            "generate",
-                            "edit",
-                            "reuse",
-                            "native",
-                            "source",
-                            "art_request",
-                        ):
-                            self.assertIn(required, instructions)
-                    for group, leaves in recipe["dependencies"].items():
-                        self.assertIn(group, instructions)
-                        for leaf in leaves:
-                            self.assertIn(leaf, instructions)
-                    for step in recipe["steps"]:
-                        self.assertIn(step, instructions)
-                    self.assertIn(recipe["check"], instructions)
-                    self.assertIn(recipe["repair"], instructions)
-                    self.assertEqual(
-                        specialists.route(key, phase),
-                        {"model": actual["model"], "effort": "medium", "profile": relative},
-                    )
-        self.assertEqual(len(names), len(recipes.BOOK) * 3)
+class Registry(unittest.TestCase):
+    def test_exact_registry(self):
+        routes = routing.profiles()
+        self.assertEqual(set(assignments.catalog()), set(routes))
+        self.assertEqual(routing.VISUAL_ROLES, {"astra_scene", "astra_orchestrator"})
+        for role in routing.VISUAL_ROLES:
+            self.assertEqual(routes[role], {"model": assignments.ASTRA, "effort": "high"})
         self.assertEqual(
-            paths,
-            {
-                str(p.relative_to(specialists.ROOT))
-                for p in (specialists.ROOT / ".codex/agents/techniques").rglob("*.toml")
-            },
+            {k for k, v in routes.items() if v["model"] == assignments.TERRA},
+            {"narrator", "researcher", "finishing_editor", "music_marker", "sfx_marker"},
         )
 
-    def test_repository_and_codex_guidance(self):
-        for path in ("AGENTS.md", ".codex/AGENTS.md"):
-            text = (specialists.ROOT / path).read_text()
-            for phrase in (
-                "276",
-                "Astra 6.3",
-                "Terra 6.1",
-                "scene.plan",
-                "plan_receipt",
-                "visual_parts",
-                "art_request",
-                "clarify",
-                "synchronized",
-                "OpenGameArt.org",
-            ):
-                self.assertIn(phrase, text)
+    def test_no_resolution_of_retired_profiles(self):
+        for role in ("scene_director", "motion_3d", "t04_technical_diagrams_worker"):
+            with self.assertRaisesRegex(ValueError, "Unknown specialist"):
+                assignments.resolve(role, routing.profiles())
 
-    def test_missing_and_invalid_do_not_fallback(self):
-        key = next(iter(recipes.BOOK))
+    def test_nested_or_extra_profile_blocks_issuance(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            profiles = Path(scratch) / "agents"
+            shutil.copytree(specialists.ROOT / ".codex/agents", profiles)
+            (profiles / "techniques").mkdir()
+            shutil.copy(profiles / "narrator.toml", profiles / "techniques/narrator.toml")
+            with self.assertRaisesRegex(ValueError, "Unregistered"):
+                routing.profiles(profiles)
+
+    def test_no_fallback_for_missing_or_misconfigured_owner(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch) / "agents"
+            shutil.copytree(specialists.ROOT / ".codex/agents", folder)
+            path = folder / "astra_scene.toml"
+            profile = path.read_text()
+            path.rename(path.with_suffix(".old"))
+            with self.assertRaisesRegex(ValueError, "Missing.*astra_scene"):
+                routing.profiles(folder)
+            path.write_text(profile.replace(assignments.ASTRA, assignments.TERRA))
+            with self.assertRaisesRegex(ValueError, "Invalid model"):
+                routing.profiles(folder)
+
+    def test_write_only_updates_documentation(self):
         with (
-            tempfile.TemporaryDirectory() as directory,
-            patch.object(specialists, "ROOT", Path(directory)),
+            tempfile.TemporaryDirectory() as scratch,
+            patch.object(specialists, "ROOT", Path(scratch)),
+            patch("sys.argv", ["specialists", "--write"]),
         ):
-            with self.assertRaises(ValueError):
-                specialists.route(key, "worker")
-            file = Path(directory) / specialists.path(key, "worker")
-            file.parent.mkdir(parents=True)
-            file.write_text('model = "wrong"\n')
-            with self.assertRaises(ValueError):
-                specialists.route(key, "worker")
-        with self.assertRaises(ValueError):
-            specialists.role(key, "unknown")
-        with self.assertRaises(ValueError):
-            specialists.role(("unknown", "unknown"), "worker")
-
-
-if __name__ == "__main__":
-    unittest.main()
+            (Path(scratch) / "docs").mkdir()
+            specialists.main()
+            self.assertEqual(len(list(Path(scratch).rglob("*.toml"))), 0)
+            self.assertIn("Spatial reconstruction", specialists.coverage())

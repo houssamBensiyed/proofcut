@@ -14,10 +14,13 @@ from studio import direction, layers, opengameart, plan, routing, spotting, thre
 class Workflow(Project):
     def test_models_and_design_skills(self):
         profiles = routing.profiles()
-        self.assertEqual(len(profiles), 45)
+        self.assertEqual(len(profiles), 17)
         for role, profile in profiles.items():
             model = profile["model"]
-            if role.endswith(("_reviewer", "_director", "_planner")) or role == "story_editor":
+            if role.endswith(("_reviewer", "_director", "_planner")) or role in {
+                "story_editor",
+                *routing.VISUAL_ROLES,
+            }:
                 self.assertEqual(model, "gpt-6.3-astra")
             else:
                 self.assertEqual(model, "gpt-6.1-terra")
@@ -25,7 +28,7 @@ class Workflow(Project):
             for mode, skill in [("2d", "documentary-motion"), ("3d", "documentary-three")]:
                 if (
                     mode in role
-                    or role in routing.PLANNERS
+                    or role in routing.VISUAL_ROLES
                     or (mode == "3d" and role == "cinematography_reviewer")
                 ):
                     path = f".agents/skills/{skill}/SKILL.md"
@@ -47,7 +50,7 @@ class Workflow(Project):
     def test_misconfigured_worker_cannot_inherit_or_escalate(self):
         folder = self.root / "profiles"
         shutil.copytree(REPO / ".codex/agents", folder)
-        path = folder / "motion_3d.toml"
+        path = folder / "narrator.toml"
         source = path.read_text()
         for bad in ("gpt-6.3-astra", "gpt-6.2-sol", ""):
             path.write_text(source.replace("gpt-6.1-terra", bad))

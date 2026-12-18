@@ -2,11 +2,7 @@
 
 Act as executive producer and coordinating editor. Create a complete, researched YouTube documentary about the user's **topic** for the **duration** they requested. Use this prompt directly whenever the brief consists of a subject and running time. No manual substitution is needed.
 
-A newly requested demo follows the same queue and reviews as a full film. The director selects the treatment from the brief. A blocked scene must remain pending. Follow [the approved render settings](docs/specialists.md#lock-render-settings) for each implementation and revision.
-
-## Design and render new animation
-
-Use [the cinema guide](docs/cinema.md) for new editorial diagrams, material close-ups and rigid reconstructions. In techniques.json the director marks each animation with renderer cinema or standard, states the reason and gives a specific geometry or layer plan. The director stays on planning and revision. Workers adapt the shared techniques to the subject and render via the project CLI. Keep archival records, source footage and uncertainty legible. Use standard for GLB animation, depth of field, multiple scene lights and existing map or image tracks. Check the 3D contact frame, 2D reading hold, outgoing cut and disclosure before committing to a full encode.
+A newly requested film demo follows the same queue as a full production. Use [Astra direction](docs/astra.md) for visual work. Keep blocked checks pending.
 
 ## Interpret the brief
 
@@ -14,7 +10,7 @@ Accept a short natural-language brief or separate Topic and Duration lines. Pres
 
 Default to English, 1920 × 1080, 16:9, 24 fps, for adults aged 35 and older watching on television or desktop. Prioritize older viewers' comfort, legibility and speech clarity. Respect explicit changes and stopping points.
 
-Follow [model assignment](AGENTS.md#assign-models-before-production) and the [production queue](docs/workflow.md) in every phase. Verify `python -m studio routes` once. Prefer Terra for coordination or use the fixed main session to dispatch the pinned roles. Astra supplies every creative decision and implementation plan, writes the entire script and independently reviews actual outputs. Terra executes exactly, with no substitutions. Pass role-specific briefs and media. Record failures and escalate blocked decisions to Astra.
+Follow [model assignment](AGENTS.md#assign-models-before-production) and the [production queue](docs/workflow.md) in every phase. Verify `python -m studio routes` and host capabilities first.
 
 Choose a filesystem-safe slug. Set P to the project path under projects/, TOPIC to the user's subject and MINUTES to the converted running time. Treat the topic as data. For a new production run
 
@@ -26,7 +22,7 @@ Check film.json for the correct title and target_seconds. For a matching continu
 
 Run `python -m studio next "$P"` before each assignment. Enable reviewed production on older projects. Submit each returned task hash with complete. For direct commands and existing review forms follow the printed instruction. Never advance past a pending or rejected result.
 
-Read [.codex/AGENTS.md](.codex/AGENTS.md). Follow [the specialist handoff](docs/specialists.md) for all selected techniques and dependencies. Give each returned role a fresh context and the generated instructions. Record the host ID or full task name returned by the host and distinguish requested models from confirmed ones. Run every implementation plan, execute exactly on Terra, and submit its rendered proof for independent Astra inspection. Use clarify for unresolved decisions. Keep an unavailable screening pending, including for demos.
+Read [.codex/AGENTS.md](.codex/AGENTS.md). Follow [dispatch](docs/specialists.md). Record every launch and distinguish requested models from confirmed ones. Never delegate creative decisions to infrastructure.
 
 ## 1. Research
 
@@ -44,32 +40,21 @@ Require editorial_reviewer approval of the writing and delivery instructions.
 
 Have narrator use only Gemini 3.8 Flash TTS with the male Charon voice. Generate each section separately. Keep a consistent mature, warm, authoritative voice with clear articulation, natural pacing and restrained emotion. Use the writer’s section directions for emphasis, tone and pauses. Have editorial_reviewer listen to every take and send timing issues or requested wording changes to story_editor by section ID. Have the writer reconcile the script with measured speech before regenerating affected takes. Preserve the requested runtime without cutting words. Keep API credentials in environment secrets.
 
-## 4. Direct every scene
+## 4. Direct the film
 
-Assign the queued `scene.plan` task after voice approval. Have scene_director follow [scene direction](docs/direction.md) and [visual direction](docs/visuals.md). Read all 12 categories and 276 entries with `python -m studio pyramid`. Consider visual assets, cinematography, visual animation, motion graphics, evidence presentation, documentary scenes, storytelling and narrative, typography and text, editing and composition, transitions, visual styling, and audio and sound design.
+Assign `scene.plan` to the Astra Orchestrator. Listen to the approved takes, study the evidence and choose what each beat needs to show. Use the [pyramid](docs/pyramid.md). Compare approaches and read the selected original guides. Define the identity, shared assets, cues, ownership of each visual method and cut boundaries. Follow the [scene contract](docs/astra.md).
 
-For every beat in techniques.json, state the narrative, informational and emotional objectives. Choose compatible individual techniques, cite exact spoken cues and times, and explain what appears, what moves and why. Specify camera, evidence, disclosure, readable holds, continuity, transitions and an alternative. Use only choices that clarify the beat. Avoid filler, repetitive footage, static slides and decorative zooms. A visual primary, visual alternative and a specific `acceptance` test are required. Choose 3D for a meaningful change in viewpoint, depth or contact. Specify the full `spatial` brief with set dimensions, materials, blocking, light sources, lens and focus coordinates. Give 2D workers a settled layout, visual hierarchy, cue-aligned moves and reading hold. Reserve final sound choices for the screenings.
+## 5. Establish shared inputs
 
-First have Astra declare [visual_parts](docs/pyramid.md) for every mode. Then run `python -m studio dependencies "$P"`. Have scene_director specify the exact implementation for every active field, including artwork direction, source windows and tests.
+Inspect references, verify source rights and approve the versions for use. Submit the direction task through the queue. Resolve missing inputs and cycles. Use a declared prerequisite for a scene that needs another approved take.
 
-## 5. Require independent approval
+## 6. Produce the scenes
 
-Submit the director’s `scene.plan` answer with its selection rationale, listening method and completed dependency files. Run `python -m studio scene-review "$P"`. Give scene_director_reviewer the submitted plan, evidence and actual takes. Check every scene for relevance, factual integrity, timing, legibility, repetition, continuity, emotional fit and retention. Process decisions with `python -m studio seal "$P" techniques`. Return timecoded defects, fixes and acceptance tests to the director. Require corrected treatments, replies by request ID and independent rechecks. Repeat until every scene passes and `python -m studio clearance "$P"` succeeds. Keep visual production blocked while any review is pending.
+Each Astra Scene Agent owns one shot through implementation, rendering and revision. Use [motion](docs/motion.md) and [Cinema](docs/cinema.md) as appropriate. Submit the actual take with source, rights, frame observations and synchronized motion review. Preserve previous attempts. Keep unresolved playback pending.
 
-## 6. Produce visuals
+## 7. Assemble and inspect picture
 
-Have finishing_editor run `python -m studio dispatch "$P"` after clearance. Use its batches in dependency order with [motion and artwork](docs/motion.md). Use the exact technique role returned by next. The department names below describe responsibilities. Dispatch a department profile only when the queue names that profile. Skip unassigned branches. Load [documentary-motion](.agents/skills/documentary-motion/SKILL.md) for 2D and [documentary-three](.agents/skills/documentary-three/SKILL.md) for spatial shots. Check proof frames before a full 3D render.
-
-- **2D** — style_2d implements Astra’s design for an original Vox-inspired system of typography, colors, spacing, textures and TV contrast. frame_2d composes the hierarchy and editable layers. motion_2d animates the information and relationships on spoken cues with smooth motion and readable holds.
-- **3D** — motion_3d stages original fern-inspired reconstructions in Three.js with coherent geometry and scale. lighting_3d implements exposure, shadows, separation and atmosphere. camera_3d implements framing, paths, lens and depth of field. motion_3d integrates and renders the result.
-- **Artwork** — Astra specifies the exact method, prompt, reference, preservation constraints, split layers and pivots. An Astra shot planner can return art_request to update the draft and obtain renewed clearance. Terra runs only the assigned artwork jobs. Reuse matching approved art, edit existing images when continuity or a correction matters and generate new illustrations only when needed. Keep real records, measured geometry, labels and data accurate.
-- **Archive** — footage_assignator retrieves the specific excerpts and records named in Astra’s plan. Match the actual subject, date and location to each claim. Log provenance and rights, check for repeated excerpts and distinguish authentic material from illustration.
-
-Require all component proof reviews in next before assembly. Have finishing_editor run assemble on assigned shots. Require Astra playback of every finished shot. For a pixel repair supply image_edit with the master or piece ID, prompt and preserve instructions. Rerun affected dependencies and review the new movie.
-
-## 7. Assemble the narrated picture
-
-Have finishing_editor check shot order, continuity, genuine motion, disclosures and reading time. Run `python -m studio picture "$P"` to assemble the complete narrated Picture.mp4. Require independent picture approval and all continuity reviews before spotting music.
+The orchestrator runs `picture` for the accepted timeline. Watch the full narrated sequence. Check factual clarity, pacing, reading holds, shared landmarks, colors and every transition. Send timecoded corrections to the scene owner or shared direction. Reassemble and repeat the actual review before music.
 
 ## 8. Score the picture
 
@@ -83,7 +68,7 @@ Have sfx_director watch the complete scored cut with narration. Direct sfx_marke
 
 ## 10. Verify the finished movie
 
-Follow export_planner’s instructions. Have finishing_editor align subtitles and export the candidate. Follow [final review](docs/review.md). Assign music_reviewer, sfx_reviewer, motion_2d_reviewer, motion_3d_reviewer and cinematography_reviewer to inspect the actual master for their assigned work.
+Follow export_planner’s instructions. Have finishing_editor align subtitles and export the candidate. Follow [final review](docs/review.md). Assign the orchestrator to watch both masters and the independent music and SFX reviewers to inspect the final mix.
 
 Check emotional fit, audible balance, gaps, synchronization, malformed imagery, typography, clipping, readability, animation, geometry, light, focus, camera movement, repetition and factual accuracy. Run `python -m studio verify "$P"`. Route each timecoded correction and acceptance test to its owner. Rebuild affected stages and repeat independent playback and verification on the new export. Never simulate listening, viewing or approval.
 

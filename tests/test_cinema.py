@@ -73,6 +73,15 @@ class Cinema(Project):
                     engine.render(self.root, scene, "check")
         self.assertNotEqual(key, engine.signature(self.root, scene))
 
+    def test_nested_3d_wipe_rejected_in_both_renderers(self):
+        scene = {**self.get("techniques")[0], "mode": "3d", "id": "V01"}
+        self.put("shots/V01.camera", {"keys": [{"frame": 0, "wipe": 0.25}]})
+        self.put("shots/V01.lights", {})
+        for renderer in ("standard", "cinema"):
+            self.put("shots/V01.scene", {"renderer": renderer})
+            with self.assertRaisesRegex(ValueError, "Unsupported 3D wipe"):
+                three.inputs(self.root, dict(scene, renderer=renderer))
+
     def test_motion_and_input_validation(self):
         spec = diagram()
         layout.layout(self.root, spec, 24)
@@ -139,3 +148,97 @@ class Cinema(Project):
         start, end = tracks["samples"]
         self.assertNotEqual(start[0], end[0])
         self.assertEqual(end[2][0][13], 1)
+
+    def test_reject_ignored_properties_before_encoding(self):
+        spec = diagram()
+        spec["tracks"]["edge"][0]["opacity_curve"] = "step"
+        with self.assertRaisesRegex(ValueError, "Unsupported pose"):
+            layout.layout(self.root, spec, 24)
+        for key in ("motion", "style", "wipe"):
+            self.put("shots/V02.motion", {**diagram(), key: "ignored"})
+            with self.assertRaisesRegex(ValueError, "Unsupported Cinema"):
+                engine.configuration(self.root, self.get("techniques")[1])
+
+    def test_text_wipe_is_explicitly_unsupported(self):
+        spec = diagram()
+        spec["layers"][1].update(kind="text", text="Test")
+        with self.assertRaisesRegex(ValueError, "Unsupported wipe"):
+            layout.layout(self.root, spec, 24)
+
+    def test_unassigned_palette_token_blocked(self):
+        self.put("shots/V02.motion", {**diagram(), "palette_tokens": {"accent": "route"}})
+        with self.assertRaisesRegex(ValueError, "assigned palette"):
+            engine.configuration(self.root, self.get("techniques")[1])
+
+    @unittest.skipUnless((engine.BASE / "node_modules/@fontsource").is_dir(), "npm ci required")
+    def test_decoded_palette_motion_and_chart_endpoint(self):
+        import subprocess
+
+        import numpy as np
+
+        scene = {
+            **self.get("techniques")[1],
+            "renderer": "cinema",
+            "tokens": ["loss"],
+            "start": 0,
+            "end": 1,
+        }
+        # The same normalized value drives the bar and its numeric label. Hold from frame 15.
+        keys = [{"frame": 0, "wipe": 1}, {"frame": 15, "wipe": 0.2}, {"frame": 23, "wipe": 0.2}]
+        spec = {
+            "renderer": "cinema",
+            "palette_tokens": {"accent": "loss"},
+            "layers": [
+                {
+                    "id": "value",
+                    "kind": "counter",
+                    "xy": [350, 380],
+                    "range": [0, 100],
+                    "suffix": " %",
+                    "size": 120,
+                    "face": "mono",
+                },
+                {
+                    "id": "bar",
+                    "kind": "rule",
+                    "color": "accent",
+                    "size": [1000, 150],
+                    "xy": [350, 510],
+                },
+            ],
+            "tracks": {"value": keys, "bar": keys},
+        }
+        self.put("shots/V02.motion", spec)
+
+        def samples(pigment):
+            self.put("identity", {"tokens": {"loss": pigment}})
+            clip = engine.render(self.root, scene)
+            data = subprocess.check_output(
+                [
+                    "ffmpeg",
+                    "-v",
+                    "error",
+                    "-i",
+                    clip,
+                    "-vf",
+                    "select=eq(n\\,0)+eq(n\\,15)+eq(n\\,23)",
+                    "-fps_mode",
+                    "passthrough",
+                    "-pix_fmt",
+                    "rgb24",
+                    "-f",
+                    "rawvideo",
+                    "-",
+                ]
+            )
+            return np.frombuffer(data, np.uint8).reshape((3, 1080, 1920, 3))
+
+        green = samples("#00cc44")
+        red = samples("#ee351c")
+        self.assertGreater(green[0, 550, 900, 1], 180)
+        self.assertGreater(red[0, 550, 900, 0], 200)
+        self.assertLess(red[0, 550, 900, 1], 80)
+        for frame in (1, 2):
+            self.assertLess(green[frame, 550, 530, 0], 30)
+            self.assertGreater(green[frame, 550, 570, 0], 200)
+        self.assertLess(np.abs(green[1].astype(float) - green[2]).mean(), 1)

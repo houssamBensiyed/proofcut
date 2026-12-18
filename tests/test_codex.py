@@ -13,7 +13,7 @@ class CodexBridge(unittest.TestCase):
     def test_every_specialist_has_unique_model_pinned_fresh_launch(self):
         routes = routing.profiles()
         names = set()
-        for role, (_, phase) in assignments.catalog().items():
+        for role in assignments.catalog():
             route = assignments.resolve(role, routes)
             launch = codex.spawn(
                 Path("documentary one"),
@@ -28,14 +28,12 @@ class CodexBridge(unittest.TestCase):
             self.assertRegex(launch["task_name"], r"^[a-z0-9_]{1,64}$")
             self.assertNotIn(launch["task_name"], names)
             names.add(launch["task_name"])
-            self.assertEqual(
-                launch["model"], assignments.TERRA if phase == "worker" else assignments.ASTRA
-            )
+            self.assertEqual(launch["model"], assignments.expected(role))
             self.assertEqual(launch["reasoning_effort"], route["effort"])
             self.assertEqual(launch["fork_turns"], "none")
             self.assertIn(role, launch["message"])
             self.assertIn("documentary one/tasks/demo/job.json", launch["message"])
-        self.assertEqual(len(names), 828)
+        self.assertEqual(len(names), 17)
 
     def test_unknown_or_mismatched_role_does_not_inherit(self):
         with self.assertRaisesRegex(ValueError, "Unknown specialist"):
@@ -81,14 +79,14 @@ class CodexBridge(unittest.TestCase):
 
     @patch("studio.codex.subprocess.run")
     def test_cli_must_load_the_role_in_developer_input(self, run):
-        role = "t04_technical_diagrams_worker"
+        role = "astra_scene"
 
         def reply(command, **kwargs):
             self.assertEqual(command[:3], ["codex", "debug", "prompt-input"])
-            self.assertIn('model="gpt-6.1-terra"', command)
-            self.assertIn('model_reasoning_effort="medium"', command)
+            self.assertIn('model="gpt-6.3-astra"', command)
+            self.assertIn('model_reasoning_effort="high"', command)
             body = json.loads(command[-2].removeprefix("developer_instructions="))
-            self.assertIn("Technical diagrams", body)
+            self.assertIn("Read each full original", body)
             self.assertIn(role, body)
             return subprocess.CompletedProcess(
                 command,
@@ -102,7 +100,7 @@ class CodexBridge(unittest.TestCase):
             )
 
         run.side_effect = reply
-        self.assertEqual(codex.probe(role, routing.profiles()), assignments.TERRA)
+        self.assertEqual(codex.probe(role, routing.profiles()), assignments.ASTRA)
         run.side_effect = None
         run.return_value.returncode = 0
         run.return_value.stdout = "[]"
