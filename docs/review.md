@@ -112,3 +112,26 @@ the project script, so check that you have the matching version.
 
 This is a local viewing aid. It never submits a verdict. A reviewer who cannot
 see and hear the actual playback must leave the assignment pending.
+
+## Hearing a take in a Codex tool session
+
+A terminal without a sound device can still deliver audio if the host exposes
+`audio()` in `functions.exec`. From the repository, use a project-relative
+filename from the assigned job. For example, after replacing the two paths
+with the actual working directory and take, run this in the host:
+
+```js
+const result = await tools.exec_command({
+  workdir: "/path/to/ProofCut/projects/example",
+  cmd: "set -o pipefail; ffmpeg -nostdin -v error -i voice/S01-example.wav -ar 24000 -b:a 96k -f mp3 - | base64 -w0",
+  max_output_tokens: 1200000
+})
+if (result.exit_code !== 0 || !result.output) throw Error("Audio extraction failed")
+audio({type: "audio", mimeType: "audio/mpeg", data: result.output.trim()})
+```
+
+Keep encoded bytes inside the tool call. Use shorter consecutive intervals
+if the host truncates output, and check the audible tail against the source
+duration. For an exact PCM check, use the WAV from `studio listen` with
+`audio/wav` instead. Hearing audio through the tool does not establish
+synchronized movie playback.
