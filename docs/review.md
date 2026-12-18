@@ -99,3 +99,16 @@ python -m studio listen "$P" out/Effects.mp4 --start 9.5 --seconds 5 --stereo
 ```
 
 Play the returned file to check an edit. Extraction leaves every review decision untouched. If synchronized picture and sound playback is unavailable, keep the full viewing assignment pending.
+
+## Local playback in a browser
+
+If the review client accepts audio and still images but cannot play video, run
+`python -m studio.screen "$P" --movie Film.mp4`. Open the resulting HTML
+beside its MP4 in a browser that supports the movie codecs. Keep both files
+in the same folder. The player uses the original movie for synchronized
+picture and sound, displays elapsed seconds, and seeks to section boundaries.
+For another cut in out/, pass its filename to --movie. The transcript follows
+the project script, so check that you have the matching version.
+
+This is a local viewing aid. It never submits a verdict. A reviewer who cannot
+see and hear the actual playback must leave the assignment pending.
