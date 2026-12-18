@@ -74,6 +74,8 @@ Store keys in your environment’s secret manager and make them available to the
 
 On **HTTP 429**, narration retries the same section with the next key and skips exhausted keys for the rest of that run. Keys belonging to one Google Cloud project share its quota. If every key reaches quota, [resume recording](docs/production.md#3-time-the-script-and-generate-narration) after a reset or after adding a key with available quota. Completed takes are reused.
 
+On **HTTP 503**, the voice command retries the same section and key after 3, 9 and 27 seconds. If the provider remains unavailable, rerun the command later to resume from the first missing take.
+
 ## Inspect a production
 
 For an existing project, set `P` to its folder. `status` shows stale work and `next` prepares the next handoff for Codex.

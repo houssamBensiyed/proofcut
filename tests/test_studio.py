@@ -322,9 +322,27 @@ class NarrationQuota(unittest.TestCase):
                 assets.narrate(self.root, only="S03")
         self.assertEqual(self.open.call_count, 2)
 
+    @mock.patch("studio.assets.time.sleep")
+    def test_temporary_unavailability_preserves_key(self, sleep):
+        os.environ["GEMINI_API_KEY_2"] = "test-second"
+        self.open.side_effect = [self.error(503), self.audio_reply()]
+        assets.narrate(self.root, only="S02")
+        sleep.assert_called_once_with(3)
+        first, second = self.open.call_args_list
+        self.assertEqual(first.args[0].headers, second.args[0].headers)
+        self.assertEqual(first.args[0].data, second.args[0].data)
+
+    @mock.patch("studio.assets.time.sleep")
+    def test_persistent_unavailability_is_bounded(self, sleep):
+        self.open.side_effect = self.error(503)
+        with self.assertRaisesRegex(ValueError, "HTTP 503"):
+            assets.narrate(self.root, only="S02")
+        self.assertEqual(self.open.call_count, 4)
+        self.assertEqual(sleep.call_args_list, [mock.call(n) for n in (3, 9, 27)])
+
     def test_other_errors_do_not_switch_keys(self):
         os.environ["GEMINI_API_KEY_2"] = "test-second"
-        for status in (400, 401, 403, 500, 503):
+        for status in (400, 401, 403, 500):
             with self.subTest(status=status):
                 self.open.reset_mock()
                 self.open.side_effect = self.error(status)

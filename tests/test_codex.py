@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -34,6 +35,8 @@ class CodexBridge(unittest.TestCase):
             self.assertEqual(launch["reasoning_effort"], route["effort"])
             self.assertEqual(launch["fork_turns"], "none")
             self.assertIn(role, launch["message"])
+            self.assertIn(f"{codex.specialists.ROOT} as the working directory", launch["message"])
+            self.assertIn(f"{sys.executable} -m studio", launch["message"])
             self.assertIn("documentary one/tasks/demo/job.json", launch["message"])
         self.assertEqual(len(names), 828)
 

@@ -60,6 +60,8 @@ def spawn(root, item):
         "reasoning_effort": item["effort"],
         "message": (
             f"Assigned role {role}. Requested model {item['model']}. Project {root.resolve()}. "
+            f"Use {specialists.ROOT} as the working directory for repository guides and "
+            f"commands. Run studio with {sys.executable} -m studio. "
             f"{request} {assignments.AGENT_REPORT}"
         ),
     }

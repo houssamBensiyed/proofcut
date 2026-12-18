@@ -8,6 +8,7 @@ import os
 import re
 import struct
 import sys
+import time
 import urllib.error
 import urllib.request
 import wave
@@ -84,6 +85,7 @@ def voice_file(root, section):
 def request_take(section, keys):
     require(keys, "Set GEMINI_API_KEY or a numbered Gemini key in the environment for narration.")
     body = voice_request(section)
+    delays = deque([3, 9, 27])
     while keys:
         try:
             return post(
@@ -92,6 +94,15 @@ def request_take(section, keys):
                 body,
             )
         except ProviderError as error:
+            if error.status == 503 and delays:
+                delay = delays.popleft()
+                print(
+                    f"{section['id']} temporarily unavailable (HTTP 503). "
+                    f"Retrying the same key in {delay}s.",
+                    file=sys.stderr,
+                )
+                time.sleep(delay)
+                continue
             if error.status != 429:
                 raise
             # Keep exhausted keys out of later sections in this recording run.
