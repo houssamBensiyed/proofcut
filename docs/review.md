@@ -85,7 +85,7 @@ The command writes `out/review-status.json` and the current version's `fixes.csv
 2. Repair the affected visual components and render updated clips first. Rebuild picture after any visual change. Watch the narrated picture, reseal music and run preview before the SFX specialist watches the scored revision. For music-only changes start at the music stage. For effects-only changes start at the SFX stage.
 3. Export a new cut. Identical output and inputs retain the existing review. Changing a rejected decision to pass on the same cut cannot close a recorded request. The new manifest carries outstanding requests into recheck items, including those for removed shots.
 4. Repeat independent playback on the revised master. Check the original defect, both neighboring cuts and any new problem caused by the repair. Run verification again. Preserve all previous version directories.
-5. Run `status` and `verify` again before delivery. A changed film, soundtrack, source shot, caption file, plan or review invalidates the previous verdict. Report specific pending checks honestly.
+5. Run `status`, `verify` and then `python -m studio delivery "$P"` for a queued production. Supply only the two masters listed after the [delivery checks](sequence.md#playback-and-delivery) pass. A changed film, soundtrack, source shot, caption file, plan or review invalidates the previous verdict. Report specific pending checks honestly.
 
 The coordinator handles delegation within Codex. The CLI writes local records and never messages people, contacts providers or publishes the film during review.
 

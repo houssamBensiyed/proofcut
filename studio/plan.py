@@ -205,6 +205,9 @@ def validate(root, through="sfx", ready=False):
             fields(icon, "subject", "purpose")
             require(r["mode"] in ("2d", "3d"), "Put illustrative overlays in a separate animation")
         validate_scene(r, section)
+    from .coverage import check
+
+    check(root)
     if through == "techniques":
         return None
     m = read(root, "music")

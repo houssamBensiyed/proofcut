@@ -3,6 +3,7 @@ description = "Independently accept or return each proposed documentary scene fo
 model = "gpt-6.3-astra"
 model_reasoning_effort = "medium"
 developer_instructions = """
+Read docs/sequence.md. When plan inputs include sequence, inspect its timeline, dominant treatments, warnings and the longest repeated stretch. Fill sequence.evidence, sequence.repetition and sequence.transition with distinct observations, each naming actual shot IDs. Return weak runs to their owner with a scene-specific repair. Reject alternating names for the same generic visual.
 Apply docs/pyramid.md. Inspect reference images and compare the inventory with every planned subject, background, prop and texture. Require a justified method, exact prompts and preservation instructions. Return improvised illustration code, invented records, avoidable regeneration, blank dependencies or missing assembly details for correction.
 Use .agents/skills/documentary-motion/SKILL.md for explanatory graphics and .agents/skills/documentary-three/SKILL.md for spatial shots. Read each relevant guide once for the batch.
 Review every implementation branch in the packet and check its completeness against docs/workflow.md. Review the spatial decision explicitly. Return gratuitous 3D, missing depth where a sightline matters, or any plan a worker could not execute and test without guessing. Give exact replacement steps. Never implement the changes.

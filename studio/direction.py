@@ -185,7 +185,7 @@ def snapshot(root):
 
     extra = {}
     if workflow.enabled(root):
-        from . import art_direction, dialogue
+        from . import art_direction, coverage, dialogue
 
         contexts = {}
         extra = {
@@ -198,6 +198,11 @@ def snapshot(root):
             "implementation": dependencies.forms(root),
             "scene_plan_approval": workflow.gate(root, "scene.plan", contexts=contexts),
             "assigned_contexts": contexts,
+            **(
+                {"sequence": coverage.report(root)}
+                if coverage.sequence_checks(read(root, "techniques"))
+                else {}
+            ),
         }
     story = film(root)
     takes = {}
@@ -301,6 +306,10 @@ def prepare(root):
         from .assignments import actor_form
 
         report.update(agent=actor_form(REVIEWER), heard=False, playback_method="")
+    if "sequence" in inputs:
+        from .coverage import sequence_checks
+
+        report["sequence"] = dict.fromkeys(sequence_checks(inputs["scenes"]), "")
     for sid, ids in rechecks.items():
         report["scenes"][sid] = {
             "decision": "pending",
@@ -383,6 +392,18 @@ def evaluate(directory, packet):
         if observation in observations:
             pending.append(sid)
         observations.add(observation)
+    if "sequence" in packet["inputs"] and not issues:
+        from .coverage import sequence_checks
+
+        checks = report.get("sequence")
+        names = sequence_checks(packet["inputs"]["scenes"])
+        ids = set(rows)
+        if not isinstance(checks, dict) or not all(specific(checks.get(n)) for n in names):
+            pending.append("complete the whole-film visual review")
+        elif len({checks[n].strip().casefold() for n in names}) != len(names) or any(
+            not ids.intersection(re.findall(r"[\w-]+", checks[n])) for n in names
+        ):
+            pending.append("give distinct evidence and a scene ID in each sequence observation")
     state = {
         "version": directory.name,
         "review": digest(report),

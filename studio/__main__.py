@@ -34,13 +34,18 @@ def init(root, args):
             "audience": "Adults 35+, TV",
             "target_seconds": round(args.minutes * 60 * 24) / 24,
             "fps": 24,
-            "illustration_style": "Cut paper, dark ink and one warm accent, legible silhouettes",
+            "illustration_style": "Choose a visual treatment from the evidence for each sequence",
             "sections": [],
         },
     )
     for k in (*plan.STAGES, "shots"):
         plan.save(root / (k + ".json"), [])
     workflow.enable(root)
+    if getattr(args, "visual_constraint", None):
+        brief = plan.read(root, "workflow/brief")
+        plan.save(
+            root / "workflow/brief.json", {**brief, "visual_constraint": args.visual_constraint}
+        )
     print("Run python -m studio next", root)
 
 
@@ -62,6 +67,8 @@ def main():
         "enable": "Start reviewed production in an existing project",
         "dependencies": "Prepare the director's implementation forms for selected scenes",
         "audit": "Report ready tasks without launches and delegation discrepancies",
+        "coverage": "Check proposed screen time and repetition before generating assets",
+        "pilot": "Build the queued opening with narration for synchronized review",
         "launched": "Record the context returned by the host for a ready assignment",
         "next": "Print ready assignments in dependency order",
         "complete": "Validate a ready assignment and record its outputs",
@@ -89,6 +96,7 @@ def main():
         "mix": "Balance speech, music and effects and report weak passages",
         "captions": "Export a draft or manually aligned captions",
         "export": "Export two 1080p review candidates and prepare independent reviewer assignments",
+        "delivery": "Identify only the verified masters after a clean delegation audit",
         "verify": "Validate playback reviews and write timecoded fixes for workers",
         "replay": "Extract one review item with two seconds of context on either side",
         "status": "Show stale handoffs",
@@ -106,6 +114,12 @@ def main():
             p.add_argument("task_name")
             p.add_argument("context")
             p.add_argument("--source", required=True, choices=("host_id", "task_name"))
+        if cmd == "next":
+            p.add_argument(
+                "--compact",
+                action="store_true",
+                help="Save full handoffs and print one count per role",
+            )
         if cmd == "complete":
             p.add_argument("task", nargs="+")
         if cmd in ("fail", "clarify", "return-task", "apply-plan"):
@@ -132,6 +146,7 @@ def main():
         if cmd == "replay":
             p.add_argument("item")
         if cmd == "init":
+            p.add_argument("--visual-constraint", help="Exact user request for a graphics-led film")
             p.add_argument("--topic", required=True)
             p.add_argument("--minutes", type=float, default=20)
         if cmd == "briefs":
@@ -248,9 +263,32 @@ def main():
                     or report["unlogged_receipts"]
                 ):
                     sys.exit(1)
+            case "coverage":
+                from .coverage import report
+
+                result = report(root)
+                print(json.dumps(result, indent=2))
+                if result["blockers"]:
+                    sys.exit(1)
+            case "pilot":
+                from .pilot import build
+
+                print(build(root))
             case "next":
                 jobs = workflow.ready(root)
-                print(json.dumps({"ready": jobs, "finished": not jobs}, indent=2))
+                response = {"ready": jobs, "finished": not jobs}
+                if args.compact:
+                    from collections import Counter
+
+                    path = root / "workflow/next.json"
+                    plan.save(path, response)
+                    response = {
+                        "handoffs": str(path),
+                        "finished": not jobs,
+                        "roles": Counter(job["role"] for job in jobs),
+                        "count": len(jobs),
+                    }
+                print(json.dumps(response, indent=2))
             case "apply-plan":
                 from .render_specs import apply
 
@@ -303,6 +341,10 @@ def main():
                 sound.mix(root)
             case "artwork" | "icons":
                 assets.artwork(root, args.generate, args.import_png, args.model, args.shot)
+            case "delivery":
+                from .review import delivery
+
+                print(json.dumps(delivery(root), indent=2))
             case "verify":
                 review.verify(root)
             case "replay":

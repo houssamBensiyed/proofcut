@@ -6,6 +6,10 @@ When the user supplies a documentary topic and duration, start the full [master 
 
 Work as the coordinating editor. Read the user's brief and the relevant guides. Resume an existing production where appropriate. Keep all media, research, manifests and review history under `projects/<slug>/`. Use environment secrets and never paste credentials into files or tool output. Setup, tests and documentation work require no paid calls or generated pictures.
 
+## Check the edit before full production
+
+Follow the [sequence checks](docs/sequence.md). Confirm synchronized review capability before paid calls. For documentaries of at least two minutes, require source-backed visual leads, check the full timeline with `python -m studio coverage PROJECT` before dependency work, and screen the queued narrated pilot before releasing later scenes. Use `next PROJECT --compact` to keep large job lists on disk. Use `python -m studio delivery PROJECT` after verification. If it fails, report the block. Do not supply a custom render as a completed movie.
+
 ## Enforce Astra planning, Terra execution and independent Astra review
 
 Read the [Codex agent instructions](.codex/AGENTS.md) and use the [specialist handoff](docs/specialists.md) for **every selected technique and dependency**. The [276 teams](docs/technique-coverage.md) live in [.codex/agents/techniques](.codex/agents/techniques). Never send a scene straight to a general worker from its mode alone.

@@ -561,3 +561,43 @@ def replay(root, key):
     )
     print(out, "starts at", start, "seconds in the master")
     return out
+
+
+def delivery(root):
+    """Only return filenames for the current independently verified, queued cut."""
+    from . import delegation, workflow
+
+    require(workflow.enabled(root), "Delivery requires a queued project")
+    require(
+        (root / "reviews/current.json").is_file(),
+        "No review manifest. A custom MP4 is not an approved export.",
+    )
+    directory, packet = current(root)
+    require(packet.get("queued"), "Delivery requires a queued export")
+    workflow.gate(root, "export")
+    check_current(root, packet)
+    verdict = read(directory, "verdict")
+    require(
+        verdict.get("status") == "passed"
+        and verdict.get("cut") == packet["cut"]
+        and verdict.get("reviews") == review_digest(directory)
+        and verdict == read(root, "out/review-status")
+        and not verdict.get("pending")
+        and verdict.get("changes") == 0,
+        "Independent synchronized review incomplete or stale. Run verify PROJECT.",
+    )
+    audit = delegation.audit(root)
+    require(
+        not any(
+            audit[k]
+            for k in ("missing_launch", "awaiting_result", "discrepancies", "unlogged_receipts")
+        ),
+        "Unresolved delegation audit. Do not deliver.",
+    )
+    return {
+        "cut": packet["cut"],
+        "masters": {
+            f"out/{name}": packet["fingerprint"]["outputs"][name]
+            for name in ("Film.mp4", "Voice-only.mp4")
+        },
+    }

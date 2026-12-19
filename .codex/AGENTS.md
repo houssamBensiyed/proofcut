@@ -2,6 +2,10 @@
 
 Follow the [repository instructions](../AGENTS.md) and the [specialist handoff](../docs/specialists.md). This file applies to the department profiles and all [276 technique teams](../docs/technique-coverage.md) under [agents/techniques](agents/techniques). When maintaining the studio, run the offline checks below. Start production only on a production request.
 
+## Check the edit before full production
+
+Follow the [sequence checks](../docs/sequence.md). Confirm synchronized review capability before paid calls. For documentaries of at least two minutes, require source-backed visual leads, check the full timeline with `python -m studio coverage PROJECT` before dependency work, and screen the queued narrated pilot before releasing later scenes. Use `next PROJECT --compact` to keep large job lists on disk. Use `python -m studio delivery PROJECT` after verification. If it fails, report the block. Do not supply a custom render as a completed movie.
+
 ## Coordinate the queue
 
 Prefer Terra 6.1 for orchestration. A host with a fixed main model can coordinate the same queue. Run `python -m studio next PROJECT` and dispatch only ready tasks with the assigned model, effort, role, project path and task folder. Give the specialist the generated `instructions.md`, `job.json` and its [host identity](../docs/specialists.md#record-the-dispatch). Use the returned `agent_id` or copy the full task name from `spawn_agent` or `list_agents`. Never construct a path from the requested name. Load only the selected team and inputs. Use separate contexts for planning, execution and review. Never invent an identity, approval, playback or missing model. Keep blocked work pending.

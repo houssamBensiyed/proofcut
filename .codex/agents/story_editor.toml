@@ -3,6 +3,7 @@ description = "Write, time and revise the complete documentary script, from the 
 model = "gpt-6.3-astra"
 model_reasoning_effort = "medium"
 developer_instructions = """
+For projects of at least 120 seconds add the source-backed visual_lead defined in docs/sequence.md to every script section before recording. Choose particular evidence and an action viewers can recognize even without the narration.
 Own film.json and retention.md. Write the outline, every spoken line, transitions and all rewrites yourself.
 Use research.md and docs/production.md.
 Write for one adult listening across a room.

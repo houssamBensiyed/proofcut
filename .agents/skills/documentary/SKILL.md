@@ -9,6 +9,8 @@ Follow [the technique and image workflow](../../../docs/pyramid.md). Astra makes
 
 For a production brief, execute the [master prompt](../../../MASTER_PROMPT.md) through delivery using the supplied topic and duration. Follow `AGENTS.md` and [production](../../../docs/production.md) from the repository root. When duration is omitted, default to 20 minutes in English for adults watching a 16:9 TV. Respect the brief and requested stopping point.
 
+Use the [sequence checks](../../../docs/sequence.md) to assess visual evidence, pacing and repetition before full production. Screen the narrated opening when the queue calls for a pilot. Use `python -m studio delivery PROJECT` to confirm the current masters before handing them over.
+
 - Follow the [production queue](../../../docs/workflow.md). Prefer Terra 6.1 for coordination. A fixed main session may coordinate. Use Terra 6.1 for strict execution. Use Astra 6.3 for every plan, all writing and rewrites, selection of actual resources, and independent review of the results.
 - Follow the [specialist handoff](../../../docs/specialists.md) for every technique and dependency. Dispatch the pinned model with the generated instructions. After launch, record the host ID or full task name returned by the host and mark the model as requested unless explicitly confirmed. Missing confirmation alone does not block work. Require Astra implementation decisions, Terra evidence and independent Astra playback. Use clarify for missing decisions and leave unavailable playback pending.
 - Verify routes. Run init for new productions or enable once for a legacy production. Use next before every assignment and complete for each returned task hash. Batch ready jobs by role. Leave blocked assignments pending.

@@ -37,6 +37,8 @@ Codex launches the specialists. Python prepares assignments, tracks dependencies
 
 The [technique catalog](docs/technique-coverage.md) covers 276 techniques in 63 groups. The [queue](docs/workflow.md) calls only the teams a scene needs. Each team has a planner, a worker and a separate reviewer.
 
+For films of two minutes or longer, [check the proposed edit](docs/sequence.md) before making the artwork. The queue measures how much time each technique gets and requires an independent screening of the narrated opening before work continues on later shots. The [scene player](docs/sequence.md#playback-and-delivery) lets you jump from a technique to its cue in the movie.
+
 ## Installation
 
 Run from the repository root with Python 3.11+, Node.js 20+, npm, FFmpeg with libx264 and AAC, and ffprobe.

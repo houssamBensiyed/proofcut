@@ -4,6 +4,7 @@ from . import (
     art_direction,
     assembly,
     assignments,
+    coverage,
     cycles,
     delegation,
     dependencies,
@@ -98,6 +99,10 @@ def record(root, job, contexts=None):
     try:
         if files(root, result["files"]) != result["files"]:
             return None
+        if job["kind"] == "scene_plan":
+            coverage.check(root)
+        if job["kind"] == "implementation_plan" and "render_specs" in job["form"]:
+            render_specs.validate(job, result["answer"].get("render_specs"))
         verify_render(root, job)
         if job["name"] == "voice.review":
             check_voice_timing(root)
@@ -426,7 +431,11 @@ class Run:
         plans = dependencies.forms(root)
         self.context = {k: {} for k in ("picture", "music", "sfx")}
         sections = {s["id"]: s for s in plan.film(root)["sections"]}
-        if "style" in plans:
+        from . import pilot
+
+        opening = pilot.opening(scenes)
+
+        def shared_style():
             cycles.build(
                 self,
                 "style",
@@ -436,6 +445,7 @@ class Run:
                 outputs=["style.json"],
                 inputs={"build": plans["style"]},
             )
+
         from .assets import voice_file
 
         for section in sections.values():
@@ -444,7 +454,16 @@ class Run:
                 "file": take,
                 "sha256": self.products["voice.record"][take],
             }
-        for scene in scenes:
+        needs_style = any(s["mode"] == "2d" for s in opening)
+        if "style" in plans and needs_style:
+            shared_style()
+        for scene in opening:
+            self.visual(scene, plans["shot/" + scene["id"]], sections[scene["section"]])
+        if opening and not pilot.ready(self, opening):
+            return
+        if "style" in plans and not needs_style:
+            shared_style()
+        for scene in scenes[len(opening) :]:
             self.visual(scene, plans["shot/" + scene["id"]], sections[scene["section"]])
 
     def visual(self, s, instructions, section):
@@ -1685,6 +1704,7 @@ def complete(root, task):
         outputs.extend(select(root, job, answer))
     elif name == "script.write":
         story = plan.film(root)
+        coverage.leads(root, story)
         require(
             story["target_seconds"] == job["inputs"]["target_seconds"], "Preserve requested runtime"
         )

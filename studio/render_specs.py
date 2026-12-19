@@ -19,6 +19,12 @@ def form(outputs):
 def quality_checks(data, paths):
     """Ask for decisions, implementation evidence and independent observations."""
     scene = data.get("virtual") or data.get("scene", {})
+    if scene.get("mode") == "2d" and any(p.endswith(".motion.json") for p in paths):
+        return {
+            "2D/subject": "",
+            "2D/change in the subject visible without labels": "",
+            "2D/cue timing and reading hold": "",
+        }
     if scene.get("mode") != "3d":
         return {}
     checks = []
@@ -98,12 +104,37 @@ def validate(job, specs):
         digest(spec)  # reject non-finite values before storing a receipt
         if not filename.startswith("shots/"):
             continue
+        require(
+            "draw" not in spec,
+            f"{filename} uses an unsupported draw callback. "
+            "Use native renderer data. Do not substitute a project script.",
+        )
         if filename.endswith((".scene.json", ".motion.json")):
             require(
                 spec.get("renderer", "standard") == scene.get("renderer", "standard"),
                 "Renderer differs from approved direction",
             )
             check_design(spec)
+        if (
+            filename.endswith(".motion.json")
+            and spec.get("renderer") == "cinema"
+            and spec.get("design", "layout") == "layout"
+        ):
+            from .layers import verify_tracks
+
+            layers, tracks = spec.get("layers"), spec.get("tracks")
+            require(
+                isinstance(layers, list)
+                and layers
+                and isinstance(tracks, dict)
+                and all(isinstance(x, dict) and isinstance(x.get("id"), str) for x in layers),
+                f"{filename} needs native cinema layers and tracks",
+            )
+            count = round(scene["end"] * 24) - round(scene["start"] * 24)
+            try:
+                verify_tracks(layers, tracks, count)
+            except (TypeError, KeyError, IndexError, AttributeError) as exc:
+                raise ValueError(f"Malformed tracks in {filename}") from exc
         if filename.endswith(".scene.json"):
             require(
                 sum(bool(spec.get(k)) for k in ("objects", "model", "file")) == 1,

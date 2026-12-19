@@ -98,6 +98,11 @@ def chapters(root, f):
 
 def conform(root, scene, shot, out):
     check_asset(root, shot, True)
+    conform_clip(root, scene, shot, out)
+
+
+def conform_clip(root, scene, shot, out):
+    """Normalize the exact source clip after the caller verifies its provenance."""
     src = local(root, shot["file"])
     meta = probe(src)
     require(

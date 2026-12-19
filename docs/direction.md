@@ -4,6 +4,10 @@ The script determines what to communicate. The director chooses how to show it. 
 
 Before submitting any new production for review, run `python -m studio dependencies PROJECT` and have Astra complete the generated implementation forms. See [the workflow](workflow.md) for branch options, required fields and revision handling.
 
+## Check the edit before full production
+
+Follow the [sequence checks](sequence.md). Confirm synchronized review capability before paid calls. For documentaries of at least two minutes, require source-backed visual leads, check the full timeline with `python -m studio coverage PROJECT` before dependency work, and screen the queued narrated pilot before releasing later scenes. Use `next PROJECT --compact` to keep large job lists on disk. Use `python -m studio delivery PROJECT` after verification. If it fails, report the block. Do not supply a custom render as a completed movie.
+
 ## Read the complete pyramid
 
 Run `python -m studio pyramid` or read [the master catalog](../studio/pyramid.json). It preserves all 12 categories, 63 groups and 276 technique entries from the Documentary Production Techniques Pyramid. Both the director and reviewer use the same catalog. These questions guide the choice in each category.

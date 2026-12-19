@@ -147,6 +147,37 @@ def handoff(folder, job):
             base = data.get("execution_role") if phase == "worker" else f"{dept}_{phase}"
             if base:
                 lines.extend(["## Department constraints", "", instructions(base), ""])
+    from .coverage import LONG_FORM
+
+    if job.get("name") == "script.write" and data.get("target_seconds", 0) >= LONG_FORM:
+        lines.append(
+            "Before narration, write visual_lead in each film.json section. Give it subject "
+            "(a particular person, place, object or record), reference (a verbatim locator from "
+            "research.md) and action (what changes or becomes visible). Separate what the "
+            "source shows from a proposed illustration. Do not assign every section a title slide."
+        )
+    if job.get("name") == "script.review":
+        lines.append(
+            "Check each visual_lead against the cited source. Return a script whose main "
+            "events could only be told with labels, generic symbols or repetitive graphics."
+        )
+    if job.get("name") == "pilot.review":
+        lines.append(
+            "Watch Pilot.mp4 with sound at normal speed across the edit. Test whether the "
+            "opening is a sequence of slides. Name the visible subject, the actual change, "
+            "and what the narration adds at the cut. Return a weak approach to scene.plan "
+            "even when it faithfully implements its instructions."
+        )
+    if any(
+        k.startswith("2D/")
+        for field in ("tests", "checks", "evidence")
+        for k in job.get("form", {}).get(field, {})
+    ):
+        lines.append(
+            "Make the causal change readable even when labels are hidden. A moving title or "
+            "a zoom on a card cannot demonstrate the event. Check timing against the cue. "
+            "Use native layers and tracks for cinema layouts. No external draw callbacks."
+        )
     if "render_specs" in job.get("form", {}):
         lines.append(
             "Astra owns render_specs. Supply the full renderer JSON object for every named path. "

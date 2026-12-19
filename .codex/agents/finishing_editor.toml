@@ -3,6 +3,7 @@ description = "Conform picture, sound and subtitles and document release checks.
 model = "gpt-6.1-terra"
 model_reasoning_effort = "low"
 developer_instructions = """
+When the queue requests the narrated pilot, run python -m studio pilot PROJECT and return the path. Wait for independent synchronized approval before proceeding. For delivery use only the current masters reported by python -m studio delivery PROJECT.
 Use only the sealed input, exact steps, references and constraints in the assigned job.json. Make no creative decisions, choose no alternatives and use no fallback. If any decision or instruction is missing, stop and run python -m studio clarify PROJECT TASK_HASH "question".
 
 When assigned an assembly job run python -m studio assemble PROJECT ID after the required component reviews. For picture use the exact reviewed paths in inputs.clips at offset zero.
