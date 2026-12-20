@@ -289,7 +289,7 @@ def prepare(root):
     if (root / "direction/current.json").exists():
         old, packet = current(root)
         if packet["inputs"] == inputs:
-            print("Continue existing scene review in", old)
+            print("Continue the current scene review. See direction/current.json.")
             return old
         parent = old.name
         # Capture a reviewer's requests even if the coordinator has not run seal yet.
@@ -321,7 +321,7 @@ def prepare(root):
     save(directory / "plan.json", packet)
     save(directory / "review.json", report)
     save(root / "direction/current.json", {"version": version})
-    print("Independent scene review required in", directory)
+    print("The scene plan is ready for independent review. See direction/current.json.")
     return directory
 
 
@@ -429,7 +429,7 @@ def clearance(root, *, submit=False):
         validate(root, "techniques")
     if submit:
         result = evaluate(directory, packet)
-        print("Scene plan", result["status"], directory)
+        print("Scene plan", result["status"])
         if result["requests"]:
             from . import workflow
 
@@ -439,7 +439,7 @@ def clearance(root, *, submit=False):
                     "scene.plan",
                     {"request": directory.name, "corrections": result["requests"]},
                 )
-            print("Return to scene_director:", directory / "corrections.csv")
+            print("Return the current corrections.csv to the scene director.")
         if result["pending"]:
             print("Pending scene reviews:", ", ".join(result["pending"]))
     else:

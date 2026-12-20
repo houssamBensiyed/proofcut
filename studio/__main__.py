@@ -46,7 +46,9 @@ def init(root, args):
         plan.save(
             root / "workflow/brief.json", {**brief, "visual_constraint": args.visual_constraint}
         )
-    print("Run python -m studio next", root)
+    from orchestrator.engine import resume
+
+    print(json.dumps(resume(root), indent=2))
 
 
 def main():
@@ -236,6 +238,50 @@ def main():
             )
             return
         root = args.project.resolve()
+        from orchestrator.store import managed
+
+        if args.cmd in (
+            "enable",
+            "next",
+            "dispatch",
+            "audit",
+            "complete",
+            "fail",
+            "clarify",
+            "apply-plan",
+            "launched",
+            "delivery",
+            "status",
+        ) and (managed(root) or args.cmd in ("enable", "next", "dispatch")):
+            from orchestrator import engine
+            from orchestrator.__main__ import main as coordinate
+
+            if args.cmd == "enable":
+                workflow.enable(root)
+            if args.cmd == "apply-plan":
+                args.task = engine.task_for(root, int(args.task))
+            elif args.cmd == "complete":
+                for number in args.task:
+                    coordinate(["submit", str(root), number])
+                return
+            elif args.cmd in ("fail", "clarify"):
+                coordinate(
+                    [args.cmd, str(root), args.task, args.reason]
+                    + (
+                        ["--dependency", args.dependency]
+                        if getattr(args, "dependency", None)
+                        else []
+                    )
+                )
+                return
+            elif args.cmd == "launched":
+                coordinate(
+                    ["start", str(root), args.task_name, args.context, "--source", args.source]
+                )
+                return
+            else:
+                coordinate([args.cmd if args.cmd in ("delivery", "audit") else "resume", str(root)])
+                return
         match args.cmd:
             case "listen":
                 print(sound.listen(root, args.file, args.start, args.seconds, args.stereo))

@@ -61,7 +61,7 @@ python -m studio check "$P" --through techniques
 # Astra declares visual_parts on every row as described in docs/pyramid.md.
 python -m studio dependencies "$P"
 # Astra fills the generated plans and the scene.plan answer.
-# Use the scene.plan task hash returned by next.
+# Use the director’s assignment number from the claim.
 python -m studio complete "$P" "$SCENE_PLAN_TASK"
 python -m studio next "$P"
 # When the queue requests independent scene review, run

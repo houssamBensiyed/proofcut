@@ -24,13 +24,13 @@ python -m studio init "$P" --topic "$TOPIC" --minutes "$MINUTES"
 
 Check film.json for the correct title and target_seconds. For a matching continuation run `python -m studio status "$P"` and resume the first incomplete or stale stage. Preserve prior work. Never overwrite another production.
 
-Run `python -m studio next "$P"` before each assignment. Enable reviewed production on older projects. Submit each returned task hash with complete. For direct commands and existing review forms follow the printed instruction. Never advance past a pending or rejected result.
+Use the [production coordinator](docs/orchestrator.md) for every assignment, including review forms and commands. Run `python -m orchestrator resume PROJECT` on startup and after interruptions. Inspect open assignments before reserving anything. Run `python -m orchestrator claim PROJECT` once per ready job and send only its returned `spawn` object to the host. After launch run `python -m orchestrator start PROJECT NUMBER CONTEXT` with the actual host ID. For a host-returned task name add `--source task_name`. Give the agent its returned identity. After it returns, run `python -m orchestrator submit PROJECT NUMBER`. Never redispatch running work or treat an empty ready list as final approval.
 
 Read [.codex/AGENTS.md](.codex/AGENTS.md). Follow [the specialist handoff](docs/specialists.md) for all selected techniques and dependencies. Give each returned role a fresh context and the generated instructions. Record the host ID or full task name returned by the host and distinguish requested models from confirmed ones. Run every implementation plan, execute exactly on Terra, and submit its rendered proof for independent Astra inspection. Use clarify for unresolved decisions. Keep an unavailable screening pending, including for demos.
 
 ## Check the edit before full production
 
-Follow the [sequence checks](docs/sequence.md). Confirm synchronized review capability before paid calls. For documentaries of at least two minutes, require source-backed visual leads, check the full timeline with `python -m studio coverage PROJECT` before dependency work, and screen the queued narrated pilot before releasing later scenes. Use `next PROJECT --compact` to keep large job lists on disk. Use `python -m studio delivery PROJECT` after verification. If it fails, report the block. Do not supply a custom render as a completed movie.
+Follow the [sequence checks](docs/sequence.md). Confirm synchronized review capability before paid calls. For documentaries of at least two minutes, require source-backed visual leads, check the full timeline with `python -m studio coverage PROJECT` before dependency work, and screen the queued narrated pilot before releasing later scenes. Use numbered claims to keep handoffs short. Use `python -m studio delivery PROJECT` after verification. If it fails, report the block. Do not supply a custom render as a completed movie.
 
 ## 1. Research
 
@@ -48,7 +48,7 @@ Require editorial_reviewer approval of the writing and delivery instructions.
 
 Have narrator use only Gemini 3.8 Flash TTS with the male Charon voice. Generate each section separately. Keep a consistent mature, warm, authoritative voice with clear articulation, natural pacing and restrained emotion. Use the writer’s section directions for emphasis, tone and pauses. Have editorial_reviewer listen to every take and send timing issues or requested wording changes to story_editor by section ID. Have the writer reconcile the script with measured speech before regenerating affected takes. Preserve the requested runtime without cutting words. Keep API credentials in environment secrets.
 
-## 4. Direct every scene
+## 4. Direct the whole film
 
 Assign the queued `scene.plan` task after voice approval. Have scene_director follow [scene direction](docs/direction.md) and [visual direction](docs/visuals.md). Read all 12 categories and 276 entries with `python -m studio pyramid`. Consider visual assets, cinematography, visual animation, motion graphics, evidence presentation, documentary scenes, storytelling and narrative, typography and text, editing and composition, transitions, visual styling, and audio and sound design.
 

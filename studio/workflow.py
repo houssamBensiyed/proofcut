@@ -126,6 +126,8 @@ class Run:
         self.plans = set()
         self.narration = {}
         self.techniques = {}
+        self.visited = {}
+        self.direction_approved = False
 
     def task(self, name, role, action, needs, *, outputs=(), inputs=None, form=None, kind="work"):
         if any(n not in self.done for n in needs):
@@ -183,6 +185,7 @@ class Run:
                 break
             job = {**job, "replaces": read(folder, "result")["receipt"]}
         self.ids[name] = folder.name
+        self.visited[name] = job
         if result:
             self.done[name] = result["receipt"]
             answer = result["answer"].copy()
@@ -963,6 +966,7 @@ class Run:
         self.direction()
         if self.ready:
             return
+        self.direction_approved = True
         self.visuals()
         if self.ready or through == "visuals":
             return
@@ -1575,7 +1579,7 @@ def evaluate(root, job, answer):
     )
 
 
-def complete(root, task):
+def complete(root, task, *, launch_name=None):
     job, folder, run = pending(root, task)
     answer = read(folder, "answer") if job["form"] else {}
     require(
@@ -1590,7 +1594,8 @@ def complete(root, task):
         job,
         answer,
         run.agents,
-        task_name=task_name(root, job["role"], task, (folder / "failures.json").exists()),
+        task_name=launch_name
+        or task_name(root, job["role"], task, (folder / "failures.json").exists()),
     )
     if assignments.expected(job["role"]) == assignments.TERRA:
         require("art_request" not in answer, "Only an Astra shot planner can submit an art_request")

@@ -73,7 +73,7 @@ def observe(root, entries):
         append(root, event, task_name=label, role=item["role"], name=item["name"])
 
 
-def launched(root, label, context, source):
+def launched(root, label, context, source, *, launch_name=None):
     active, _, _ = history(root)
     require(label in active, "Unknown or closed assignment. Run next PROJECT.")
     item = active[label]
@@ -84,7 +84,7 @@ def launched(root, label, context, source):
         "context": context,
         "context_source": source,
     }
-    assignments.identity(item, {"agent": agent}, {}, task_name=label)
+    assignments.identity(item, {"agent": agent}, {}, task_name=launch_name or label)
     if item.get("context") == context:
         return
     append(

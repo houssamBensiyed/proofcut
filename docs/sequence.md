@@ -42,7 +42,7 @@ The independent pilot reviewer must report timecoded observations, visible evide
 
 ## Keep the job record small
 
-Run `python -m studio next PROJECT --compact`. It prints counts and retains the complete, current list in workflow/next.json. Read the matching spawn objects locally. Record each launch in the delegation log. Give a specialist only its inputs, corrections and relevant recipe. Reuse current receipts. A catalog is a reference index, not a list of agents to launch. Do not flood the conversation with full handoff files. This option reduces repeated prompt content. It cannot meter model usage or set a billing cap.
+Use [the coordinator](orchestrator.md). Each claim supplies one small request and stores the full handoff on disk. Send only the selected instructions to each specialist. Reuse current work.
 
 ## Playback and delivery
 

@@ -12,12 +12,14 @@ dependencies = ["numpy>=1.26,<3", "scipy>=1.11,<2", "Pillow>=10.3,<14", "skia-py
 
 [project.scripts]
 documentary = "studio.__main__:main"
+proofcut = "orchestrator.__main__:main"
 
 [tool.setuptools]
-packages = ["studio", "studio.cinema"]
+packages = ["studio", "studio.cinema", "orchestrator"]
 
 [tool.ruff]
 line-length = 100
 
 [tool.setuptools.package-data]
+orchestrator = ["board.html"]
 studio = ["tracker.html", "pyramid.json", "recipes/*.json", "cinema/shaders/*"]

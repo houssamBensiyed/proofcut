@@ -23,6 +23,12 @@ Open this repository in Codex after [installation](#installation). Give it the t
 
 Codex keeps the film under `projects/<slug>/`. To resume, give Codex that folder and describe what should change. Keep a backup of the folder. Git ignores productions and their review history.
 
+### Resume a production
+
+Open **Studio.html** in the project folder to see active assignments, past attempts, reviews and approved scene techniques. **STATUS.md** gives a plain-text handover. Run `python -m orchestrator resume projects/ice` with your project folder after an interruption. See [the coordinator guide](docs/orchestrator.md) for dispatch, spending limits and backups.
+
+The director plans the entire film first. Independent approval of that plan unlocks the selected pyramid teams. Each component then passes through planning, execution and review.
+
 ### How the queue works
 
 | Stage | What the team checks |

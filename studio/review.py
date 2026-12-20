@@ -275,7 +275,7 @@ def prepare(root):
         # An old unqueued verdict cannot serve as the queued master screening.
         if snapshot == old["fingerprint"] and old.get("queued", False) == enabled(root):
             save(root / "out/review-status.json", {"cut": parent, "status": "pending verification"})
-            print("Identical cut. Continue existing reviews in", directory)
+            print("Identical cut. Continue the reviews listed in reviews/current.json.")
             return directory
         previous = outstanding(directory, old)
         if previous:
@@ -312,7 +312,7 @@ def prepare(root):
             save(directory / (role + ".json"), report)
     save(root / "reviews/current.json", {"cut": cut, "manifest": digest(packet)})
     save(root / "out/review-status.json", {"cut": cut, "status": "pending"})
-    print("Review candidate only. Independent final playback required in", directory)
+    print("Review copy. Independent playback is pending. See reviews/current.json.")
     return directory
 
 
@@ -506,7 +506,7 @@ def verify(root):
     }
     save(out, result)
     save(directory / "verdict.json", result)
-    print(json.dumps(result, indent=2))
+    print(json.dumps({k: result[k] for k in ("status", "roles", "pending", "changes")}, indent=2))
     require(
         status == "passed",
         "Review incomplete. See out/review-status.json and the current fixes.csv",

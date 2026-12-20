@@ -6,35 +6,16 @@ The [catalog](technique-coverage.md) links 276 teams. Each team has a planner, w
 
 ```sh
 python -m studio routes --choice 02 "Rack focus"
-python -m studio next "$P"
-python -m studio dispatch "$P" --shot V01
+python -m orchestrator resume "$P"
 ```
 
-The Python queue schedules work and checks returned files. Codex delegates it. Give the assigned agent the project path, task folder, model, effort and role. Use a fresh context for each role. Batch compatible tasks for the same role. Send only their instructions, inputs and media. If the host does not list nested roles, launch the explicit model in a fresh context with the task's generated `instructions.md` and `job.json`. The instructions contain the checked-in profile and the relevant department constraints. If the required model or playback is unavailable, leave the task pending.
+Use the [production coordinator](orchestrator.md) for every assignment, including review forms and commands. Run `python -m orchestrator resume PROJECT` on startup and after interruptions. Inspect open assignments before reserving anything. Run `python -m orchestrator claim PROJECT` once per ready job and send only its returned `spawn` object to the host. After launch run `python -m orchestrator start PROJECT NUMBER CONTEXT` with the actual host ID. For a host-returned task name add `--source task_name`. Give the agent its returned identity. After it returns, run `python -m orchestrator submit PROJECT NUMBER`. Never redispatch running work or treat an empty ready list as final approval.
 
 ## Record the dispatch
 
 After a successful launch, send the specialist the identity returned by the host and any explicit model confirmation. A host that returns only a task name provides enough information to proceed. No user override is needed.
 
-In `answer.json`, scene reviews and final reviews, keep the assigned role and add both source fields inside `agent`. For example, if the host returns only `/root/production_director_0123456789ab` after accepting a request for Astra, the specialist records
-
-```json
-{
-  "agent": {
-    "role": "production_director",
-    "context": "/root/production_director_0123456789ab",
-    "context_source": "task_name",
-    "model": "gpt-6.3-astra",
-    "model_source": "requested"
-  }
-}
-```
-
-- Prefer the host’s `agent_id` and set `context_source` to `host_id`. Otherwise copy the name returned by `spawn_agent` or listed by `list_agents` and set `context_source` to `task_name`. Keep the entire canonical path when supplied, including parents such as `/root/editor/researcher_a1b2c3d4e5f6`. Never infer an identity from the proposed request label or construct a path.
-- Record the explicitly requested model. Set `model_source` to `requested` unless the host explicitly confirms the running model, in which case use `confirmed`. Model availability and a successful launch alone do not confirm it.
-- Leave the assignment pending on a failed launch, a missing identity, a reported model or role mismatch, or missing required playback. Never reuse a context across roles.
-
-The queue validates the role and model, checks the returned task name against the current assignment on submission and keeps the source fields in the receipt. Existing three-field records remain readable as declarations without confirmation. Local Python cannot authenticate a remote model or establish that someone watched a movie.
+Numbered answers contain the specialist’s work. Python attaches the launch and approved plan automatically. On separate scene and final review forms record the requested model, actual context, context source and model source. Use confirmed only for explicit host confirmation.
 
 ## Check Codex dispatch
 
@@ -49,10 +30,7 @@ The check first inspects the host's `spawn_agent` tool without injecting a role.
 
 For a live run, use a Codex host with the requested models and a shared checkout.
 
-1. Run `python -m studio next "$P"`. Give the host's `spawn_agent` tool the exact `spawn` object for one ready entry. The fresh agent reads its own profile instructions and job from disk. This works without a native role selector. After clearance, `dispatch` also groups the same requests in `spawns`, parallel to `briefs`. Dispatch each job once.
-2. [Record the dispatch](#record-the-dispatch). On resume, compare an existing answer with the original dispatch or the host’s agent list. Submit a matching, complete answer once. If the host still lists the same specialist for an unfinished assignment, send it the refreshed handoff and its returned identity. For a worker retry, use the new launch from `next`.
-3. The specialist writes its assigned files and fills the existing form. Keep an empty `checks` object empty. Record item observations under `items`. The coordinator runs `complete` with the current task hash, then repeats `next`. A command without a task hash uses its own form and command.
-4. For a first technical failure, record `fail` and use the retry request. The worker reads `failures.json` without repeating successful paid work. The next failure goes to Astra for a recovery plan.
+Use one [numbered assignment](orchestrator.md) per launch. Submit commands and external reviews with the same process.
 
 ## Lock render settings
 
@@ -64,15 +42,15 @@ Astra fills `answer.json.render_specs` for exactly the paths in the planning for
 - **Proof.** State the framing, lighting, exact time and expected visible result, including how to inspect a set before the final camera and lights exist. Keep temporary proof setups outside the final shot files. Specify timing and lighting for the actual shot.
 - **2D.** Give exact layer order, type, anchors, timing and motion data for the selected renderer. For a generated or edited asset, retain the directed image binding. Never replace a missing asset with a drawing.
 
-Terra receives the confirmed objects under `job.inputs.implementation_plan.render_specs`. From the checkout run the following with the **worker's** current hash.
+Terra receives the confirmed objects under `job.inputs.implementation_plan.render_specs`. From the checkout run the following with the **worker's** assignment number.
 
 ```sh
-python -m studio apply-plan "$P" "$TASK_HASH"
+python -m studio apply-plan "$P" "$NUMBER"
 ```
 
 The command writes only the listed JSON files. It does not create the media, complete the job or approve anything. Build the directed assets and proofs, run the assigned renderer, and record evidence. The queue checks the submitted data against Astra’s objects. A correct receipt alone cannot authorize a changed value. File order and whitespace are immaterial, while added fields, substitutions and omissions fail.
 
-For a conflict, use `clarify` before continuing. When a renderer discovers an error in a direct input, identify that input explicitly. For example, `python -m studio clarify "$P" "$TASK_HASH" "The lens track crosses the subject on frame 64" --dependency V01.camera` reopens the camera plan. The worker cannot redirect an unrelated assignment. A review correction to an assigned recipe reopens its Astra planner automatically, even if the reviewer named the worker. Run `next` again.
+For a conflict, use `clarify` before continuing. When a renderer discovers an error in a direct input, identify that input explicitly. For example, `python -m studio clarify "$P" "$NUMBER" "The lens track crosses the subject on frame 64" --dependency V01.camera` reopens the camera plan. The worker cannot redirect an unrelated assignment. A review correction to an assigned recipe reopens its Astra planner automatically, even if the reviewer named the worker. Run `next` again.
 
 Independent Astra reviewers compare the actual rendered frames in motion with the narrative intent and references. Reject a poor design even if its settings match. A matched recipe cannot establish taste, asset fidelity or playback. Record specific observations and timecoded corrections. Check the new proof and the resulting shot before release.
 
@@ -91,7 +69,7 @@ The light rig can proceed independently after set approval. The 3D render planne
 
 **Planning.** Start from the director's independently cleared brief. Fill `sequence`, `constraints`, `proof`, and every generated entry in `decisions` and `tests`. Use the exact units, timing, references, placement, inputs and parameter values. Define what is visible or audible at the test time. Include an isolated preview setup if a final camera or light rig is not ready. A planner cannot silently change the sealed treatment. Return such a conflict to scene direction.
 
-**Execution.** Copy the value of `job.upstream[job.inputs.planner]` into `plan_receipt`. Read the attached plan and corrections. Use `inputs.implementation_plan` for implementation work, `film.json` for the writer’s voice directions and the draft cues for sound collection. Each research, narration and collection response also requires a plan receipt and distinct evidence. Keep the generated worker fields exactly as supplied. For shot timing, use the approved narration file and hash in `inputs.narration` when present. Produce only the assigned files. Fill `execution` in order and `evidence` for each field with its actual file, binding, coordinates or frame numbers. Multiple techniques sharing an output have one integrating writer. Extra specialists produce reusable implementation data in `out/components/` and a real clip in `out/proofs/`. The owner receives the approved files and their hashes. Preserve their data and report where each was connected.
+**Execution.** Read the attached plan and corrections. Use `inputs.implementation_plan` for implementation work, `film.json` for the writer’s voice directions and the draft cues for sound collection. Each research, narration and collection response also requires distinct evidence. Keep the generated worker fields exactly as supplied. For shot timing, use the approved narration file in `inputs.narration` when present. Produce only the assigned files. Fill `execution` in order and `evidence` for each field with its actual file, binding, coordinates or frame numbers. Multiple techniques sharing an output have one integrating writer. Extra specialists produce reusable implementation data in `out/components/` and a real clip in `out/proofs/`. The owner receives the approved files. Preserve their data and report where each was connected.
 
 **Proof.** Style, layout and lighting use rendered PNGs. Artwork uses the exact registered PNGs. Set and camera proofs use the shot's frame count at 24 fps. Use isolated preview files for unfinished components. Never overwrite production shots or approved inputs to make a proof. The shot renderer runs only on its own assignment. A completed movie or insert serves as its own moving proof.
 
@@ -105,13 +83,13 @@ If a shot needs new artwork, a reference edit or registered reuse, the implement
 
 For an edit also supply `reference` and `preserve`. Use a separate ID for artwork accompanying a record, measurement or native mesh. On a recorded scene include a placement or name an animated insert. For a 3D reconstruction use mapped artwork on genuine geometry. Review [the full method rules](pyramid.md) before submitting.
 
-On `complete` the queue validates and records the request under `workflow/art-requests/`, updates the draft in `techniques.json` and withholds execution. The scene director refreshes the affected dependency form. Independent scene clearance must pass again. Run `next` for fresh task hashes. The artwork team now plans, executes and inspects the directed PNGs before use. A Terra worker with a missing decision uses `clarify`. For a defect in previously rendered artwork the Astra reviewer uses `image_edit` to preserve the actual returned pixels.
+On `complete` the queue validates and records the request under `workflow/art-requests/`, updates the draft in `techniques.json` and withholds execution. The scene director refreshes the affected dependency form. Independent scene clearance must pass again. Run `next` for fresh assignment numbers. The artwork team now plans, executes and inspects the directed PNGs before use. A Terra worker with a missing decision uses `clarify`. For a defect in previously rendered artwork the Astra reviewer uses `image_edit` to preserve the actual returned pixels.
 
 ## Return a defect
 
-- Terra reports a missing decision with `python -m studio clarify "$P" TASK_HASH "Which source range covers the last 48 frames?"`. This reopens the responsible Astra plan. Use `fail` for technical errors.
+- Terra reports a missing decision with `python -m studio clarify "$P" NUMBER "Which source range covers the last 48 frames?"`. This reopens the responsible Astra plan. Use `fail` for technical errors.
 - Astra sets `decision` to `revise`, selects an allowed `target` and `item`, and gives the exact defect time, parameter changes in `fix` and visible or audible `retest`. A worker correction preserves the approved plan. A planning error returns to the listed planner.
-- After the assigned agent returns, run `python -m studio complete "$P" TASK_HASH` with the full hash from `next`. Re-run `next`. Reviews block downstream work until they pass. Changing a reviewed file or plan invalidates its dependent receipts. A replaced output gets a fresh task hash and blank answer. Use the new hash and preserve the old task folder. Rejected media must change before that screening can pass. For narration returned to the writer, a changed placement of the affected take also qualifies for fresh listening.
+- After the assigned agent returns, run `python -m studio complete "$P" NUMBER` with the number from the claim. Re-run `next`. Reviews block downstream work until they pass. Changing a reviewed file or plan invalidates its dependent receipts. A replaced output gets a fresh assignment number and blank answer. Use the new number and preserve the old task folder. Rejected media must change before that screening can pass. For narration returned to the writer, a changed placement of the affected take also qualifies for fresh listening.
 
 ## Maintain the catalog
 

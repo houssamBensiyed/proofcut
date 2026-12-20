@@ -104,6 +104,9 @@ def identity(job, answer, previous, *, task_name=None):
     token = name.rpartition("_")[2]
     label = len(token) == TASK_TOKEN_LENGTH and re.fullmatch("[0-9a-f]+", token)
     role_label = label and name == task_label(job["role"], token)
+    role_label = role_label or bool(
+        re.fullmatch(re.escape(job["role"][:TASK_ROLE_LENGTH]) + r"_job_[1-9][0-9]*", name)
+    )
     if agent.get("context_source") == "task_name":
         # Compare the exact label at submission, but keep receipts portable when
         # a project moves. The original label incorporates the launch directory.

@@ -1,6 +1,6 @@
 # Run a production with Terra and Astra
 
-Prefer **Terra 6.1** as coordinator. If the main model is fixed, use that session to run the queue and delegate the returned assignments with their explicit models. Astra 6.3 makes creative decisions, writes the complete script and reviews the actual results. Terra workers implement those decisions. Python performs local scheduling, form generation, hashing, rendering and validation.
+Prefer **Terra 6.1** as coordinator. If the main model is fixed, use that session to run the queue and delegate the returned assignments with their explicit models. Astra 6.3 makes creative decisions, writes the complete script and reviews the actual results. Terra workers implement those decisions. Python performs local scheduling, form generation, file checks, rendering and validation.
 
 Read [the specialist handoff](specialists.md) before dispatch. It defines the per-dependency decisions, proofs, dispatch records, clarification command and correction loop. Follow [the dispatch format](specialists.md#record-the-dispatch) in task answers and separate reviews. The queue accepts legacy receipts with a valid role, model and context. When a saved identity is invalid, `next` issues a replacement task and preserves the original files and receipt. Keep the production files and reuse unchanged inputs.
 
@@ -18,16 +18,13 @@ python -m studio next "$P"
 
 New productions start with the queue enabled. For an existing production, back up its work, run `python -m studio enable "$P"` once and start with `next`. Existing files stay in place. Submit their actual work through the new approvals. Legacy projects without `workflow/brief.json` retain their files and offline inspection commands. Run `enable` before dispatching agents.
 
-1. Run `next`. Use each ready entry’s [explicit host dispatch request](specialists.md#check-codex-dispatch) once. For each ready assignment give the specified role the project path, the host ID or returned task name, the printed instructions file, job folder, relevant guide and referenced evidence or media. Batch ready jobs for the same role. Run independent branches concurrently. Avoid sending the whole conversation, application code or other shots to a review agent.
-2. A job folder contains `job.json` with inputs, dependencies, expected outputs and any corrections. The assigned role writes exactly those outputs and fills `answer.json` if present. Treat the job and all submitted receipts as read-only. Use paths relative to the production. The coordinator must never fill a reviewer’s answers.
-3. After the assigned agent returns, run `python -m studio complete "$P" TASK_HASH` with the task value from `next`. Supply multiple task hashes in one command for a ready batch. It checks current prerequisites and files before saving a receipt. If the entry has no task hash, perform the requested command or independent review directly. Scene direction and final reviews have their own versioned forms.
-4. Repeat `next` after each batch. `dispatch "$P"` groups ready job paths and their corresponding `spawns` by model and role after scene clearance. Add `--shot V01` to limit a repair. A blank filtered batch says nothing about other assignments. A finished queue requires a current successful final verification.
+Use the [production coordinator](orchestrator.md) for every assignment, including review forms and commands. Run `python -m orchestrator resume PROJECT` on startup and after interruptions. Inspect open assignments before reserving anything. Run `python -m orchestrator claim PROJECT` once per ready job and send only its returned `spawn` object to the host. After launch run `python -m orchestrator start PROJECT NUMBER CONTEXT` with the actual host ID. For a host-returned task name add `--source task_name`. Give the agent its returned identity. After it returns, run `python -m orchestrator submit PROJECT NUMBER`. Never redispatch running work or treat an empty ready list as final approval.
 
-If a worker encounters a technical failure, record `python -m studio fail "$P" TASK_HASH "cause and attempted remedy"`. Read failures.json. One retry may fix the technical cause while preserving the brief. A second failure routes the evidence to Astra for a specific recovery plan and retest. A creative change always goes to the relevant Astra planner for renewed approval. Preserve cached takes and assets. Never retry a paid operation blindly. Report only actual usage supplied by the host.
+If a worker encounters a technical failure, record `python -m studio fail "$P" NUMBER "cause and attempted remedy"`. Read failures.json. One retry may fix the technical cause while preserving the brief. A second failure routes the evidence to Astra for a specific recovery plan and retest. A creative change always goes to the relevant Astra planner for renewed approval. Preserve cached takes and assets. Never retry a paid operation blindly. Report only actual usage supplied by the host.
 
-The [render settings](specialists.md#lock-render-settings) for original shots come from the owning Astra planners. A Terra worker with `render_specs` runs `python -m studio apply-plan "$P" TASK_HASH` before building proof or rendering. Use `clarify` for missing values and `--dependency` for a conflict in a direct input. On a recipe revision, wait for the new Astra plan and use the newly issued worker task. Existing productions can request new plans for affected branches after this upgrade.
+The [render settings](specialists.md#lock-render-settings) for original shots come from the owning Astra planners. A Terra worker with `render_specs` runs `python -m studio apply-plan "$P" NUMBER` before building proof or rendering. Use `clarify` for missing values and `--dependency` for a conflict in a direct input. On a recipe revision, wait for the new Astra plan and use the newly issued worker task. Existing productions can request new plans for affected branches after this upgrade.
 
-For films of at least two minutes, follow the [sequence checks](sequence.md). Confirm playback capability before paid work. Run `python -m studio coverage "$P"` on the proposed shots before filling dependency forms. The queue holds later shots until the narrated opening passes independent review. Run `python -m studio next "$P" --compact` to keep the full handoffs in workflow/next.json and show only counts in chat.
+For films of at least two minutes, follow the [sequence checks](sequence.md). Confirm playback capability before paid work. Run `python -m studio coverage "$P"` on the proposed shots before filling dependency forms. The queue holds later shots until the narrated opening passes independent review. Use numbered claims to limit handoffs.
 
 ## Editorial and visual direction
 
@@ -54,7 +51,7 @@ The [resolver](../studio/dependencies.py) combines each mode with [individually 
 
 Typography, parallax and masks activate when selected. Use standard for a focus pull, mapped textures or skinning. For deep focus specify the intended sharp range and disabled blur. Give Astra the printed form paths under plans/. The director fills each field with concrete instructions, including measurements, frame numbers, subjects, named assets, source windows and observable tests. Blank or placeholder fields block scene review. Plan artwork and any external sources here. Escalate missing source decisions to the director.
 
-The director fills `heard`, `playback_method` and `selection` in the task answer. Submit `scene.plan` with `complete`. This records the selected scenes, all generated implementation files, reference images and recorded excerpts. Changes to these inputs reopen the director assignment. Run scene-review, submit independent decisions with seal techniques and require clearance. The seal covers the plans and reference hashes. Keep completed forms. Use exact 24 fps frame counts at offset zero. Retain recorded speech on interview source clips. Follow the [component and artwork workflow](pyramid.md). Complete execution entries for the assigned steps, review all component proofs before assembly, then screen every finished shot. Use the clips mapping in the picture job.
+The director fills `heard`, `playback_method` and `selection` in the task answer. Submit `scene.plan` with `complete`. This records the selected scenes, all generated implementation files, reference images and recorded excerpts. Changes to these inputs reopen the director assignment. Run scene-review, submit independent decisions with seal techniques and require clearance. The seal covers the plans and referenced files. Keep completed forms. Use exact 24 fps frame counts at offset zero. Retain recorded speech on interview source clips. Follow the [component and artwork workflow](pyramid.md). Complete execution entries for the assigned steps, review all component proofs before assembly, then screen every finished shot. Use the clips mapping in the picture job.
 
 ## Review and correction
 
@@ -62,7 +59,7 @@ Fill checks for each assigned technique using the actual result. A review job li
 
 For approval set decision to approve. For revise set item to the affected ID, name one listed target and give the precise change and observable retest. A change to camera focus reopens the camera job and integrated render. The light rig remains current. Astra watches the changed movie again. A rejected file cannot pass by resubmitting the same bytes.
 
-Animation workers submit the movie and its renderer-generated `shots/ID.render.json`. Standard 2D uses `python -m studio.motion2d PROJECT ID`. The queue rechecks movie and input hashes on resume, including external files used by the renderer. A changed font, plate, image or GLB can reopen work even when the recipe text is unchanged. Older queued 2D jobs without a receipt need a new render and playback review. Use `next` for current tasks and keep the existing history.
+Animation workers submit the movie and its renderer-generated `shots/ID.render.json`. Standard 2D uses `python -m studio.motion2d PROJECT ID`. The queue rechecks movie and inputs on resume, including external files used by the renderer. A changed font, plate, image or GLB can reopen work even when the recipe text is unchanged. Older queued 2D jobs without a receipt need a new render and playback review. Use `next` for current tasks and keep the existing history.
 
 ## Music and effects
 
@@ -80,12 +77,7 @@ After approval, Astra issues export.plan. Terra aligns captions, runs export and
 
 The queue records each newly ready assignment before filtering by shot. A `ready` event means a specialist is needed. A `launched` event records what the coordinator observed in the host. Only the host can confirm that an agent actually started.
 
-After each successful launch, use the exact `spawn.task_name` from the ready entry and the host-returned context. Choose one command according to the identifier the host supplied.
-
-```sh
-python -m studio launched "$P" "$SPAWN_TASK_NAME" "$HOST_ID" --source host_id
-python -m studio launched "$P" "$SPAWN_TASK_NAME" "$FULL_TASK_PATH" --source task_name
-```
+Use the numbered assignment and the host-returned identity with the [start command](orchestrator.md).
 
 Run `python -m studio audit "$P"` after dispatch, when resuming and before delivery. The command rebuilds the current queue and refreshes `workflow/delegation-audit.json`. The snapshot also refreshes on `next`, `status` and queued `dispatch`. The chronological log is `workflow/delegations.jsonl`. Keep both with the private production.
 
@@ -96,6 +88,6 @@ Run `python -m studio audit "$P"` after dispatch, when resuming and before deliv
 | `discrepancies` | Inspect the timestamp, task name and reported contexts. A result or failure without a launch record, a mismatched identity or an unrecorded command leaving the queue needs investigation. |
 | `unlogged_receipts` | Verify the original records. Older projects may have valid receipts from before logging began. |
 
-The audit exits with status 1 for missing launches, discrepancies or unlogged receipts. Pending results alone are expected while agents work. Historical findings persist even when the next stage starts. A superseded task may have been invalidated by an upstream change. A command leaving the queue does not prove a review passed. Check the review form and verdict separately.
+Check the detailed audit file for unlaunched work. The coordinator reports unresolved discrepancies and open provider calls. Pending results alone are expected while agents work. Historical findings persist even when the next stage starts. A superseded task may have been invalidated by an upstream change. A command leaving the queue does not prove a review passed. Check the review form and verdict separately.
 
 The audit covers the work the queue requires at each stage it observes. It cannot discover an assignment missing from the workflow definition, independently authenticate host activity or certify playback. Keep the production gates and final `verify` check in place.

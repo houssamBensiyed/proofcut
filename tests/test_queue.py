@@ -86,6 +86,24 @@ class Queue(Project):
     def finish(self, name, **fields):
         self.submit(self.task(name), **fields)
 
+    def reserve_fixture(self, role, context=None, source="host_id", *, task=None):
+        from orchestrator import engine, store
+
+        engine.resume(self.root)
+        with store.session(self.root) as db:
+            row = store.one(
+                db,
+                "SELECT * FROM jobs WHERE role=? AND task IS ? AND present AND state IN ('ready','running')",
+                role,
+                task,
+            )
+        self.assertIsNotNone(row, role)
+        number = row["id"]
+        if row["state"] == "ready":
+            engine.claim(self.root, number)
+            engine.start(self.root, number, context or f"fixture-{number}", source)
+        return number
+
     def submit(self, task, **fields):
         name = task["name"]
         folder = self.root / task["folder"]
@@ -184,7 +202,17 @@ class Queue(Project):
                 "model": task["model"],
             }
             plan.save(folder / "answer.json", {**answer, **fields})
-        workflow.complete(self.root, task["task"])
+        if getattr(self, "coordinated", False):
+            from orchestrator import engine, handoff
+
+            number = self.reserve_fixture(task["role"], task=task["task"])
+            submitted = plan.read(folder, "answer")
+            submitted.pop("agent")
+            submitted.pop("plan_receipt", None)
+            plan.save(handoff.directory(self.root, number) / "answer.json", submitted)
+            engine.submit(self.root, number)
+        else:
+            workflow.complete(self.root, task["task"])
 
     def setup_plan(self, *, submit=True):
         self.audio()
@@ -220,7 +248,20 @@ class Queue(Project):
             self.put(path[:-5], fill(self.get(path[:-5])))
         if submit:
             self.finish("scene.plan")
-            self.approve_plan()
+            if getattr(self, "coordinated", False):
+                from orchestrator import engine
+
+                number = self.reserve_fixture("finishing_editor")
+                folder = direction.prepare(self.root)
+                engine.submit(self.root, number)
+                number = self.reserve_fixture(direction.REVIEWER, "fixture-scene-review")
+                plan.save(folder / "review.json", self.reviewed(folder))
+                engine.submit(self.root, number)
+                number = self.reserve_fixture("finishing_editor")
+                plan.seal(self.root, "techniques")
+                engine.submit(self.root, number)
+            else:
+                self.approve_plan()
         return paths
 
     def test_audit_distinguishes_preparation_launch_and_completion(self):
@@ -1458,6 +1499,9 @@ class Queue(Project):
         )
 
     def test_full_scored_and_effects_review(self):
+        from orchestrator import engine
+
+        self.coordinated = True
         self.setup_plan()
         self.finish("style")
         for task in ("set", "camera", "light"):
@@ -1666,9 +1710,17 @@ class Queue(Project):
                 item.update(decision="pass", evidence="Synthetic evidence for " + item_id)
                 if "heard_tone" in item:
                     item.update(heard_tone="Synthetic tone", fit_to_words="Synthetic comparison")
+            agent = report["agent"]
+            number = self.reserve_fixture(
+                report["reviewer"], agent["context"], agent.get("context_source", "host_id")
+            )
             plan.save(folder / (key + ".json"), report)
+            engine.submit(self.root, number)
         self.assertEqual(self.task("finishing_editor")["role"], "finishing_editor")
+        number = self.reserve_fixture("finishing_editor")
         review.verify(self.root)
+        delivered = engine.submit(self.root, number)
+        self.assertEqual(delivered["masters"], ["out/Film.mp4", "out/Voice-only.mp4"])
         self.assertEqual(workflow.ready(self.root), [])
         self.assertEqual(
             spotting.checksum(self.root / "out/Film.mp4"),

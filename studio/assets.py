@@ -25,6 +25,10 @@ DIRECTION = (
 )
 
 
+class QuotaExhausted(ValueError):
+    """All requests were declined before generation."""
+
+
 class ProviderError(ValueError):
     def __init__(self, status):
         self.status = status
@@ -62,10 +66,30 @@ def gemini_keys():
     return deque(dict.fromkeys(slots[i] for i in sorted(slots) if slots[i]))
 
 
+def spoken_text(section):
+    """Apply exact whole-word pronunciation cues once, without rewriting captions."""
+    text = section["text"]
+    cues = section.get("pronunciations", {})
+    require(isinstance(cues, dict), "Use a pronunciation map")
+    if not cues:
+        return text
+    for word, reading in cues.items():
+        require(
+            isinstance(word, str)
+            and word.isalpha()
+            and isinstance(reading, str)
+            and len(reading) <= 64
+            and all(part.isalpha() for part in reading.split("-")),
+            "Use a single word and a phonetic spelling with optional hyphens",
+        )
+        require(re.search(r"\b" + word + r"\b", text), f"Unused pronunciation for {word}")
+    return re.sub(r"\b\w+\b", lambda m: cues.get(m[0], m[0]), text)
+
+
 def voice_request(section):
     item = {
         "type": "text",
-        "text": section["text"],
+        "text": spoken_text(section),
         "annotations": [{"type": "speech_metadata", "style": DIRECTION + section["direction"]}],
     }
     return {
@@ -101,7 +125,7 @@ def request_take(section, keys):
                     f"{section['id']} reached Gemini quota (HTTP 429). Retrying with the next key.",
                     file=sys.stderr,
                 )
-    raise ValueError(
+    raise QuotaExhausted(
         f"Gemini quota exhausted (HTTP 429) for all configured keys at {section['id']}. "
         "Add a key with available quota or wait for a reset, then rerun the voice command."
     )
@@ -159,26 +183,32 @@ def narrate(root, only=None):
             archive.parent.mkdir(exist_ok=True)
             out.replace(archive)
         require(len(sections) > 1, "Divide the script into at least two spoken sections before TTS")
-        reply = request_take(section, keys)
-        parts = [
-            p
-            for s in reply["steps"]
-            if s["type"] == "model_output"
-            for p in s.get("content", [])
-            if p["type"] == "audio"
-        ]
+        from orchestrator.store import paid
+
         require(
-            len(parts) == 1,
-            "Expected exactly one audio part. Review the response format before continuing.",
+            keys, "Set GEMINI_API_KEY or a numbered Gemini key in the environment for narration."
         )
-        pcm = voice_pcm(parts[0])
-        out.parent.mkdir(parents=True, exist_ok=True)
-        temp = out.with_suffix(".partial")
-        with wave.open(str(temp), "wb") as w:
-            w.setparams((1, 2, 24000, 0, "NONE", "NONE"))
-            w.writeframes(pcm)
-        temp.replace(out)
-        print(out.name, round(len(pcm) / 48000, 2), "s")
+        with paid(root, "voice.record", "Narration " + section["id"]):
+            reply = request_take(section, keys)
+            parts = [
+                p
+                for s in reply["steps"]
+                if s["type"] == "model_output"
+                for p in s.get("content", [])
+                if p["type"] == "audio"
+            ]
+            require(
+                len(parts) == 1,
+                "Expected exactly one audio part. Review the response format before continuing.",
+            )
+            pcm = voice_pcm(parts[0])
+            out.parent.mkdir(parents=True, exist_ok=True)
+            temp = out.with_suffix(".partial")
+            with wave.open(str(temp), "wb") as w:
+                w.setparams((1, 2, 24000, 0, "NONE", "NONE"))
+                w.writeframes(pcm)
+            temp.replace(out)
+        print(section["id"], round(len(pcm) / 48000, 2), "s")
 
 
 def jobs(root, shot=None):
@@ -485,8 +515,11 @@ def artwork(root, generate=False, imported=None, model=None, shot=None):
                 break
             for job in pending:
                 require(job["operation"] != "reuse", "Missing approved artwork for reuse")
-                generate_art(root, job, model or "gpt-image-1.5")
-                require(cached(root, job), "Image generation did not produce a valid receipt")
+                from orchestrator.store import paid
+
+                with paid(root, str(shot) + ".art", "Artwork " + str(shot)):
+                    generate_art(root, job, model or "gpt-image-1.5")
+                    require(cached(root, job), "Image generation did not produce a valid receipt")
     tasks = jobs(root, shot)
     pending = [j for j in tasks if not cached(root, j)]
     name = shot + ".art-requests" if shot else "art-requests"
