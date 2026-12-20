@@ -38,7 +38,17 @@ CREATE TABLE IF NOT EXISTS calls(
 CREATE TABLE IF NOT EXISTS settings(name TEXT PRIMARY KEY, value INTEGER NOT NULL);
 INSERT OR IGNORE INTO settings VALUES('parallel', 3), ('launches', -1), ('paid', -1), ('tokens', -1);
 CREATE TABLE IF NOT EXISTS usage(job INTEGER PRIMARY KEY REFERENCES jobs, tokens INTEGER CHECK(tokens>=0));
-PRAGMA user_version=1;
+"""
+RUNTIME_SCHEMA = """
+CREATE TABLE IF NOT EXISTS executions(
+ job INTEGER PRIMARY KEY REFERENCES jobs, attempt INTEGER NOT NULL,
+ phase TEXT NOT NULL, pid INTEGER, hostname TEXT NOT NULL,
+ started INTEGER NOT NULL DEFAULT (unixepoch()), heartbeat INTEGER,
+ activity INTEGER, last_event TEXT, items INTEGER NOT NULL DEFAULT 0,
+ events INTEGER NOT NULL DEFAULT 0, changed INTEGER NOT NULL DEFAULT 0,
+ exit_code INTEGER, detail TEXT NOT NULL DEFAULT ''
+);
+PRAGMA user_version=2;
 """
 ACTIVE = ("reserved", "running", "submitting")
 
@@ -114,7 +124,7 @@ def commit(db, root):
 
 
 @contextmanager
-def session(root):
+def session(root, *, checkpoint=True):
     path = location(root)
     require(
         (root / "workflow/brief.json").is_file(), "Run studio init or enable on this project first."
@@ -130,17 +140,23 @@ def session(root):
         db.execute("PRAGMA journal_mode=WAL")
         db.execute("PRAGMA synchronous=FULL")
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        require(version in (0, 1), "This studio needs a newer version of ProofCut.")
+        require(version in (0, 1, 2), "This studio needs a newer version of ProofCut.")
         if not version:
             require(
                 not (path.parent / "checkpoint.sqlite").exists(),
                 "Empty database. Restore the checkpoint first.",
             )
             db.executescript(SCHEMA)
+        if version < 2:
+            db.executescript(RUNTIME_SCHEMA)
         db.execute("BEGIN IMMEDIATE")
         yield db
         if db.total_changes:
-            commit(db, root)
+            if checkpoint:
+                commit(db, root)
+            else:
+                # Polling never changes the queue. Avoid copying the whole database per tick.
+                db.commit()
     finally:
         db.close()
         lock.close()
@@ -168,9 +184,16 @@ def paid(root, name, item):
     if not managed(root):
         yield
         return
+    from . import runtime
+
     with session(root) as db:
         active = one(db, "SELECT id FROM jobs WHERE name=? AND present=1 AND state='running'", name)
-        require(active, "Start the assigned worker before generating media.")
+        require(
+            active
+            and runtime.status(root, active["id"], runtime.execution(db, active["id"]))
+            == "running",
+            "Start the assigned worker before generating media.",
+        )
         require(
             not one(db, "SELECT id FROM calls WHERE item=? AND state='pending'", item),
             f"{item} has an unresolved provider request. Check the provider before using resolve.",

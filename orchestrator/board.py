@@ -7,6 +7,7 @@ from pathlib import Path
 from studio import assignments, coverage, dependencies, recipes, specialists
 from studio.plan import read
 
+from . import runtime
 from .queue import STAGES, readable
 from .store import ACTIVE, atomic, limits, rows, uncertain
 
@@ -104,6 +105,7 @@ def publish(root, db, run, issues, masters):
         outputs.setdefault(r["job"], []).append(
             {"name": readable(Path(r["path"]).name), "path": r["stored"]}
         )
+    executions = {e["job"]: e for e in rows(db, "SELECT * FROM executions")}
     jobs = []
     for rec in records:
         row = {
@@ -120,6 +122,28 @@ def publish(root, db, run, issues, masters):
                 "updated",
             )
         }
+        row["active"] = rec["state"] in ACTIVE
+        observation = executions.get(rec["id"])
+        if observation:
+            row["progress"] = {
+                k: observation[k]
+                for k in (
+                    "attempt",
+                    "pid",
+                    "started",
+                    "heartbeat",
+                    "activity",
+                    "last_event",
+                    "items",
+                    "events",
+                    "changed",
+                    "exit_code",
+                    "detail",
+                )
+            }
+            row["progress"]["thread"] = rec["actor"]
+        if row["active"]:
+            row["state"] = runtime.status(root, rec["id"], observation)
         team = assignments.catalog().get(rec["role"])
         row.update(
             role=(team[0][1] + " " + team[1]) if team else rec["role"].replace("_", " "),
@@ -131,7 +155,7 @@ def publish(root, db, run, issues, masters):
         )
         jobs.append(row)
     ready = [r for r in jobs if r["state"] == "ready" and r["present"]]
-    live = [r for r in jobs if r["state"] in ACTIVE]
+    live = [r for r in jobs if r["active"]]
     stages = [r["stage"] for r in live + ready]
     stage = stages[0] if stages else "Delivery"
     if (
@@ -191,6 +215,11 @@ def publish(root, db, run, issues, masters):
     md = [f"# {title}", "", f"**{summary}**", "", *data["issues"], "", "## Current assignments", ""]
     for r in live + ready:
         md.append(f"- {r['id']} · {r['title']} · {r['phase']} · {r['state']}")
+        if progress := r.get("progress"):
+            md.append(
+                f"  - Attempt {progress['attempt']}, {progress['items']} completed CLI items, "
+                f"{progress['changed']} changed files. {progress['detail']}"
+            )
     for r in requests:
         md.append(f"- Check provider request {r['id']} for {r['item']} before retrying.")
     md.extend(["", "## Approved scene direction", ""])
@@ -211,7 +240,9 @@ def publish(root, db, run, issues, masters):
     atomic(root / "STATUS.md", "\n".join(md) + "\n")
 
     def short(r):
-        return {k: r[k] for k in ("id", "title", "phase", "state", "revision")}
+        return {
+            k: r[k] for k in ("id", "title", "phase", "state", "revision", "progress") if k in r
+        }
 
     return {
         "stage": summary,

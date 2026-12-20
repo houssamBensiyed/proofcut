@@ -1,12 +1,12 @@
 # Run a production with Terra and Astra
 
-Prefer **Terra 6.1** as coordinator. If the main model is fixed, use that session to run the queue and delegate the returned assignments with their explicit models. Astra 6.3 makes creative decisions, writes the complete script and reviews the actual results. Terra workers implement those decisions. Python performs local scheduling, form generation, file checks, rendering and validation.
+Use the Python scheduler to launch specialists with their assigned models. Astra 6.3 makes creative decisions, writes the complete script and reviews the actual results. Terra workers implement those decisions. Python performs local scheduling, form generation, file checks, rendering and validation.
 
 Read [the specialist handoff](specialists.md) before dispatch. It defines the per-dependency decisions, proofs, dispatch records, clarification command and correction loop. Follow [the dispatch format](specialists.md#record-the-dispatch) in task answers and separate reviews. The queue accepts legacy receipts with a valid role, model and context. When a saved identity is invalid, `next` issues a replacement task and preserves the original files and receipt. Keep the production files and reuse unchanged inputs.
 
 ## Coordinator loop
 
-From an editable checkout, check `python -m studio routes` once. Verify the host offers the specified model for each assignment. Independent review uses a fresh Astra context. Stop the affected branch if a required model or playback capability is unavailable. Python cannot launch Codex agents, change the main model, authenticate who edited a local file or prove that a reviewer watched a movie.
+From an editable checkout, check `python -m studio routes` once. Verify the host offers the specified model for each assignment. Independent review uses a fresh Astra context. Stop the affected branch if a required model or playback capability is unavailable. Python observes its own local CLI children. It cannot monitor independently spawned chat agents, authenticate who edited a local file or prove that a reviewer watched a movie.
 
 Set `SLUG` to a new folder name, `TOPIC` to the full subject and `MINUTES` to the requested runtime.
 
@@ -18,7 +18,7 @@ python -m studio next "$P"
 
 New productions start with the queue enabled. For an existing production, back up its work, run `python -m studio enable "$P"` once and start with `next`. Existing files stay in place. Submit their actual work through the new approvals. Legacy projects without `workflow/brief.json` retain their files and offline inspection commands. Run `enable` before dispatching agents.
 
-Use the [production coordinator](orchestrator.md) for every assignment, including review forms and commands. Run `python -m orchestrator resume PROJECT` on startup and after interruptions. Inspect open assignments before reserving anything. Run `python -m orchestrator claim PROJECT` once per ready job and send only its returned `spawn` object to the host. After launch run `python -m orchestrator start PROJECT NUMBER CONTEXT` with the actual host ID. For a host-returned task name add `--source task_name`. Give the agent its returned identity. After it returns, run `python -m orchestrator submit PROJECT NUMBER`. Never redispatch running work or treat an empty ready list as final approval.
+Use the [production coordinator](orchestrator.md) for every assignment, including review forms and commands. Inspect `python -m orchestrator resume PROJECT`. The coordinator runs `python -m orchestrator run PROJECT` for a full production or adds `--once` for one assignment when the brief limits work. Python launches and monitors the local CLI, records its thread and submits the returned files. Never dispatch agents manually or supply a launch ID. Report only observed progress. A specialist works only on its numbered assignment and must never run the scheduler.
 
 If a worker encounters a technical failure, record `python -m studio fail "$P" NUMBER "cause and attempted remedy"`. Read failures.json. One retry may fix the technical cause while preserving the brief. A second failure routes the evidence to Astra for a specific recovery plan and retest. A creative change always goes to the relevant Astra planner for renewed approval. Preserve cached takes and assets. Never retry a paid operation blindly. Report only actual usage supplied by the host.
 
@@ -77,14 +77,14 @@ After approval, Astra issues export.plan. Terra aligns captions, runs export and
 
 The queue records each newly ready assignment before filtering by shot. A `ready` event means a specialist is needed. A `launched` event records what the coordinator observed in the host. Only the host can confirm that an agent actually started.
 
-Use the numbered assignment and the host-returned identity with the [start command](orchestrator.md).
+Use the [Python supervisor](orchestrator.md) for all numbered assignments.
 
 Run `python -m studio audit "$P"` after dispatch, when resuming and before delivery. The command rebuilds the current queue and refreshes `workflow/delegation-audit.json`. The snapshot also refreshes on `next`, `status` and queued `dispatch`. The chronological log is `workflow/delegations.jsonl`. Keep both with the private production.
 
 | Finding | What to do |
 | --- | --- |
-| `missing_launch` | Compare the named job and role against the host’s running agents. Record the actual context if already launched. Otherwise dispatch it when capacity allows. |
-| `awaiting_result` | Check the launched agent’s progress before starting another copy. |
+| `missing_launch` | Check the scheduler for queued work or a process still waiting for a thread ID. |
+| `awaiting_result` | Inspect the observed process state and activity. Leave recovery to the scheduler. |
 | `discrepancies` | Inspect the timestamp, task name and reported contexts. A result or failure without a launch record, a mismatched identity or an unrecorded command leaving the queue needs investigation. |
 | `unlogged_receipts` | Verify the original records. Older projects may have valid receipts from before logging began. |
 

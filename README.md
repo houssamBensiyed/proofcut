@@ -25,7 +25,7 @@ Codex keeps the film under `projects/<slug>/`. To resume, give Codex that folder
 
 ### Resume a production
 
-Open **Studio.html** in the project folder to see active assignments, past attempts, reviews and approved scene techniques. **STATUS.md** gives a plain-text handover. Run `python -m orchestrator resume projects/ice` with your project folder after an interruption. See [the coordinator guide](docs/orchestrator.md) for dispatch, spending limits and backups.
+Open **Studio.html** in the project folder to see active assignments, past attempts, reviews and approved scene techniques. **STATUS.md** gives a plain-text handover. Inspect progress with `python -m orchestrator resume projects/ice`. Restart the scheduler with `python -m orchestrator run projects/ice` using your project folder. Surviving workers keep their assignments. See [the coordinator guide](docs/orchestrator.md) for dispatch, spending limits and backups.
 
 The director plans the entire film first. Independent approval of that plan unlocks the selected pyramid teams. Each component then passes through planning, execution and review.
 
@@ -39,7 +39,7 @@ The director plans the entire film first. Independent approval of that plan unlo
 | Sound | How the score fits the narrated picture, then how effects fit the scored cut |
 | Delivery | Synchronized playback of the exported film, timecoded corrections and a new review after changes |
 
-Codex launches the specialists. Python prepares assignments, tracks dependencies, renders media and checks the returned files. The host needs access to **Astra 6.3** for creative decisions, writing and independent review, and **Terra 6.1** for execution. Terra is the preferred coordinator. A host with a fixed main model can still dispatch the specialists. Work that needs an unavailable model or synchronized playback stays pending.
+Python launches each specialist via the local Codex CLI. It tracks process activity, validates outputs and retries recoverable failures. The Studio overview refreshes during production. The host needs access to **Astra 6.3** for creative decisions, writing and independent review, and **Terra 6.1** for execution. Use an authenticated CLI with access to the assigned models. Work that needs an unavailable model or synchronized playback stays pending.
 
 The [technique catalog](docs/technique-coverage.md) covers 276 techniques in 63 groups. The [queue](docs/workflow.md) calls only the teams a scene needs. Each team has a planner, a worker and a separate reviewer.
 
@@ -47,7 +47,7 @@ For films of two minutes or longer, [check the proposed edit](docs/sequence.md) 
 
 ## Installation
 
-Run from the repository root with Python 3.11+, Node.js 20+, npm, FFmpeg with libx264 and AAC, and ffprobe.
+Run from the repository root on Linux or macOS with Python 3.11+, Node.js 20+, npm, FFmpeg with libx264 and AAC, and ffprobe.
 
 ```sh
 python3 -m venv .venv
@@ -58,6 +58,19 @@ npm ci
 
 The [cinema renderer](docs/cinema.md) uses the fonts installed by npm. Its 3D path requires Linux, fontconfig and EGL with OpenGL 3.3. Mesa software rendering works. The [standard Three.js renderer](docs/motion.md#threejs-production) uses Chromium with WebGL2. Set `CHROMIUM_PATH` if the browser is outside your system path.
 
+### Start monitored work
+
+Install and sign in to the Codex CLI on this machine. Create the project once. Set any [limits](docs/orchestrator.md#costs-and-recovery) before running. Production can incur charges.
+
+```sh
+P=projects/ice
+python -m studio init "$P" --topic "Ice at sea" --minutes 12
+python -m orchestrator run "$P" --once
+python -m orchestrator resume "$P"
+```
+
+Omit `--once` to continue through the queue. Python requires a live CLI process, an observed thread and a successful turn before it validates a submission. A manually supplied ID cannot start an assignment. See [interruption handling](docs/orchestrator.md#interruptions-and-revisions) for timeouts, retries and older projects.
+
 ### Check the installation offline
 
 ```sh
@@ -67,7 +80,7 @@ python -m unittest discover -s tests -v
 npm test
 ```
 
-Tests create temporary project files. No provider keys are needed. Run `python -m studio routes` to inspect model assignments and `python -m studio --help` to see all commands. The [specialist guide](docs/specialists.md#check-codex-dispatch) covers checking dispatch against your Codex CLI.
+Tests create temporary project files. No provider keys are needed. Run `python -m studio routes` to inspect model assignments and `python -m studio --help` to see all commands. The [specialist guide](docs/specialists.md#check-codex-dispatch) covers the monitor tests.
 
 ## Voice and artwork
 
@@ -107,7 +120,7 @@ Run `python -m studio verify "$P"` after the [independent screenings](docs/revie
 
 ## Check for missed delegations
 
-Run `python -m studio audit "$P"` at any point. It compares all ready work with the launches the coordinator recorded, including assignments omitted from a shot batch. Check `missing_launch` first. A missing entry can mean the agent was skipped or the coordinator forgot to record its launch.
+Run `python -m studio audit "$P"` at any point. It compares all ready work with the launches the coordinator recorded, including assignments omitted from a shot batch. Inspect `in_progress` and `check` alongside the detailed audit file. A ready job may be waiting for a free slot. A successful audit alone cannot establish delivery.
 
 The project keeps a timestamped history in `workflow/delegations.jsonl` and the latest queue snapshot in `workflow/delegation-audit.json`. See [how to investigate a gap](docs/workflow.md#delegation-audit).
 

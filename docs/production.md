@@ -4,7 +4,7 @@ Read [AGENTS.md](../AGENTS.md) for ownership. Commands below assume a project pa
 
 ## Delegate economically
 
-Use the [production queue](workflow.md) for all assignments and approvals. Select Terra 6.1 in Codex and run routes once. Astra 6.3 owns all plans, writing, selections and independent playback reviews. Terra implements only the approved instructions. The commands below describe individual production operations. Follow next for their order.
+Use the [production queue](workflow.md) for all assignments and approvals. Check the routes, then use the [Python scheduler](orchestrator.md). Astra 6.3 owns all plans, writing, selections and independent playback reviews. Terra implements only the approved instructions. The commands below describe individual production operations. The scheduler determines their order.
 
 ## 1. Create a production
 
@@ -61,8 +61,7 @@ python -m studio check "$P" --through techniques
 # Astra declares visual_parts on every row as described in docs/pyramid.md.
 python -m studio dependencies "$P"
 # Astra fills the generated plans and the scene.plan answer.
-# Use the director’s assignment number from the claim.
-python -m studio complete "$P" "$SCENE_PLAN_TASK"
+# Python validates and submits after the assigned specialist exits.
 python -m studio next "$P"
 # When the queue requests independent scene review, run
 python -m studio scene-review "$P"
@@ -78,7 +77,7 @@ python -m studio dispatch "$P"
 
 If the seal fails, stop visual production. Send `corrections.csv` to `scene_director`, complete the returned `scene.plan` assignment, run `scene-review` and have the reviewer check all fixes and scene decisions. Resolve pending checks in the current form. Repeat until clearance succeeds.
 
-Dispatch prints one batch per applicable visual role. Send the paths in `briefs` to the indicated model at the stated effort. Each scene job at `workflow/tasks/<task>/job.json` includes only that scene, its spoken section, the exact frame count and local cue frames in choice order. The director owns the build instructions. The execution agent owns the files. In 3D, stage the set first, then have camera and lighting work from it, then give the integration task to the role named by the queue. For a repair, `python -m studio dispatch "$P" --shot V01` narrows the batch. Send only the affected tasks, then repeat the necessary downstream checks.
+The scheduler dispatches the selected visual roles using their pinned models and effort. Each scene job at `workflow/tasks/<task>/job.json` includes only that scene, its spoken section, the exact frame count and local cue frames in choice order. The director owns the build instructions. The execution agent owns the files. In 3D, stage the set first, then have camera and lighting work from it, then give the integration task to the role named by the queue. On a repair, the scheduler reopens affected tasks and their downstream checks.
 
 Follow [the motion guide](motion.md). Use separate people or agents for 2D style, composition and animation. The Three.js scene artist hands off to lighting and camera specialists and integrates their work. The footage specialist prepares sourced footage and evidence. Only Astra directs generated or edited artwork. Workers return missing decisions with `clarify`. The editor gathers `shots/ID.json` into `shots.json` in technique order.
 

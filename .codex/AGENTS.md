@@ -8,7 +8,7 @@ Follow the [sequence checks](../docs/sequence.md). Confirm synchronized review c
 
 ## Coordinate the queue
 
-Use the [production coordinator](../docs/orchestrator.md) for every assignment, including review forms and commands. Run `python -m orchestrator resume PROJECT` on startup and after interruptions. Inspect open assignments before reserving anything. Run `python -m orchestrator claim PROJECT` once per ready job and send only its returned `spawn` object to the host. After launch run `python -m orchestrator start PROJECT NUMBER CONTEXT` with the actual host ID. For a host-returned task name add `--source task_name`. Give the agent its returned identity. After it returns, run `python -m orchestrator submit PROJECT NUMBER`. Never redispatch running work or treat an empty ready list as final approval.
+Use the [production coordinator](../docs/orchestrator.md) for every assignment, including review forms and commands. Inspect `python -m orchestrator resume PROJECT`. The coordinator runs `python -m orchestrator run PROJECT` for a full production or adds `--once` for one assignment when the brief limits work. Python launches and monitors the local CLI, records its thread and submits the returned files. Never dispatch agents manually or supply a launch ID. Report only observed progress. A specialist works only on its numbered assignment and must never run the scheduler.
 
 Use one independent context per assignment. Keep unresolved work pending. Write only the numbered answer and assigned files.
 
@@ -18,7 +18,7 @@ Use one independent context per assignment. Keep unresolved work pending. Write 
 2. **Terra 6.1 implements.** Follow the issued plan and any precise Astra correction in order. Submit implementation evidence for each dependency and actual outputs. Never choose a replacement source, invent a missing decision, omit a part or approve your own work. Use `python -m studio clarify PROJECT NUMBER "question"` for a missing decision. Report technical failures with `fail`.
 3. **Independent Astra 6.3 reviews.** Inspect the assigned rendered still or play the actual moving proof and integrated shot. Check each dependency and cue against the plan. State the playback method and what was observable. For a defect identify the target, time, exact correction and retest. Require changed output and a new review before releasing dependent work. Code, meters, thumbnails and worker statements cannot establish playback.
 
-For the separate scene and final review forms, keep `agent.role`, set `agent.context` and add `agent.context_source` (`host_id` or `task_name`). Record the explicit model under `agent.model` and add `agent.model_source` (`requested` unless the host explicitly confirms it, then `confirmed`). Follow the [dispatch examples](../docs/specialists.md#record-the-dispatch). Confirm listening to reference takes with `heard`. Confirm synchronized master playback with `synchronized`. Describe the actual `playback_method`. Keep unavailable checks pending.
+For separate scene and final review forms, copy the numbered folder’s `identity.json` into `agent` after it appears. Follow the [dispatch examples](../docs/specialists.md#record-the-dispatch). Confirm listening to reference takes with `heard`. Confirm synchronized master playback with `synchronized`. Describe the actual `playback_method`. Keep unavailable checks pending.
 
 Python attaches the actual launch and fills `plan_receipt` from the current plan. Preserve the issued answer fields. Never fill a reviewer’s answer on its behalf.
 

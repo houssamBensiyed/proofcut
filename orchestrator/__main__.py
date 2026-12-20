@@ -1,4 +1,4 @@
-"""The coordinator runs these commands between agent turns."""
+"""Run and inspect a local production."""
 
 import argparse
 import json
@@ -8,7 +8,7 @@ from pathlib import Path
 
 from studio.plan import require
 
-from . import backup, engine
+from . import backup, engine, runtime
 from .store import job, log, resolve, session
 
 
@@ -21,6 +21,7 @@ def main(argv=None):
         "resume",
         "audit",
         "delivery",
+        "run",
         "claim",
         "start",
         "submit",
@@ -42,6 +43,12 @@ def main(argv=None):
             cmd.add_argument("--visual-constraint")
         if name in ("start", "submit", "release", "fail", "clarify", "resolve", "usage"):
             cmd.add_argument("number", type=int)
+        if name == "run":
+            cmd.add_argument("--once", action="store_true", help="One assignment including retries")
+            cmd.add_argument(
+                "--idle-timeout", type=int, default=900, help="Seconds without activity"
+            )
+            cmd.add_argument("--retries", type=int, default=1, help="Automatic retries, 0 to 5")
         if name == "claim":
             cmd.add_argument("number", type=int, nargs="?")
         if name == "start":
@@ -70,11 +77,14 @@ def main(argv=None):
 
             init(root, a)
             return
-        if op == "claim":
-            output = engine.claim(root, a.number)
-            engine.resume(root)
-        elif op == "start":
-            engine.start(root, a.number, a.context, a.source)
+        if op == "run":
+            from .supervisor import run
+
+            output = run(root, once=a.once, timeout=a.idle_timeout, retries=a.retries)
+        elif op in ("claim", "start"):
+            raise ValueError(
+                "Manual launches are disabled. Use python -m orchestrator run PROJECT."
+            )
         elif op == "submit":
             output = engine.submit(root, a.number)
         elif op == "release":
@@ -91,6 +101,7 @@ def main(argv=None):
             resolve(root, a.number, a.result, a.reason)
         elif op == "usage":
             with session(root) as db:
+                require(not runtime.execution(db, a.number), "Monitored usage comes from the CLI.")
                 require(
                     a.tokens >= 0 and job(db, a.number)["actor"],
                     "Provide the actual total for a launched assignment.",
@@ -116,7 +127,7 @@ def main(argv=None):
         if output is None:
             output = engine.resume(root, deliver=op == "delivery")
         print(json.dumps(output, indent=2, ensure_ascii=False))
-        if op == "audit" and (output["check"] or output["pending_requests"]):
+        if op in ("audit", "run") and (output["check"] or output["pending_requests"]):
             sys.exit(1)
     except (ValueError, TypeError, KeyError, OSError, sqlite3.Error) as e:
         sys.exit(f"ProofCut: {e}")

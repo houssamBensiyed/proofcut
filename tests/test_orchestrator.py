@@ -5,7 +5,7 @@ import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 
-from test_queue import fill
+from test_queue import fill, fixture_start
 from test_studio import Project
 
 from orchestrator import backup, engine, handoff, store
@@ -26,7 +26,7 @@ class Studio(Project):
         work = handoff.directory(self.root, n)
         spec = plan.read(work, "job")
         self.assertEqual(spec.get("name", spec["role"]), expected)
-        engine.start(self.root, n, actor or f"context-{n}", "host_id")
+        fixture_start(self.root, n, actor or f"context-{n}", "host_id")
         return n, work
 
     def finish(self, name, **changes):
@@ -152,8 +152,8 @@ class Studio(Project):
         self.assertNotRegex(json.dumps(winners), r"[a-f0-9]{12}")
         self.assertFalse(engine.resume(self.root)["ready"])
         with self.assertRaises(ValueError):
-            engine.start(self.root, 1, "/root/unrelated", "task_name")
-        engine.start(self.root, 1, "/root/" + winners[0]["spawn"]["task_name"], "task_name")
+            fixture_start(self.root, 1, "/root/unrelated", "task_name")
+        fixture_start(self.root, 1, "/root/" + winners[0]["spawn"]["task_name"], "task_name")
         with self.assertRaises(ValueError):
             engine.submit(self.root, 1)
         folder = handoff.directory(self.root, 1)
@@ -169,7 +169,7 @@ class Studio(Project):
         self.finish("research.collect")
         engine.claim(self.root)
         with self.assertRaisesRegex(ValueError, "fresh agent"):
-            engine.start(self.root, 3, "context-2", "host_id")
+            fixture_start(self.root, 3, "context-2", "host_id")
         engine.release(self.root, 3, "No reviewer actually started")
         self.finish(
             "research.review",
@@ -216,7 +216,8 @@ class Studio(Project):
         self.assertEqual(result["ready"][0]["phase"], "Review")
         self.assertEqual(result["usage"]["launches"], 2)
 
-    def test_unknown_provider_outcome_never_retries_automatically(self):
+    @patch("orchestrator.runtime.status", return_value="running")
+    def test_unknown_provider_outcome_never_retries_automatically(self, _status):
         for name in (
             "research.plan",
             "research.collect",

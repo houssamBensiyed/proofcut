@@ -9,28 +9,20 @@ python -m studio routes --choice 02 "Rack focus"
 python -m orchestrator resume "$P"
 ```
 
-Use the [production coordinator](orchestrator.md) for every assignment, including review forms and commands. Run `python -m orchestrator resume PROJECT` on startup and after interruptions. Inspect open assignments before reserving anything. Run `python -m orchestrator claim PROJECT` once per ready job and send only its returned `spawn` object to the host. After launch run `python -m orchestrator start PROJECT NUMBER CONTEXT` with the actual host ID. For a host-returned task name add `--source task_name`. Give the agent its returned identity. After it returns, run `python -m orchestrator submit PROJECT NUMBER`. Never redispatch running work or treat an empty ready list as final approval.
+Use the [production coordinator](orchestrator.md) for every assignment, including review forms and commands. Inspect `python -m orchestrator resume PROJECT`. The coordinator runs `python -m orchestrator run PROJECT` for a full production or adds `--once` for one assignment when the brief limits work. Python launches and monitors the local CLI, records its thread and submits the returned files. Never dispatch agents manually or supply a launch ID. Report only observed progress. A specialist works only on its numbered assignment and must never run the scheduler.
 
 ## Record the dispatch
 
-After a successful launch, send the specialist the identity returned by the host and any explicit model confirmation. A host that returns only a task name provides enough information to proceed. No user override is needed.
-
-Numbered answers contain the specialist’s work. Python attaches the launch and approved plan automatically. On separate scene and final review forms record the requested model, actual context, context source and model source. Use confirmed only for explicit host confirmation.
+Python records the CLI thread in the numbered folder’s `identity.json` and attaches it to ordinary answers. Wait for the file before starting. External reviewers copy the object into their review form’s `agent` field. The model is recorded as requested.
 
 ## Check Codex dispatch
 
-From an editable checkout with a Codex CLI that provides `debug prompt-input`, run either command.
-
 ```sh
-python -m studio.codex --probe t02_rack_focus_worker
-python -m studio.codex --probe-all --jobs 4
+codex exec --help
+python -m unittest discover -s tests -p test_supervisor.py -v
 ```
 
-The check first inspects the host's `spawn_agent` tool without injecting a role. The name count describes only names visible in that tool schema. A count of zero is possible even when explicit dispatch works. For each selected role the check compares the TOML, route and generated instructions, checks the request fields against the host signature, then passes the handoff through the CLI's prompt builder. Only aggregate counts are printed. The 276 teams should give 552 Astra and 276 Terra requests. The probe makes zero model calls. Model access, actual execution and playback still need live confirmation.
-
-For a live run, use a Codex host with the requested models and a shared checkout.
-
-Use one [numbered assignment](orchestrator.md) per launch. Submit commands and external reviews with the same process.
+The offline tests exercise child processes, failure detection and recovery using a stand-in executable. Live model access and synchronized playback still require separate checks. Older `studio.codex --probe` commands inspect the interactive tool schema only.
 
 ## Lock render settings
 
@@ -89,7 +81,7 @@ On `complete` the queue validates and records the request under `workflow/art-re
 
 - Terra reports a missing decision with `python -m studio clarify "$P" NUMBER "Which source range covers the last 48 frames?"`. This reopens the responsible Astra plan. Use `fail` for technical errors.
 - Astra sets `decision` to `revise`, selects an allowed `target` and `item`, and gives the exact defect time, parameter changes in `fix` and visible or audible `retest`. A worker correction preserves the approved plan. A planning error returns to the listed planner.
-- After the assigned agent returns, run `python -m studio complete "$P" NUMBER` with the number from the claim. Re-run `next`. Reviews block downstream work until they pass. Changing a reviewed file or plan invalidates its dependent receipts. A replaced output gets a fresh assignment number and blank answer. Use the new number and preserve the old task folder. Rejected media must change before that screening can pass. For narration returned to the writer, a changed placement of the affected take also qualifies for fresh listening.
+- Python validates submissions after the process exits. Inspect progress with `resume`. Reviews block downstream work until they pass. Changing a reviewed file or plan invalidates its dependent receipts. A replaced output gets a fresh assignment number and blank answer. Use the new number and preserve the old task folder. Rejected media must change before that screening can pass. For narration returned to the writer, a changed placement of the affected take also qualifies for fresh listening.
 
 ## Maintain the catalog
 

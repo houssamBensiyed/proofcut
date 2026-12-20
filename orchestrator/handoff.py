@@ -75,7 +75,7 @@ def prepare(root, number, spec, entry):
         guide += (
             "\n"
             + entry["action"]
-            + "\nUse the assigned project form or command in job.json. Record the actual returned host identity on external review forms.\n"
+            + "\nUse the assigned project form or command in job.json. On external review forms copy identity.json into the agent field.\n"
         )
     atomic(work / "instructions.md", guide)
     return {
@@ -84,7 +84,9 @@ def prepare(root, number, spec, entry):
         "message": (
             f"Project {root.resolve()}. Assignment {number}, {entry['role']}. "
             f"Read {work.resolve()}/instructions.md and job.json in the same folder. "
-            "Execute only this assignment. Leave submission to the coordinator."
+            "Wait for identity.json in the numbered folder before working. "
+            "Execute only this assignment. Never launch another agent, start, submit "
+            "or release work. Python owns the queue."
         ),
     }
 
