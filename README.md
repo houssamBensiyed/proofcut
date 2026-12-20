@@ -113,3 +113,7 @@ The project keeps a timestamped history in `workflow/delegations.jsonl` and the 
 - [Production and export](docs/production.md) and [final review](docs/review.md)
 
 Proofcut draws on [Moh4696’s cinematic skill](https://github.com/Moh4696/cinematic-skill). The [design notes](docs/design-sources.md) credit the visual workflows. The project’s [Codex skills](.agents/skills) ship with the source.
+
+## License
+
+Proofcut is licensed under the [MIT License](LICENSE). See the [design notes](docs/design-sources.md) for third-party credits and license notices.
