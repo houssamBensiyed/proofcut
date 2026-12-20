@@ -33,11 +33,24 @@ const q=s=>document.querySelector(s),d=JSON.parse(q('#data').textContent),body=q
 function el(p,tag,text,cls){const a=document.createElement(tag);if(text!=null)a.textContent=text;if(cls)a.className=cls;p.append(a);return a}
 const box=p=>el(p,'div',null,'box'),btn=(p,t,f)=>{let b=el(p,'button',t);b.onclick=f;return b},time=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 q('h1').textContent=d.title;
-const live=j=>['reserved','running','submitting'].includes(j.state),open=j=>live(j)||j.present&&j.state=='ready';
-const state=j=>!j.present&&['done','approved'].includes(j.state)?'previous':j.state;
+const live=j=>j.active,open=j=>live(j)||j.present&&j.state=='ready';
+const state=j=>{
+ if(!j.present&&['done','approved'].includes(j.state))return 'previous';
+ if(j.active&&j.progress&&['running','launching'].includes(j.state)&&
+    Date.now()/1000-(j.progress.heartbeat||j.progress.started)>30)return 'unknown';
+ return j.state
+};
 function task(p,j,fn){
  const b=btn(p,'',fn||(()=>show('Workflow',j.id)));b.className='row';b.dataset.id=j.id;
  el(b,'span',j.id);const a=el(b,'div');el(a,'strong',j.title);el(a,'small',j.phase+' · '+j.role+' · Take '+j.revision);
+ if(j.progress){
+   const p=j.progress;
+   el(a,'small','Attempt '+p.attempt+' · '+p.items+' completed CLI items · '+p.changed+' changed files');
+   if(p.heartbeat)el(a,'small','Process checked '+new Date(p.heartbeat*1000).toLocaleString());
+   if(p.activity)el(a,'small','Last activity '+new Date(p.activity*1000).toLocaleString()+' · '+(p.last_event||'file change'));
+   if(p.pid)el(a,'small','Process '+p.pid+(p.exit_code!=null?' · Exit '+p.exit_code:''));
+   if(p.detail)el(a,'small',p.detail);
+ }
  el(b,'em',state(j)).dataset.state=state(j)
 }
 function overview(){
@@ -67,6 +80,7 @@ function flow(id,review=false){
    if(!j){el(detail,'p','No matching assignments.');return}
    for(const b of list.querySelectorAll('button'))b.setAttribute('aria-current',b.dataset.id==j.id)
    el(detail,'small',j.stage+' / Take '+j.revision);el(detail,'h2',j.title);el(detail,'p',j.role+' · '+state(j));
+   if(j.progress?.thread)el(detail,'small','CLI thread '+j.progress.thread);
    if(j.note)el(detail,'div',j.note,'alert');
    for(const [label,items] of [['Required first',d.jobs.filter(x=>j.needs.includes(x.id))],['Feeds into',d.jobs.filter(x=>x.needs.includes(j.id))]]){
      if(items.length){let a=el(detail,'details');a.open=items.length<4;el(a,'summary',label);for(const x of items)task(a,x)}
@@ -136,4 +150,8 @@ function show(tab,id){body.replaceChildren();for(const b of q('nav').children)b.
 }
 for(const name of ['Overview','Workflow','Scenes','Playback','Reviews','Usage'])btn(q('nav'),name,()=>show(name));
 show('Overview')
+// Refresh the local snapshot while observing jobs. Leave playback and detail views alone.
+if(d.jobs.some(j=>j.active&&['running','launching','exited','failed','interrupted'].includes(j.state)))setInterval(()=>{
+  if(q("nav button[aria-selected=true]")?.textContent==="Overview")location.reload();
+},5000)
 </script></html>

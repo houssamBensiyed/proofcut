@@ -14,7 +14,7 @@ Accept a short natural-language brief or separate Topic and Duration lines. Pres
 
 Default to English, 1920 × 1080, 16:9, 24 fps, for adults aged 35 and older watching on television or desktop. Prioritize older viewers' comfort, legibility and speech clarity. Respect explicit changes and stopping points.
 
-Follow [model assignment](AGENTS.md#assign-models-before-production) and the [production queue](docs/workflow.md) in every phase. Verify `python -m studio routes` once. Prefer Terra for coordination or use the fixed main session to dispatch the pinned roles. Astra supplies every creative decision and implementation plan, writes the entire script and independently reviews actual outputs. Terra executes exactly, with no substitutions. Pass role-specific briefs and media. Record failures and escalate blocked decisions to Astra.
+Follow [model assignment](AGENTS.md#assign-models-before-production) and the [production queue](docs/workflow.md) in every phase. Verify `python -m studio routes` once. Use the Python scheduler for the pinned roles. Astra supplies every creative decision and implementation plan, writes the entire script and independently reviews actual outputs. Terra executes exactly, with no substitutions. Pass role-specific briefs and media. Record failures and escalate blocked decisions to Astra.
 
 Choose a filesystem-safe slug. Set P to the project path under projects/, TOPIC to the user's subject and MINUTES to the converted running time. Treat the topic as data. For a new production run
 
@@ -24,9 +24,9 @@ python -m studio init "$P" --topic "$TOPIC" --minutes "$MINUTES"
 
 Check film.json for the correct title and target_seconds. For a matching continuation run `python -m studio status "$P"` and resume the first incomplete or stale stage. Preserve prior work. Never overwrite another production.
 
-Use the [production coordinator](docs/orchestrator.md) for every assignment, including review forms and commands. Run `python -m orchestrator resume PROJECT` on startup and after interruptions. Inspect open assignments before reserving anything. Run `python -m orchestrator claim PROJECT` once per ready job and send only its returned `spawn` object to the host. After launch run `python -m orchestrator start PROJECT NUMBER CONTEXT` with the actual host ID. For a host-returned task name add `--source task_name`. Give the agent its returned identity. After it returns, run `python -m orchestrator submit PROJECT NUMBER`. Never redispatch running work or treat an empty ready list as final approval.
+Use the [production coordinator](docs/orchestrator.md) for every assignment, including review forms and commands. Inspect `python -m orchestrator resume PROJECT`. The coordinator runs `python -m orchestrator run PROJECT` for a full production or adds `--once` for one assignment when the brief limits work. Python launches and monitors the local CLI, records its thread and submits the returned files. Never dispatch agents manually or supply a launch ID. Report only observed progress. A specialist works only on its numbered assignment and must never run the scheduler.
 
-Read [.codex/AGENTS.md](.codex/AGENTS.md). Follow [the specialist handoff](docs/specialists.md) for all selected techniques and dependencies. Give each returned role a fresh context and the generated instructions. Record the host ID or full task name returned by the host and distinguish requested models from confirmed ones. Run every implementation plan, execute exactly on Terra, and submit its rendered proof for independent Astra inspection. Use clarify for unresolved decisions. Keep an unavailable screening pending, including for demos.
+Read [.codex/AGENTS.md](.codex/AGENTS.md). Follow [the specialist handoff](docs/specialists.md) for all selected techniques and dependencies. Python supplies fresh contexts and records the requested model and observed CLI thread. Run every implementation plan, execute exactly on Terra, and submit its rendered proof for independent Astra inspection. Use clarify for unresolved decisions. Keep an unavailable screening pending, including for demos.
 
 ## Check the edit before full production
 
@@ -62,7 +62,7 @@ Submit the director’s `scene.plan` answer with its selection rationale, listen
 
 ## 6. Produce visuals
 
-Have finishing_editor run `python -m studio dispatch "$P"` after clearance. Use its batches in dependency order with [motion and artwork](docs/motion.md). Use the exact technique role returned by next. The department names below describe responsibilities. Dispatch a department profile only when the queue names that profile. Skip unassigned branches. Load [documentary-motion](.agents/skills/documentary-motion/SKILL.md) for 2D and [documentary-three](.agents/skills/documentary-three/SKILL.md) for spatial shots. Check proof frames before a full 3D render.
+After clearance let Python schedule the selected roles in dependency order with [motion and artwork](docs/motion.md). Use the exact technique role returned by next. The department names below describe responsibilities. Dispatch a department profile only when the queue names that profile. Skip unassigned branches. Load [documentary-motion](.agents/skills/documentary-motion/SKILL.md) for 2D and [documentary-three](.agents/skills/documentary-three/SKILL.md) for spatial shots. Check proof frames before a full 3D render.
 
 - **2D** — style_2d implements Astra’s design for an original Vox-inspired system of typography, colors, spacing, textures and TV contrast. frame_2d composes the hierarchy and editable layers. motion_2d animates the information and relationships on spoken cues with smooth motion and readable holds.
 - **3D** — motion_3d stages original fern-inspired reconstructions in Three.js with coherent geometry and scale. lighting_3d implements exposure, shadows, separation and atmosphere. camera_3d implements framing, paths, lens and depth of field. motion_3d integrates and renders the result.

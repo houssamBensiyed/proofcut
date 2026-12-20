@@ -71,7 +71,7 @@ def main():
         "audit": "Report ready tasks without launches and delegation discrepancies",
         "coverage": "Check proposed screen time and repetition before generating assets",
         "pilot": "Build the queued opening with narration for synchronized review",
-        "launched": "Record the context returned by the host for a ready assignment",
+        "launched": "Retired. Use python -m orchestrator run PROJECT",
         "next": "Print ready assignments in dependency order",
         "complete": "Validate a ready assignment and record its outputs",
         "apply-plan": "Write the exact render files specified by the assigned Astra planner",
@@ -240,6 +240,8 @@ def main():
         root = args.project.resolve()
         from orchestrator.store import managed
 
+        if args.cmd == "launched":
+            raise ValueError("Manual launches are disabled. Use python -m orchestrator run PROJECT.")
         if args.cmd in (
             "enable",
             "next",
@@ -249,7 +251,6 @@ def main():
             "fail",
             "clarify",
             "apply-plan",
-            "launched",
             "delivery",
             "status",
         ) and (managed(root) or args.cmd in ("enable", "next", "dispatch")):
@@ -274,11 +275,6 @@ def main():
                     )
                 )
                 return
-            elif args.cmd == "launched":
-                coordinate(
-                    ["start", str(root), args.task_name, args.context, "--source", args.source]
-                )
-                return
             else:
                 coordinate([args.cmd if args.cmd in ("delivery", "audit") else "resume", str(root)])
                 return
@@ -298,8 +294,6 @@ def main():
                 print("Run python -m studio next", root)
             case "dependencies":
                 print(json.dumps(dependencies.forms(root, create=True, only=args.shot), indent=2))
-            case "launched":
-                delegation.launched(root, args.task_name, args.context, args.source)
             case "audit":
                 report = delegation.audit(root)
                 print(json.dumps(report, indent=2))

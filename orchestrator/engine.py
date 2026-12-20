@@ -1,9 +1,9 @@
-"""Coordinate the host's launches. Never simulate a launch or a playback decision."""
+"""Validate queue transitions independently of the process supervisor."""
 
 from studio import delegation, direction, review, workflow
 from studio.plan import read, require, save
 
-from . import handoff
+from . import handoff, runtime
 from .queue import archive, decision, discover, inspect_issues
 from .store import ACTIVE, check_budget, commit, job, move, one, rows, session, uncertain
 
@@ -37,16 +37,17 @@ def claim(root, number=None):
             db, "tokens", db.execute("SELECT coalesce(sum(tokens),0) FROM usage").fetchone()[0]
         )
         request = handoff.prepare(root, number, spec, entry)
+        runtime.reserve(db, rec)
         move(db, number, ("ready",), "reserved")
         return {"number": number, "assignment": rec["title"], "spawn": request}
 
 
-def start(root, number, actor, source):
+def _started(root, number, actor, process, source="host_id"):
+    """Only called for a thread.started event on the monitor's private stdout pipe."""
     with session(root) as db:
+        runtime.require_monitor(root, db, number, process)
         _, waiting, _ = discover(root, db)
         row = job(db, number)
-        if row["state"] == "running" and row["actor"] == actor:
-            return
         require(
             row["state"] == "reserved" and number in waiting,
             "Only a current reservation can start.",
@@ -60,7 +61,20 @@ def start(root, number, actor, source):
             root, row["label"], actor, source, launch_name=handoff.label(number, entry)
         )
         db.execute("UPDATE jobs SET actor=?,source=? WHERE id=?", (actor, source, number))
+        db.execute(
+            "UPDATE executions SET phase='running', heartbeat=unixepoch() WHERE job=?", (number,)
+        )
         move(db, number, ("reserved",), "running")
+        save(
+            handoff.directory(root, number) / "identity.json",
+            {
+                "context": actor,
+                "context_source": source,
+                "model": entry["model"],
+                "role": row["role"],
+                "model_source": "requested",
+            },
+        )
 
 
 def external_result(root, rec, run, folder):
@@ -133,6 +147,8 @@ def submit(root, number):
             not any(r["job"] == number for r in uncertain(db)),
             "Resolve the provider request first.",
         )
+        runtime.require_stopped(root, db, number)
+        runtime.completed(db, number)
         folder = handoff.directory(root, number)
         if (
             rec["state"] == "submitting"
@@ -182,6 +198,7 @@ def recover_submission(root, db, rec):
     """Finish the narrow crash window after native validation but before the board was updated."""
     from studio.plan import digest
 
+    runtime.completed(db, rec["id"])
     folder = root / "workflow/tasks" / rec["task"]
     result = read(folder, "result")
     answer = result["answer"]
@@ -222,6 +239,7 @@ def release(root, number, reason):
             not any(r["job"] == number for r in uncertain(db)),
             "Check the outstanding provider request first.",
         )
+        runtime.require_stopped(root, db, number)
         require(rec["state"] in ("running", "reserved"), "Only live assignments can be released.")
         require(
             rec["task"] or rec["present"], "Submit the changed external command before continuing."
@@ -249,6 +267,18 @@ def return_work(root, number, reason, *, clarify=False, dependency=None):
         require(
             not any(r["job"] == number for r in uncertain(db)), "Check the provider request first."
         )
+        if runtime.owned(root, number):
+            # A worker can request a return, but cannot free its own slot while still writing.
+            save(
+                handoff.directory(root, number) / "return.json",
+                {
+                    "reason": reason,
+                    "clarify": clarify,
+                    "dependency": dependency,
+                },
+            )
+            return {"return_requested": number}
+        runtime.require_stopped(root, db, number)
         if clarify:
             workflow.clarify(root, rec["task"], reason, dependency)
         else:
@@ -258,16 +288,32 @@ def return_work(root, number, reason, *, clarify=False, dependency=None):
 
 
 def resume(root, *, deliver=False):
+    return snapshot(root, deliver=deliver)[0]
+
+
+def snapshot(root, *, deliver=False):
+    """Revalidate the queue once and retain the read-only plan for progress refreshes."""
     from .board import publish
 
     with session(root) as db:
         for rec in rows(db, "SELECT * FROM jobs WHERE state='submitting'"):
-            if (root / "workflow/tasks" / rec["task"] / "result.json").is_file():
+            if (
+                runtime.execution(db, rec["id"])
+                and (root / "workflow/tasks" / rec["task"] / "result.json").is_file()
+            ):
                 recover_submission(root, db, rec)
         run, _waiting, audit = discover(root, db)
         issues = inspect_issues(db, audit)
         masters = []
-        if not run.ready and not issues and not uncertain(db):
+        active = rows(db, "SELECT id FROM jobs WHERE state IN ('reserved','running','submitting')")
+        for row in active:
+            number = row["id"]
+            info = runtime.execution(db, number)
+            state = runtime.status(root, number, info)
+            if state not in ("launching", "running"):
+                detail = info["detail"] if info else "Legacy launch has no process evidence."
+                issues.append(f"Assignment {number} · {state}. {detail or 'Run orchestrator run.'}")
+        if not active and not run.ready and not issues and not uncertain(db):
             try:
                 masters = list(review.delivery(root)["masters"])
             except (ValueError, KeyError, OSError) as exc:
@@ -275,4 +321,4 @@ def resume(root, *, deliver=False):
         if deliver:
             require(masters, "Delivery blocked. Finish the queue, provider checks and screenings.")
         info = publish(root, db, run, issues, masters)
-    return info
+    return info, run

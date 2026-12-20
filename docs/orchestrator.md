@@ -1,10 +1,10 @@
 # Running a production
 
-The project folder remembers every assignment, attempt and decision. Open **Studio.html** in that folder to inspect the current work. Select a job to follow its prerequisites and see the evidence and corrections. **STATUS.md** is a readable handover. Both are generated views. Reload after the next coordinator command.
+The project folder remembers every assignment, attempt and decision. Open **Studio.html** in that folder to inspect the current work. Select a job to follow its prerequisites and see the evidence and corrections. **STATUS.md** is a readable handover. Both are generated views. The Overview reloads every five seconds during a run. Use `resume` to refresh the snapshot from another terminal.
 
 ## Who decides what happens next
 
-ProofCut validates the files and dependencies through the existing production queue. Python stores launches, revisions, outputs, limits and open provider requests in SQLite. Codex launches the agents that Python selects. A new conversation can recover the production using the project folder alone.
+ProofCut validates the files and dependencies through the existing production queue. Python stores launches, revisions, outputs, limits and open provider requests in SQLite. Python owns each local Codex process and observes its event stream. A new conversation can recover the production using the project folder alone.
 
 1. Research, script and recorded narration each pass their own review.
 2. One scene director listens to the approved narration and directs **the entire film**. The director chooses scenes, timed pyramid techniques, layers, artwork and production requirements. Generating the dependency forms is planning work. It releases no scene builders.
@@ -14,35 +14,26 @@ ProofCut validates the files and dependencies through the existing production qu
 
 ## Coordinator loop
 
-Run from an installed checkout on Linux or macOS with a local project directory. Keep the complete directory together.
+Run from an editable checkout on Linux or macOS with a local filesystem, the authenticated Codex CLI on PATH and access to the pinned models. Use a trusted checkout and project. The worker runs with the workspace-write sandbox. Your CLI configuration must allow the tools your production needs, including any required playback and provider access. Check these capabilities before spending money.
 
 ```sh
 P=projects/ice
 python -m studio init "$P" --topic "Ice at sea" --minutes 12
-python -m orchestrator resume "$P"
-python -m orchestrator claim "$P"
+python -m orchestrator run "$P" --idle-timeout 900 --retries 1
 ```
 
-A claim reserves one ready assignment and returns its number and one host request. To choose a particular ready number, use `claim "$P" 7`. Pass the returned `spawn` object unchanged to the host's agent tool. Record the actual launch immediately. Use the assignment number from the claim. The following example assumes the host returned an ID in HOST_ID and the claim returned 7.
+Run `init` only for a new project. The foreground scheduler dispatches independent work up to the configured parallel limit. Use `run "$P" --once` to process a single assignment including its retries, or to reconcile work already in flight without starting unrelated jobs. Run `resume "$P"` in another terminal to inspect progress without launching agents. `audit "$P"` exits nonzero for unresolved checks and provider requests. Require `delivery "$P"` for final acceptance.
 
-```sh
-python -m orchestrator start "$P" 7 "$HOST_ID"
-```
+Each reservation gets a separate monitor and a fresh `codex exec --json` process. The monitor captures the PID, binds the first thread ID from its private pipe and writes `orchestration/jobs/NUMBER/identity.json`. An ordinary worker fills its numbered answer and outputs. An external reviewer copies the identity into the assigned review form. Only a completed turn, a zero exit and the existing file, dependency and review checks can advance a job. Manual `claim`, `start` and `studio launched` no longer authorize a launch.
 
-If the host provides only a full task name, use `start "$P" 7 "$FULL_TASK_PATH" --source task_name`. Never infer it from the launch request. Each launch needs its own context. Confirm the start before the worker runs an operation that requires an active assignment. The host alone can attest to model identity. Python records the model as requested.
-
-The agent reads its own numbered folder in orchestration/jobs, fills answer.json and produces only the assigned files. Python attaches the launch identity and approved plan during submission. An external command or review uses its own output file and the actual host identity on any external review form. It still gets a number. After the agent returns, submit that number.
-
-```sh
-python -m orchestrator submit "$P" 7
-python -m orchestrator audit "$P"
-```
-
-Repeat claim, launch, start and submit until delivery. Claim multiple independent jobs individually up to the configured parallel limit. Only a claim returns a dispatch request. The ready list is a short preview. An empty ready list with running work means wait for the assigned agent. Never recreate a running assignment after context loss. Check its host status and numbered folder. Submit the existing output once it is complete. A failed validation keeps the same assignment open.
+The board and CLI show the attempt, process, heartbeat, last activity, completed CLI items, changed tracked files and exit code. Time values in the JSON are Unix seconds. The monitor samples the numbered answer and declared outputs. An item can be a command or message, and a changed file may be incomplete. Neither measures percent complete. No prompts, event bodies or command output are copied into the progress table. The model field remains a request. This is local process supervision inside a trusted workspace. It cannot authenticate a malicious writer with access to the database or prove that a reviewer perceived a movie.
 
 ## Interruptions and revisions
 
-- Use `resume` after interruptions. It rechecks current work, picks up validated submissions and retains in-flight reservations. Compare the open numbers with the actual host. Use `release "$P" 7 "reason"` only after checking that the agent will no longer write and another launch is safe. A released assignment stays in history.
+- A monitor checks the child and writes a heartbeat roughly every three seconds. The default inactivity timeout is 900 seconds between lifecycle events, tool activity or tracked file changes. Messages alone cannot keep a job alive. Increase it for long silent renders. On timeout the monitor stops its own process group. The scheduler never kills by a stored PID.
+- Restart with the same `run` command after a scheduler interruption. Monitors run in separate sessions and hold inherited per-assignment locks. A restart collects clean exits and retries failed processes or rejected submissions in fresh numbered folders. The default is one automatic retry. Set `--retries 0` to disable retries or choose up to five. Preserve the whole project between runs.
+- An old heartbeat, a foreign host or an orphan process group means `unknown`. An active pre-upgrade job is `unverified`. A missing monitor with no remaining writer is `interrupted`. An `exited` worker still needs validation. Check `blocked` jobs for exhausted attempts, changed dependencies or previous media requests. Never start another copy when a writer might survive.
+- After checking the local host and any prior side effects, use `python -m orchestrator release "$P" 7 "reason"` for a stopped assignment that is safe to reissue, then run the scheduler. A changed external review or command requires reconciliation of the original files before continuing. Prior submitted work and earlier attempts remain in the project.
 - For a missing worker decision use `clarify "$P" 7 "question"`. For a technical failure use `fail "$P" 7 "cause and remedy tried"`. After two worker failures the queue calls for a recovery plan. Creative revisions go through the assigned review. Earlier approved work remains reusable when its inputs still match.
 - The project keeps earlier submitted files under the numbered output folders. A prior production can be imported by running `resume` on a queued project. Use `python -m studio enable "$P"` once for an older project without a queue. Import preserves known history. It cannot reconstruct lost media, missing launches or independent screenings.
 - A provider request is recorded before sending narration or generating art. An interrupted request remains open. Check the provider and local file before resolving it with `resolve "$P" 3 saved "evidence"`, `declined` or `retry-authorized`. Use the **request number**, which can differ from the assignment number. Resolution records the finding. It never sends a request.
@@ -51,11 +42,10 @@ Repeat claim, launch, start and submit until delivery. Claim multiple independen
 
 ```sh
 python -m orchestrator limits "$P" --parallel 3 --launches 120 --paid 20
-python -m orchestrator usage "$P" 7 2400
 python -m orchestrator delivery "$P"
 ```
 
-Limits are optional. The default is three simultaneous reservations or launches. Other limits default to unlimited. Use -1 to remove an optional limit. The usage example records a host-reported total of 2,400 tokens for assignment 7. Repeating the command replaces that total. The optional token limit checks reported totals before the next launch. It cannot meter an agent in progress. A paid operation is one narration section or image request, including quota fallback. External tools and host billing are outside this count.
+Limits are optional. The default is three simultaneous reservations or launches. Other limits default to unlimited. Use -1 to remove an optional limit. The monitor records input and output tokens from completed CLI turns when provided. Cached input and reasoning counts are already included. Manual usage entries apply only to legacy jobs. The optional token limit checks reported totals before the next launch. It cannot meter an agent in progress. A paid operation is one narration section or image request, including quota fallback. External tools and host billing are outside this count.
 
 Each state change commits locally. The project keeps a recent database checkpoint and a readable event history. Run backups while idle. A checkpoint on the same disk cannot recover a lost machine.
 

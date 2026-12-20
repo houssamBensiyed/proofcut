@@ -27,6 +27,16 @@ from studio import (
 )
 
 
+def fixture_start(root, number, actor, source):
+    """Synthetic exit evidence for offline workflow tests. Real pipes are tested separately."""
+    from orchestrator import engine, store
+
+    with mock.patch("orchestrator.runtime.require_monitor"):
+        engine._started(root, number, actor, None, source)
+    with store.session(root) as db:
+        db.execute("UPDATE executions SET phase='exited',exit_code=0 WHERE job=?", (number,))
+
+
 def fill(value):
     return {
         k: fill(v) if isinstance(v, dict) else "Fixture direction for " + k
@@ -101,7 +111,7 @@ class Queue(Project):
         number = row["id"]
         if row["state"] == "ready":
             engine.claim(self.root, number)
-            engine.start(self.root, number, context or f"fixture-{number}", source)
+            fixture_start(self.root, number, context or f"fixture-{number}", source)
         return number
 
     def submit(self, task, **fields):

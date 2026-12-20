@@ -14,26 +14,26 @@ Follow the [sequence checks](docs/sequence.md). Confirm synchronized review capa
 
 Read the [Codex agent instructions](.codex/AGENTS.md) and use the [specialist handoff](docs/specialists.md) for **every selected technique and dependency**. The [276 teams](docs/technique-coverage.md) live in [.codex/agents/techniques](.codex/agents/techniques). Never send a scene straight to a general worker from its mode alone.
 
-1. Use the [production coordinator](docs/orchestrator.md) for every assignment, including review forms and commands. Run `python -m orchestrator resume PROJECT` on startup and after interruptions. Inspect open assignments before reserving anything. Run `python -m orchestrator claim PROJECT` once per ready job and send only its returned `spawn` object to the host. After launch run `python -m orchestrator start PROJECT NUMBER CONTEXT` with the actual host ID. For a host-returned task name add `--source task_name`. Give the agent its returned identity. After it returns, run `python -m orchestrator submit PROJECT NUMBER`. Never redispatch running work or treat an empty ready list as final approval.
+1. Use the [production coordinator](docs/orchestrator.md) for every assignment, including review forms and commands. Inspect `python -m orchestrator resume PROJECT`. The coordinator runs `python -m orchestrator run PROJECT` for a full production or adds `--once` for one assignment when the brief limits work. Python launches and monitors the local CLI, records its thread and submits the returned files. Never dispatch agents manually or supply a launch ID. Report only observed progress. A specialist works only on its numbered assignment and must never run the scheduler.
 
 2. Astra 6.3 plans each implementation and supplies every creative and technical decision, reference, parameter, timing and visible test. Scene clearance alone does not authorize rendering.
 3. Terra 6.1 executes the approved instructions in order and returns the specified assets, proof and evidence for every dependency. Include itemized `evidence` on every worker task, including research, narration and sound collection. No invention, omission or substitution. Run `python -m studio clarify PROJECT NUMBER "question"` for an unresolved decision.
 4. Independent Astra 6.3 inspects the rendered output. Require actual synchronized playback for audiovisual assignments. Require specific evidence, timecoded corrections, new output and a fresh independent check. Never count meters, code, contact sheets or separately heard audio as synchronized playback.
-5. Submit the assignment number. Keep unresolved assignments pending. Never replace a blocked production step with a separate script and call it an approved production. Do not copy decisions between versions or invent model identities.
+5. Let Python validate and submit the assignment. Keep unresolved assignments pending. Never replace a blocked production step with a separate script and call it an approved production. Do not copy decisions between versions or invent model identities.
 
 ## Account for every delegation
 
-A claim is a reservation. Only the actual launch establishes who is working. Python attaches the approved plan in `plan_receipt` and records the launch automatically. Reviewers fill their own observations.
+A reservation alone cannot establish who is working. Wait for Python to observe the CLI thread. Python attaches the approved plan in `plan_receipt` and records the launch automatically. Reviewers fill their own observations.
 
 Run `python -m studio audit PROJECT` after each batch, on resume and before delivery. Reconcile missing launches against the live host before dispatching more work. Track pending results, report unresolved discrepancies and preserve the log. Never infer a launch from a completed form. Run the normal production checks independently.
 
 ## Assign models before production
 
-Prefer Terra 6.1 for coordination. If the host fixes the main model, use the current session to run the queue and dispatch the pinned specialists. Follow the [Python production queue](docs/workflow.md) throughout. Run `python -m studio routes` once and compare the profiles with host capabilities. Use fresh contexts and explicit models. Keep unavailable assignments pending. No model substitution or simulated viewing.
+Use the current session to operate the Python scheduler. Follow the [Python production queue](docs/workflow.md) throughout. Run `python -m studio routes` once and compare the profiles with host capabilities. Use fresh contexts and explicit models. Keep unavailable assignments pending. No model substitution or simulated viewing.
 
 - Astra 6.3 owns all plans, creative decisions, the entire script and every rewrite. Independent Astra reviewers judge the evidence, script, takes, plans, rendered scenes, score, effects and actual master. Give the reviewer the relevant acceptance criteria and media. Never substitute code inspection, meters or worker claims for playback.
 - Terra 6.1 executes exact briefs, gathers directed sources, renders, runs checks and packages the result. It has no authority to make creative changes or approve work. Route missing instructions back to Astra. Only use OpenGameArt.org for music and effects.
-- Use `python -m studio next PROJECT` to determine what is ready. Assign only those jobs. Batch related IDs per role, send only the relevant paths and reuse cached artifacts. On technical failures use the fail command. Never let the coordinator fill a review form.
+- Use `python -m studio next PROJECT` to determine what is ready. Let the scheduler reserve independent jobs and reuse cached artifacts. On technical failures use the fail command. Never let the coordinator fill a review form.
 - Use [2D motion design](.agents/skills/documentary-motion/SKILL.md) for explanatory graphics and [Three.js reconstruction](.agents/skills/documentary-three/SKILL.md) for spatial scenes. Load each relevant guide once per batch.
 
 ### Original scenes and strict execution
